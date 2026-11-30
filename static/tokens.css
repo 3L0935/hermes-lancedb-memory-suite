@@ -55,10 +55,14 @@
   --cat-pattern: #FF9A5C;
   --cat-question: #C9B6FF;
 
-  /* Tiers: T1 critical, T2 important, T3 context. */
-  --tier-1: #FF6B78;
-  --tier-2: #FFB547;
-  --tier-3: #A98BFF;
+  /* Tiers: T1 critical, T2 important, T3 context.
+     A depth ramp on the accent, not three more category colours: the old values
+     were byte-identical to --cat-correction, --cat-tech and --cat-decision, so a
+     T2 badge and a Tech badge were the same amber. A tier now reads as importance
+     by how loud the violet is. */
+  --tier-1: var(--acc);
+  --tier-2: color-mix(in srgb, var(--acc) 52%, #4A3F6B);
+  --tier-3: color-mix(in srgb, var(--acc) 24%, #3A3352);
 
   /* Type. */
   --font: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
