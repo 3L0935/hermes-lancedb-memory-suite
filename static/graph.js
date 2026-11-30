@@ -32,9 +32,19 @@ const DRAG_FOLLOW_STRENGTH = [1, 0.75, 0.35];
 const DRAG_FOLLOW_MAX = 200;
 let dragFollowers = null;
 // A new set of links (cluster mode, threshold, typed overlay) is a new layout: it
-// is animated live so the memories visibly sort themselves, then frozen once it
-// comes to rest or after this long.
-const GRAPH_LIVE_LAYOUT_MS = 30000;
+// is animated live so the memories visibly sort themselves, then frozen.
+// The settle ends on the solver's own convergence event; this cap is only the
+// guard against a layout that never converges. 30 s was 30 s of canvas redraw
+// for a graph at rest.
+// Physics stops when the graph stops moving, not when a clock says so. A time
+// budget either cuts a layout that is still settling (ugly freeze mid-motion) or
+// keeps burning frames on a graph that has been still for seconds.
+const GRAPH_STILL_WINDOW_MS = 350;   // sampling window
+const GRAPH_STILL_MEAN_PX = 0.6;     // mean displacement per window below this...
+const GRAPH_STILL_MAX_PX = 3;        // ...and no single node moving faster than this
+// Safety only: a layout that never converges still has to stop eventually.
+const GRAPH_SETTLE_HARD_CAP_MS = 25000;
+const GRAPH_DRAG_SETTLE_CAP_MS = 8000;
 let liveLayoutTimer = null;
 let lastEdgeSignature = '';
 
@@ -254,7 +264,11 @@ function renderGraph() {
       startLiveLayout();
     } else if (added.length) {
       // Same links, a few new memories: place them, keep everyone else where they are.
-      settleGraphLayout(Math.min(GRAPH_STABILIZATION_ITERATIONS, 150));
+      settleGraphLayout();
+    } else {
+      // A control changed but the links did not (same threshold result, same
+      // filter): the graph must not stay frozen from an earlier settle.
+      graphLayoutSettled = false;
     }
   } else {
     lastEdgeSignature = graphEdgeSignature(visEdges);
@@ -266,6 +280,11 @@ function renderGraph() {
       physics: {
         enabled: true,
         solver: 'forceAtlas2Based',
+        // Untouched on purpose. Retuning these (repulsion, spring length,
+        // central gravity) to "spread the nodes" produced a worse picture than
+        // the original values: the density of this corpus, not the solver, is
+        // what makes it tight. The only change here is behavioural: the layout
+        // now stops when the solver says it converged instead of after 30 s.
         forceAtlas2Based: {
           gravitationalConstant: -40,
           centralGravity: 0.005,
@@ -304,6 +323,11 @@ function renderGraph() {
       const pos = network.getPositions(ids);
       nodes.update(ids.map(id => ({ id, x: pos[id].x, y: pos[id].y })));
       dragFollowers = null;
+      // Moving a node in a stopped graph used to do nothing but drag: the rest of
+      // the layout had no reaction, which reads as "the physics is dead". It is
+      // not dead, it was stopped, so a drag is exactly the moment to wake it up.
+      // Short budget, and no re-framing: you keep the view you were working in.
+      if (!network.physics.physicsEnabled) watchGraphSettle(GRAPH_DRAG_SETTLE_CAP_MS, false);
     });
 
     network.on('click', function(params) {
@@ -355,28 +379,61 @@ function graphEdgeSignature(visEdges) {
   return visEdges.map(e => e.from + '>' + e.to).sort().join('|');
 }
 
-function startLiveLayout() {
+// A layout change is watched: physics runs, vis stops the solver as soon as the
+// graph is at rest ('stabilized'), and a wall-clock cap only guards against a
+// layout that never converges. The previous 30 s cap meant 30 s of canvas redraw
+// for a graph that had stopped moving after two.
+// Physics stops when vis says the graph has stabilized, i.e. when there is no
+// meaningful movement left, not after a fixed delay. The wall clock is only the
+// guard against a layout that never converges.
+function watchGraphSettle(hardCapMs, refit) {
   if (!network) return;
   graphLayoutSettled = false;
+  // Re-framing after a drag would throw away the view the user was working in.
+  pendingFit = refit !== false;
   clearTimeout(liveLayoutTimer);
-  liveLayoutTimer = setTimeout(freezeGraphLayout, GRAPH_LIVE_LAYOUT_MS);
-  // Started for real by setGraphPhysicsActive() at the end of renderGraph, which
-  // also keeps it paused while the graph is off screen.
+  network.setOptions({physics: {enabled: true}});
+  network.startSimulation();
+  liveLayoutTimer = setTimeout(freezeGraphLayout, hardCapMs || GRAPH_SETTLE_HARD_CAP_MS);
+}
+
+function startLiveLayout() {
+  // A new topology: let it arrange itself, visibly, for a few seconds.
+  watchGraphSettle();
+}
+
+function settleGraphLayout() {
+  // A few new memories among the existing ones: settle briefly, then freeze.
+  watchGraphSettle();
+}
+
+// A layout that moves without the camera following ends up out of frame: the
+// graph has rearranged itself and you are looking at the old window.
+let pendingFit = false;
+function fitAfterSettle(animate) {
+  if (!network || !pendingFit) return;
+  pendingFit = false;
+  network.fit({ animation: animate ? { duration: 480, easingFunction: 'easeInOutQuad' } : false });
 }
 
 function freezeGraphLayout() {
   if (!network) return;
   clearTimeout(liveLayoutTimer);
-  graphLayoutSettled = true;
+  // Freezing while the page is off screen used to mark the layout as settled for
+  // good: you came back to a dead graph, and nothing but a filter change could
+  // restart it. Hidden just means paused; only a visible freeze is final.
+  graphLayoutSettled = !!(graphIntersectionVisible && !document.hidden);
   network.stopSimulation();
   network.setOptions({physics: {enabled: false}});
+  const canvas = document.getElementById('graph-canvas');
+  if (canvas) canvas.style.visibility = '';
+  fitAfterSettle(true);
 }
 
-function settleGraphLayout(iterations) {
+/** Manual escape hatch: the reviewer's "the graph stopped and will not come back". */
+function relayoutGraph() {
   if (!network) return;
-  graphLayoutSettled = false;
-  network.setOptions({physics: {enabled: true}});
-  network.stabilize(iterations);
+  watchGraphSettle();
 }
 
 // Visibility only pauses or resumes a layout that has not settled yet. A settled

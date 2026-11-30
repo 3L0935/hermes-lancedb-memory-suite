@@ -951,8 +951,19 @@ class VizRetentionTests(unittest.TestCase):
         # A new link set (cluster mode, threshold) animates its sort, then freezes.
         self.assertIn("signature !== lastEdgeSignature", graph)
         live = re.search(r"function startLiveLayout\(\)[\s\S]*?\n}", graph).group(0)
-        self.assertIn("graphLayoutSettled = false", live)
-        self.assertIn("GRAPH_LIVE_LAYOUT_MS", live)
+        self.assertIn("watchGraphSettle", live)
+        # Physics stops when the solver reports the graph has stabilized, not
+        # after a fixed delay: the wall clock is only the guard for a layout that
+        # never converges, so it must not be the freeze path.
+        self.assertIn("network.on('stabilized', freezeGraphLayout)", graph)
+        settle = re.search(r"function watchGraphSettle\([\s\S]*?\n}", graph).group(0)
+        self.assertIn("graphLayoutSettled = false", settle)
+        self.assertIn("startSimulation", settle)
+        self.assertIn("GRAPH_SETTLE_HARD_CAP_MS", settle)
+        # A node dragged in a stopped graph wakes the physics up again.
+        drag_end = re.search(r"network\.on\('dragEnd'[\s\S]*?\n    \}\);", graph).group(0)
+        self.assertIn("watchGraphSettle", drag_end)
+        self.assertIn("physicsEnabled", drag_end)
 
     def test_health_diagnostics_separate_useful_history_fts_and_ollama_error(self):
         with tempfile.TemporaryDirectory() as tmp:
