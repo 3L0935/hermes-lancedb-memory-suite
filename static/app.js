@@ -136,6 +136,14 @@ function age(ts) {
   return (h/720).toFixed(1) + 'mo';
 }
 
+/** Tier lives in the content as [Tier=N]: the table has no tier column. */
+function memoryTier(m) {
+  if (m && (m.tier === '1' || m.tier === '2' || m.tier === '3')) return m.tier;
+  const c = String((m && m.content) || '');
+  for (const t of ['1', '2', '3']) if (c.indexOf('[Tier=' + t + ']') > -1) return t;
+  return '';
+}
+
 function badgeForTier(t) {
   t = String(t);
   return (t === '1' || t === '2' || t === '3') ? '<span class="tier-badge tier-' + t + '">T' + escapeHtml(t) + '</span>' : '';
@@ -175,35 +183,45 @@ async function loadDashboard() {
     const linked = Object.keys(degree).length;
     const unlinked = Math.max(0, total - linked);
 
-    const kpi = (label, value, sub, color) =>
-      '<div class="kpi"><div class="lbl">' + escapeHtml(label) + '</div>' +
+    const kpi = (label, value, sub, color, title) =>
+      '<div class="kpi"' + (title ? ' title="' + escapeHtmlAttr(title) + '"' : '') + '><div class="lbl">' + escapeHtml(label) + '</div>' +
       '<div class="kpi-v"' + (color ? ' style="color:' + color + '"' : '') + '>' + escapeHtml(value) + '</div>' +
       '<div class="kpi-s">' + escapeHtml(sub) + '</div></div>';
+    // Four, not five: the database size lives in the topbar and the nav foot,
+    // and it was the only number nobody acts on. Quality moves to By tier,
+    // where it qualifies something.
     el.innerHTML = [
       kpi('Memories', fmtInt(total), fresh ? fresh + ' written in 24h' : 'none in 24h'),
       kpi('Entities', fmtInt(stats.total_entities), 'named things'),
-      kpi('Links', fmtInt(stats.total_edges), fmtInt(stats.total_semantic_edges) + ' by similarity'),
-      kpi('Without relations', fmtInt(unlinked), total ? Math.round(unlinked / total * 100) + '% of memories' : '', total && unlinked / total > 0.3 ? 'var(--amber)' : ''),
-      kpi('Disk', (stats.db_size_mb != null ? stats.db_size_mb : '?') + ' MB', 'avg quality ' + Math.round((dash.avg_quality || 0) * 100) + '%'),
+      kpi('Declared links', fmtInt(stats.total_edges), fmtInt(stats.total_semantic_edges) + ' similar pairs', '',
+        'Typed relations only: those are the links the graph draws. Similar pairs are proximity, not links.'),
+      kpi('No declared link', fmtInt(unlinked), total ? unlinked + ' of ' + total : '',
+        total && unlinked / total > 0.3 ? 'var(--amber)' : '',
+        'Memories with no typed relation at all'),
     ].join('');
+    setEl('dash-read', 'read at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
 
     // Categories: one stacked bar and its legend.
     const catEntries = Object.entries(cats).filter(([,v]) => v > 0).sort((a,b) => b[1]-a[1]);
     const catColor = k => 'var(--cat-' + safeCategory(k) + ', ' + (colorHex[safeCategory(k)] || colorHexDef) + ')';
+    // Each legend entry is the entry point to that category's memories: the
+    // legend already named the categories, it may as well open them.
     document.getElementById('dash-categories').innerHTML = catEntries.length
       ? '<div class="stack" role="img" aria-label="Memories by category">' + catEntries.map(([k,v]) =>
           '<span style="flex:' + v + ' 1 0;background:' + catColor(k) + '" title="' + escapeHtmlAttr((colorLabel[safeCategory(k)] || k) + ': ' + v) + '"></span>').join('') + '</div>' +
         '<div class="legend">' + catEntries.map(([k,v]) =>
-          '<span><i style="background:' + catColor(k) + '"></i>' + escapeHtml(colorLabel[safeCategory(k)] || k) + ' <b>' + escapeHtml(v) + '</b></span>').join('') + '</div>'
+          '<button type="button" class="leg" onclick="openMemories({category:\'' + escapeJsString(k) + '\'})" title="Show the ' + escapeHtmlAttr(v + ' ' + (colorLabel[safeCategory(k)] || k)) + ' memories"><i style="background:' + catColor(k) + '"></i>' + escapeHtml(colorLabel[safeCategory(k)] || k) + ' <b>' + escapeHtml(v) + '</b></button>').join('') + '</div>'
       : '<div class="empty-state">No memories yet</div>';
     setEl('dash-tiers-line', ['1','2','3'].map(t => 'T' + t + ' ' + (tiers[t] || 0)).join(' · ') + (tiers.none ? ' · untiered ' + tiers.none : ''));
 
-    // Tiers
-    const tMax = Math.max(1, ...Object.values(tiers));
+    // Tiers: shares of the whole corpus, not of the largest bucket.
+    const tMax = Math.max(1, total);
+    setEl('dash-tier-meta', 'of ' + fmtInt(total) + ' · avg quality ' + Math.round((dash.avg_quality || 0) * 100) + '%');
     document.getElementById('dash-tiers').innerHTML = ['1','2','3'].map(k => {
       const v = tiers[k] || 0;
       const name = {'1':'T1 critical','2':'T2 important','3':'T3 context'}[k];
-      return '<div class="bar-row"><span class="bar-label">' + name + '</span><div class="bar-track"><div class="bar-fill" style="width:' + (v/tMax*100).toFixed(0) + '%;background:' + tierColor(k) + '"></div></div><span class="bar-count">' + v + '</span></div>';
+      const pct = total ? Math.round(v / total * 100) : 0;
+      return '<div class="bar-row"><span class="bar-label">' + name + '</span><div class="bar-track"><div class="bar-fill" style="width:' + (v/tMax*100).toFixed(0) + '%;background:' + tierColor(k) + '"></div></div><span class="bar-count">' + fmtInt(v) + ' · ' + pct + '%</span></div>';
     }).join('');
 
     // Tags
@@ -212,13 +230,40 @@ async function loadDashboard() {
       ? tagEntries.map(([k,v]) => '<span class="chip">' + escapeHtml(k) + '<b>' + escapeHtml(v) + '</b></span>').join('')
       : '<div class="empty-state">No tags</div>';
 
-    // Recently written: newest day groups first.
+    // Recently written: newest day groups first. Eight rows: with two-line rows
+    // that is what balances the right column (Needs attention + By tier + Top
+    // tags) so both columns end together instead of leaving a hole.
     let days = timeline;
     if (days && !Array.isArray(days) && Array.isArray(days.timeline)) days = days.timeline;
     const recent = (Array.isArray(days) ? days : []).flatMap(g => g.memories || [])
       .sort((a,b) => (b.created_at || 0) - (a.created_at || 0)).slice(0, 8);
-    const row = (m, meta) => '<button class="row-item" onclick="showMemoryDetail(\'' + escapeJsString(m.id) + '\')">' +
-      catBadge(m.category) + '<span class="txt">' + memoryHtml(m.content, 160) + '</span><span class="meta">' + escapeHtml(meta) + '</span></button>';
+    // A row carries what the memory is (key), what it says (facts), how much it
+    // matters (tier) and how good it is (quality). The actions are the only way
+    // to reach the graph or the editor without leaving the list.
+    const ract = (title, icon, action, id) =>
+      '<button type="button" class="ract" title="' + title + '" aria-label="' + title + '" onclick="event.stopPropagation();' + action + '(\'' + escapeJsString(id) + '\')">' + icon + '</button>';
+    const icoOpen = '<svg viewBox="0 0 16 16"><path d="M6 3h7v7M13 3L5 11"/></svg>';
+    const icoLink = '<svg viewBox="0 0 16 16"><circle cx="4" cy="12" r="1.7"/><circle cx="12" cy="4" r="1.7"/><path d="M5.4 11L10.6 5"/></svg>';
+    const row = (m, meta) => {
+      // Tier is not a column: the writer embeds it in the content as [Tier=N].
+      const raw = String(m.content || '').replace(/\[Tier=\d\]/g, '').trim();
+      const tier = /\[Tier=1\]/.test(m.content || '') ? '1' : /\[Tier=2\]/.test(m.content || '') ? '2' : /\[Tier=3\]/.test(m.content || '') ? '3' : (m.tier || '');
+      const cut = raw.indexOf(' ::');
+      const key = cut > -1 ? raw.slice(0, cut) : raw;
+      const facts = cut > -1 ? raw.slice(cut + 3) : '';
+      const id = escapeJsString(m.id);
+      return '<div class="row-item" role="button" tabindex="0" onclick="showMemoryDetail(\'' + id + '\')"' +
+        ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();showMemoryDetail(\'' + id + '\')}">' +
+        catBadge(m.category) +
+        '<span class="mem"><span class="k">' + escapeHtml(key) + '</span>' +
+          (facts ? '<span class="f">' + escapeHtml(facts) + '</span>' : '') + '</span>' +
+        '<span class="rmeta">' + badgeForTier(tier) +
+          '<span class="q">' + Math.round((m.quality || 0) * 100) + '%</span>' +
+          '<span class="age">' + escapeHtml(meta) + '</span>' +
+          '<span class="acts">' + ract('Open', icoOpen, 'showMemoryDetail', m.id) +
+            ract('Show in graph', icoLink, 'showMemoryLinks', m.id) + '</span>' +
+        '</span></div>';
+    };
     document.getElementById('dash-recent').innerHTML = recent.length
       ? recent.map(m => row(m, age(m.created_at))).join('')
       : '<div class="empty-state">Nothing written yet</div>';
@@ -243,15 +288,18 @@ async function loadDashboard() {
     attention.innerHTML = tile('#conflicts', '…', 'open conflicts', 'var(--mute)') +
       tile('#stale', '…', 'stale candidates', 'var(--mute)');
     const put = (index, html) => { const t = attention.querySelectorAll('.tile')[index]; if (t) t.outerHTML = html; };
+    // A failed read is not a zero. Say unavailable, offer the retry, and let the
+    // user decide; a silent 0 would be read as "clean".
+    const failed = (label) => '<div class="tile tile-off"><div class="tile-v">unavailable</div><div class="tile-l">' + escapeHtml(label) + ' not read</div><button type="button" class="tile-retry" onclick="loadDashboard()">Retry</button></div>';
     fetch(API + '/conflicts?status=open&limit=200').then(r => r.json()).then(rows => {
       const n = Array.isArray(rows) ? rows.length : 0;
       put(0, tile('#conflicts', n >= 200 ? '200+' : n, n === 1 ? 'open conflict' : 'open conflicts', n ? 'var(--red)' : 'var(--green)'));
-    }).catch(() => {});
+    }).catch(() => put(0, failed('conflicts')));
     fetch(API + '/stale?days=' + encodeURIComponent(staleDays) + '&quality_max=' + encodeURIComponent(staleQuality)).then(r => r.json()).then(rows => {
       if (rows && !Array.isArray(rows) && Array.isArray(rows.memories)) rows = rows.memories;
       const n = Array.isArray(rows) ? rows.length : 0;
       put(1, tile('#stale', n, 'stale (> ' + staleDays + 'd, quality < ' + staleQuality + ')', n ? 'var(--amber)' : 'var(--green)'));
-    }).catch(() => {});
+    }).catch(() => put(1, failed('stale')));
 
   } catch(e) {
     el.innerHTML = '<div class="error-state">Error: ' + escapeHtml(e.message) + '</div>';
@@ -276,12 +324,46 @@ function updateBulkBar() {
   else bar.classList.remove('visible');
 }
 
+// Any filter change starts again at page 1. Without this, filtering from page 4
+// returned an empty table with both arrows disabled: the classic dead end.
+function resetAndLoad() {
+  memOffset = 0;
+  loadMemories();
+}
+
+function clearMemFilters() {
+  document.getElementById('mem-search').value = '';
+  document.getElementById('mem-category').value = '';
+  document.getElementById('mem-tier').value = '';
+  document.getElementById('mem-type').value = '';
+  resetAndLoad();
+}
+
+let typeFilterFilled = false;
+function fillTypeFilter(typeCounts) {
+  if (typeFilterFilled || !typeCounts) return;
+  const sel = document.getElementById('mem-type');
+  const names = Object.keys(typeCounts).sort((a, b) => typeCounts[b] - typeCounts[a]);
+  if (!names.length) return;
+  sel.insertAdjacentHTML('beforeend', names.map(n =>
+    '<option value="' + escapeHtmlAttr(n) + '">' + escapeHtml(catLabels[n] || n) + '</option>').join(''));
+  typeFilterFilled = true;
+}
+
 async function loadMemories() {
   const tbody = document.getElementById('mem-tbody');
   tbody.innerHTML = '<tr><td colspan="7" class="loading">Loading...</td></tr>';
+  // A new page or filter invalidates the previous selection: keeping it let
+  // "3 selected" survive onto a page where nothing is ticked, and Delete then
+  // destroyed rows the user could no longer see.
+  memSelected = new Set();
+  const bulkBar = document.getElementById('mem-bulk-bar');
+  if (bulkBar) bulkBar.classList.remove('visible');
+
+  const search = document.getElementById('mem-search').value;
   const params = new URLSearchParams({
     offset: memOffset, limit: MEM_LIMIT,
-    search: document.getElementById('mem-search').value,
+    search: search,
     category: document.getElementById('mem-category').value,
     type: document.getElementById('mem-type').value,
     tier: document.getElementById('mem-tier').value || '',
@@ -290,18 +372,34 @@ async function loadMemories() {
     const r = await fetch(API + '/memories?' + params.toString());
     const data = await r.json();
     const mems = data.memories || [];
+    const total = data.total || 0;
+    if (!typeFilterFilled) fetch(API + '/stats').then(x => x.json()).then(d => fillTypeFilter(d && d.types)).catch(() => {});
+    // Filtering past the last page used to render an empty body with both
+    // arrows disabled. Clamp instead of showing nothing.
+    if (!mems.length && total > 0 && memOffset > 0) {
+      memOffset = Math.max(0, (Math.ceil(total / MEM_LIMIT) - 1) * MEM_LIMIT);
+      return loadMemories();
+    }
+    setEl('mem-count', total ? fmtInt(total) + (search ? ' for “' + search + '”' : '') : '');
+    if (!mems.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="empty-state">' +
+        (search ? 'Nothing matches “' + escapeHtml(search) + '”' : 'No memory under these filters') +
+        ' · <button type="button" class="btn-link" onclick="clearMemFilters()">Clear filters</button></td></tr>';
+      document.getElementById('mem-pagination').innerHTML = '';
+      document.getElementById('mem-sel-all').checked = false;
+      return;
+    }
     tbody.innerHTML = mems.map(m =>
       '<tr onclick="showMemoryDetail(\'' + escapeJsString(m.id) + '\')" style="cursor:pointer;">' +
         '<td class="cb-col" onclick="event.stopPropagation()"><input type="checkbox" class="mem-cb" value="' + escapeHtmlAttr(m.id) + '" onchange="updateBulkBar()"></td>' +
         '<td style="max-width:400px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + memoryHtml(m.content, 120) + '</td>' +
         '<td>' + catBadge(m.category) + '</td>' +
-        '<td>' + badgeForTier(m.tier) + '</td>' +
-        '<td>' + (m.tags || []).slice(0,3).map(t => '<span class="tag-badge" style="font-size:9px;padding:1px 5px;">' + escapeHtml(t) + '</span>').join('') + '</td>' +
+        '<td>' + badgeForTier(memoryTier(m)) + '</td>' +
+        '<td>' + (m.tags || []).slice(0,3).map(t => '<span class="tag-badge" style="font-size:11px;padding:1px 5px;">' + escapeHtml(t) + '</span>').join('') + '</td>' +
         '<td><div class="quality-bar"><div class="quality-fill" style="width:' + Math.max(4, ((m.quality||0)*100)).toFixed(0) + '%;background:' + (m.quality>=0.7?'var(--green)':m.quality>=0.4?'var(--amber)':'var(--red)') + ';min-width:4px;"></div></div></td>' +
-        '<td style="color:var(--muted);font-size:10px;">' + age(m.created_at) + '</td>' +
+        '<td style="color:var(--muted);font-size:11px;">' + age(m.created_at) + '</td>' +
       '</tr>'
     ).join('');
-    const total = data.total || 0;
     const pages = Math.ceil(total / MEM_LIMIT) || 1;
     document.getElementById('mem-pagination').innerHTML =
       '<button class="btn-neon btn-focus" onclick="memOffset=Math.max(0,memOffset-MEM_LIMIT);loadMemories()" ' + (memOffset<=0?'disabled':'') + '>&larr;</button>' +
@@ -327,7 +425,8 @@ async function bulkDeleteMemories() {
   if (memSelected.size === 0) return;
   if (!confirm('Delete ' + memSelected.size + ' memories?')) return;
   try {
-    await fetch(API + '/memories/bulk-delete', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({memory_ids: [...memSelected]}) });
+    const res = await fetch(API + '/memories/bulk-delete', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({memory_ids: [...memSelected]}) });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     memSelected = new Set(); loadMemories(); updateTopStats();
   } catch(e) { alert('Error: '+e.message); }
 }
@@ -335,20 +434,87 @@ async function bulkDeleteMemories() {
 function showMemoryDetail(id) {
   fetch(API + '/memory?id=' + encodeURIComponent(id)).then(r => r.json()).then(m => {
     if (m.error) { alert(m.error); return; }
+    const key = String(m.content || '').split(' ::')[0].slice(0, 120);
     const html =
-      '<div class="modal-overlay" onclick="if(event.target===this)this.remove()">' +
-        '<div class="modal">' +
-          '<div class="modal-title">' + catBadge(m.category) + ' <span style="color:var(--muted);font-size:11px;">' + escapeHtml(m.type || '') + '</span></div>' +
+      '<div class="modal-overlay" role="dialog" aria-modal="true" aria-label="Memory detail" onclick="if(event.target===this)closeMemoryDetail()">' +
+        '<div class="modal" tabindex="-1">' +
+          '<div class="modal-title">' + catBadge(m.category) + ' <span style="color:var(--muted);font-size:12px;">' + escapeHtml(m.type || '') + '</span></div>' +
           '<div style="background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px;font-family:var(--mono);font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-word;min-height:100px;max-height:400px;overflow-y:auto;">' + memoryHtml(m.content || '', 0, true) + '</div>' +
-          '<div style="margin-top:10px;color:var(--muted);font-size:11px;">Quality: ' + ((m.quality||0)*100).toFixed(0) + '% · Accessed: ' + (m.access_count||0) + 'x · Created: ' + new Date((m.created_at||0)*1000).toLocaleString() + '</div>' +
+          '<div style="margin-top:10px;color:var(--muted);font-size:12px;">Quality: ' + ((m.quality||0)*100).toFixed(0) + '% · Accessed: ' + (m.access_count||0) + 'x · Created: ' + new Date((m.created_at||0)*1000).toLocaleString() + '</div>' +
           '<div style="margin-top:8px;">' + (m.entities||[]).map(e => '<span class="tag-badge">' + escapeHtml(e) + '</span>').join('') + '</div>' +
           '<div style="margin-top:8px;">' + (m.tags||[]).map(t => '<span class="tag-badge">' + escapeHtml(t) + '</span>').join('') + '</div>' +
-          '<div class="modal-actions"><button class="btn-neon btn-focus" onclick="this.closest(\'.modal-overlay\').remove()">Close</button></div>' +
+          '<div class="modal-actions">' +
+            '<button class="btn-neon" onclick="openMemories({q:\'' + escapeJsString(key) + '\'});closeMemoryDetail()">Open in memories</button>' +
+            '<button class="btn-neon" onclick="showMemoryLinks(\'' + escapeJsString(m.id) + '\')">Show links</button>' +
+            '<button class="btn-neon" onclick="copyMemoryKey(\'' + escapeJsString(key) + '\',this)">Copy key</button>' +
+            '<button class="btn-neon btn-focus" onclick="closeMemoryDetail()">Close</button>' +
+          '</div>' +
         '</div>' +
       '</div>';
     document.body.insertAdjacentHTML('beforeend', html);
+    const overlay = document.querySelector('.modal-overlay');
+    const box = overlay.querySelector('.modal');
+    const focusables = () => Array.from(box.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter(e => !e.disabled);
+    overlay._returnTo = document.activeElement;
+    box.focus();
+    overlay.addEventListener('keydown', ev => {
+      if (ev.key === 'Escape') { ev.preventDefault(); closeMemoryDetail(); return; }
+      if (ev.key !== 'Tab') return;
+      const f = focusables();
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+      else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+    });
   }).catch(e => alert('Error: ' + e.message));
 }
+
+function closeMemoryDetail() {
+  const overlay = document.querySelector('.modal-overlay');
+  if (!overlay) return;
+  const back = overlay._returnTo;
+  overlay.remove();
+  if (back && typeof back.focus === 'function') back.focus();
+}
+
+function showMemoryLinks(id) {
+  closeMemoryDetail();
+  location.hash = '#graph';
+  setTimeout(() => { if (typeof openSidebar === 'function') openSidebar(id); }, 80);
+}
+
+function copyMemoryKey(key, btn) {
+  const done = () => { if (btn) { const old = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = old), 1200); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(key).then(done, () => alert(key));
+  else alert(key);
+}
+
+// ─── Overview: search and category entry points ──────────────────────────────
+// The page used to offer no way to find a memory: search lived on Memories and
+// curation on Graph. Both now start from here.
+
+function openMemories(opts) {
+  opts = opts || {};
+  const q = document.getElementById('mem-search');
+  const cat = document.getElementById('mem-category');
+  if (q && opts.q != null) q.value = opts.q;
+  if (cat && opts.category != null) cat.value = opts.category;
+  if (opts.q != null || opts.category != null) memOffset = 0; // a filtered list starts at page 1
+  switchPage('memories');
+  if (q && opts.q) q.focus();
+}
+
+function dashSearchKey(e) {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const v = e.target.value.trim();
+    if (v) openMemories({ q: v });
+  } else if (e.key === 'Escape') {
+    e.target.value = '';
+    e.target.blur();
+  }
+}
+
 
 // ═══════════════════════════════════════════════
 // Tags
@@ -405,9 +571,9 @@ async function loadTimeline() {
       data.map(g =>
         '<div class="timeline-group"><div class="timeline-dot"></div><div class="timeline-date">' + escapeHtml(g.date) + ' <span style="font-weight:400;color:var(--muted);font-size:11px;">(' + escapeHtml(g.count) + ')</span></div>' +
         (g.memories||[]).slice(0,10).map(m =>
-          '<div class="timeline-item" onclick="showMemoryDetail(\'' + escapeJsString(m.id) + '\')">' + catBadge(m.category) + ' ' + memoryHtml(m.content, 120) + ' <span style="color:var(--muted);font-size:10px;">' + age(m.created_at) + '</span></div>'
+          '<div class="timeline-item" onclick="showMemoryDetail(\'' + escapeJsString(m.id) + '\')">' + catBadge(m.category) + ' ' + memoryHtml(m.content, 120) + ' <span style="color:var(--muted);font-size:11px;">' + age(m.created_at) + '</span></div>'
         ).join('') +
-        (g.count > 10 ? '<div style="color:var(--muted);font-size:10px;padding:4px 12px;">+' + (g.count-10) + ' more</div>' : '') +
+        (g.count > 10 ? '<div style="color:var(--muted);font-size:11px;padding:4px 12px;">+' + (g.count-10) + ' more</div>' : '') +
         '</div>'
       ).join('') +
     '</div>';
@@ -432,11 +598,11 @@ async function loadDuplicates() {
         '<div class="dup-group-header"><span style="font-size:13px;font-weight:600;color:var(--accent);">Group ' + (gi+1) + ' <span style="font-weight:400;color:var(--muted);font-size:11px;">(' + g.size + ')</span></span></div>' +
         (g.memories||[]).map((m, mi) =>
           '<div class="dup-item" onclick="showMemoryDetail(\'' + escapeJsString(m.id) + '\')">' +
-            '<span style="color:' + (mi===0?'var(--accent)':'var(--muted)') + ';font-size:10px;min-width:20px;">#' + (mi+1) + '</span>' +
+            '<span style="color:' + (mi===0?'var(--accent)':'var(--muted)') + ';font-size:11px;min-width:20px;">#' + (mi+1) + '</span>' +
             catBadge(m.category) +
             '<span style="flex:1;">' + memoryHtml(m.content, 150) + '</span>' +
-            '<span style="color:var(--muted);font-size:10px;">' + ((m.quality||0)*100).toFixed(0) + '%</span>' +
-            '<button class="btn-neon btn-delete" style="padding:2px 8px;font-size:10px;margin-left:4px;" onclick="event.stopPropagation();deleteSingleMemory(\'' + escapeJsString(m.id) + '\')">✕</button>' +
+            '<span style="color:var(--muted);font-size:11px;">' + ((m.quality||0)*100).toFixed(0) + '%</span>' +
+            '<button class="btn-neon btn-delete" style="padding:2px 8px;font-size:11px;margin-left:4px;" onclick="event.stopPropagation();deleteSingleMemory(\'' + escapeJsString(m.id) + '\')">✕</button>' +
           '</div>'
         ).join('') +
       '</div>'
@@ -728,7 +894,7 @@ async function loadEmbedding() {
 
     const categories = [...new Set(points.map(p => p.category))];
     document.getElementById('emb-legend').innerHTML = categories.map(c =>
-      '<span style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted);"><span style="width:10px;height:10px;border-radius:50%;background:' + (colorHex[safeCategory(c)] || colorHexDef) + '"></span>' + escapeHtml(colorLabel[safeCategory(c)] || 'Fact') + '</span>'
+      '<span style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);"><span style="width:10px;height:10px;border-radius:50%;background:' + (colorHex[safeCategory(c)] || colorHexDef) + '"></span>' + escapeHtml(colorLabel[safeCategory(c)] || 'Fact') + '</span>'
     ).join('');
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -824,7 +990,7 @@ async function loadClusters() {
         (c.members||[]).slice(0,15).map(m =>
           '<div class="dup-item" onclick="showMemoryDetail(\'' + escapeJsString(m.id) + '\')">' + catBadge(m.category) + ' ' + memoryHtml(m.content, 130) + '</div>'
         ).join('') +
-        (c.size > 15 ? '<div style="color:var(--muted);font-size:10px;padding:4px 8px;">+' + (c.size-15) + ' more</div>' : '') +
+        (c.size > 15 ? '<div style="color:var(--muted);font-size:11px;padding:4px 8px;">+' + (c.size-15) + ' more</div>' : '') +
       '</div>';
     }).join('');
   } catch(e) { el.innerHTML = '<div class="error-state">Error: ' + escapeHtml(e.message) + '</div>'; }
@@ -849,8 +1015,8 @@ async function loadStale() {
       '<div class="dup-item" onclick="showMemoryDetail(\'' + escapeJsString(m.id) + '\')" style="display:flex;align-items:center;gap:8px;">' +
         catBadge(m.category) +
         '<span style="flex:1;">' + memoryHtml(m.content, 140) + '</span>' +
-        '<span style="color:var(--muted);font-size:10px;">' + age(m.created_at) + '</span>' +
-        '<span style="font-size:10px;color:var(--red);">' + ((m.quality||0)*100).toFixed(0) + '%</span>' +
+        '<span style="color:var(--muted);font-size:11px;">' + age(m.created_at) + '</span>' +
+        '<span style="font-size:11px;color:var(--red);">' + ((m.quality||0)*100).toFixed(0) + '%</span>' +
       '</div>'
     ).join('');
   } catch(e) { el.innerHTML = '<div class="error-state">Error: ' + escapeHtml(e.message) + '</div>'; }
@@ -887,6 +1053,18 @@ if (typeof window !== 'undefined' && typeof document.addEventListener === 'funct
     const page = groupLastPage[link.dataset.group];
     if (page !== currentPage) window.switchPage(page);
     else if (typeof closeNav === 'function') closeNav();
+  });
+
+  // `/` focuses the overview search. Registered here, with the rest of the boot
+  // wiring, so a document without addEventListener (the static test harness)
+  // can still load this file.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    if (document.body.dataset.page !== 'dashboard') return;
+    const box = document.getElementById('dash-search');
+    if (box) { e.preventDefault(); box.focus(); }
   });
 
   window.addEventListener('hashchange', () => {

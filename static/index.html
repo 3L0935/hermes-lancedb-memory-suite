@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/tokens.css?1">
-<link rel="stylesheet" href="/static/style.css?16">
+<link rel="stylesheet" href="/static/tokens.css?2">
+<link rel="stylesheet" href="/static/style.css?21">
 </head>
 <body>
 
@@ -97,22 +97,31 @@
       <!-- ═══ Overview (page id "dashboard") ═══ -->
       <div id="page-dashboard" class="page active">
         <div class="page-inner">
+          <div class="dash-search">
+            <svg class="ds-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+            <input type="search" id="dash-search" placeholder="Search memories: key, facts, entities" aria-label="Search memories"
+                   onkeydown="dashSearchKey(event)">
+            <kbd>/</kbd>
+            <span class="read-at" id="dash-read"></span>
+          </div>
           <div class="kpis" id="dash-stats"></div>
           <section class="card">
             <div class="card-head"><span class="card-title">By category</span><span class="card-meta" id="dash-tiers-line"></span></div>
             <div id="dash-categories" class="cat-stack"></div>
           </section>
           <div id="dash-grid" class="dash-grid">
-            <section class="card flush">
-              <div class="card-head"><span class="card-title">Recently written</span><a href="#timeline" class="more">Timeline →</a></div>
-              <div id="dash-recent" class="rows"></div>
-            </section>
+            <div class="dash-main">
+              <section class="card flush">
+                <div class="card-head"><span class="card-title">Recently written</span><a href="#timeline" class="more">Timeline →</a></div>
+                <div id="dash-recent" class="rows"></div>
+              </section>
+            </div>
             <div class="dash-side">
               <section class="card">
                 <div class="card-head"><span class="card-title">Needs attention</span><a href="#hygiene" class="more">Hygiene →</a></div>
                 <div id="dash-attention" class="tiles"></div>
               </section>
-              <section class="card"><div class="card-head"><span class="card-title">By tier</span></div><div id="dash-tiers" class="bar-chart"></div></section>
+              <section class="card"><div class="card-head"><span class="card-title">By tier</span><span class="card-meta" id="dash-tier-meta"></span></div><div id="dash-tiers" class="bar-chart"></div></section>
               <section class="card"><div class="card-head"><span class="card-title">Top tags</span><a href="#tags" class="more">Tags →</a></div><div id="dash-tags" class="chips"></div></section>
             </div>
             <section class="card flush wide">
@@ -128,18 +137,19 @@
         <div class="page-inner">
           <div class="section-header"><h2>Memories</h2></div>
           <div class="filter-bar">
-            <input type="text" id="mem-search" placeholder="Search text..." oninput="loadMemories()">
-            <select id="mem-category" onchange="loadMemories()">
+            <input type="text" id="mem-search" placeholder="Search key, facts, entities" aria-label="Search memories" oninput="resetAndLoad()">
+            <label>Category <select id="mem-category" onchange="resetAndLoad()">
               <option value="">All</option>
               <option value="fact">Facts</option><option value="tech">Tech</option>
               <option value="project">Projects</option><option value="correction">Corrections</option>
               <option value="user_pref">Preferences</option>
               <option value="decision">Decisions</option><option value="insight">Insights</option>
               <option value="reference">References</option><option value="pattern">Patterns</option><option value="question">Questions</option>
-            </select>
-            <label>Tier <select id="mem-tier" onchange="loadMemories()"><option value="">All</option><option value="1">T1</option><option value="2">T2</option><option value="3">T3</option></select></label>
-            <select id="mem-type" onchange="loadMemories()"><option value="">All types</option></select>
-            <button class="btn-neon btn-focus" onclick="loadMemories()">Filter</button>
+            </select></label>
+            <label>Tier <select id="mem-tier" onchange="resetAndLoad()"><option value="">All</option><option value="1">T1</option><option value="2">T2</option><option value="3">T3</option></select></label>
+            <label>Type <select id="mem-type" onchange="resetAndLoad()"><option value="">All types</option></select></label>
+            <span class="filter-count" id="mem-count"></span>
+            <button class="btn-neon btn-focus filter-clear" onclick="clearMemFilters()">Clear</button>
             <div class="bulk-bar" id="mem-bulk-bar">
               <span class="bulk-count" id="mem-bulk-count">0 selected</span>
               <button class="btn-neon btn-delete" onclick="bulkDeleteMemories()">Delete</button>
@@ -326,6 +336,7 @@
           </div>
           <div class="ctl-row ctl-meta">
             <span id="hidden-neighbor-count" class="graph-budget">Loading graph…</span>
+            <button id="relayout-btn" class="btn-neon" onclick="relayoutGraph()" title="Restart the layout from the current positions">Re-layout</button>
             <button id="refresh-btn" class="btn-neon btn-neon-export">Refresh</button>
           </div>
         </div>
@@ -359,9 +370,9 @@
 <script src="/static/http.js?1"></script>
 <script src="/static/search-metric.js?1"></script>
 <script src="/static/graph-relations.js?1"></script>
-<script src="/static/graph.js?16"></script>
+<script src="/static/graph.js?30"></script>
 <script src="/static/embedding-health-cache.js?1"></script>
-<script src="/static/app.js?15"></script>
+<script src="/static/app.js?23"></script>
 <script src="/static/responsive.js?3"></script>
 
 </body>
