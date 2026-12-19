@@ -23,7 +23,9 @@ services:
       - LANCEDB_ROUTINE_RETENTION_SECONDS=${LANCEDB_ROUTINE_RETENTION_SECONDS:-}
       # Ollama binds 127.0.0.1 only; use ollama-container-relay.service on the host
       # (socat 172.17.0.1:11435 -> 127.0.0.1:11434). Port 11435, not 11434.
-      - OLLAMA_HOST=http://host.docker.internal:11435
+      # Override with LANCEDB_VIZ_OLLAMA_HOST (not OLLAMA_HOST: the host's own value
+      # would be read and 127.0.0.1 means the container itself).
+      - OLLAMA_HOST=${LANCEDB_VIZ_OLLAMA_HOST:-http://host.docker.internal:11435}
       - HERMES_HOME=/home/hermes/.hermes
     extra_hosts:
       - "host.docker.internal:host-gateway"

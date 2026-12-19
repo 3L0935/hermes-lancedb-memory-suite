@@ -35,6 +35,7 @@ check "stats contains memories" sh -c "curl -fsS '$BASE_URL/api/stats' | python3
 check "dashboard returns JSON" sh -c "curl -fsS '$BASE_URL/api/dashboard' | python3 -c 'import json,sys; json.load(sys.stdin)'"
 check "conflicts returns an array" sh -c "curl -fsS '$BASE_URL/api/conflicts?status=open' | python3 -c 'import json,sys; assert isinstance(json.load(sys.stdin), list)'"
 check "typed edges have IDs" sh -c "curl -fsS '$BASE_URL/api/typed-edges' | python3 -c 'import json,sys; edges=json.load(sys.stdin).get(\"edges\", []); assert isinstance(edges, list); assert all(e.get(\"from\") and e.get(\"to\") for e in edges)'"
+check "visualizer reaches Ollama" sh -c "curl -fsS '$BASE_URL/api/health' | python3 -c 'import json,sys; assert json.load(sys.stdin)[\"ollama\"][\"state\"] == \"ok\"'"
 check "static app.js served" curl -fsS -o /dev/null "$BASE_URL/static/app.js"
 check "static graph.js served" curl -fsS -o /dev/null "$BASE_URL/static/graph.js"
 check "canonical plugin synced" diff -q "$ROOT/plugin/store.py" "$HERMES_HOME/plugins/lancedb-suite/store.py"

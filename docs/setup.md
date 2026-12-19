@@ -8,7 +8,8 @@ is a recovery fallback.
 ## 1. Prerequisites
 
 - Hermes Agent with a Python 3.11+ virtual environment
-- Ollama listening on `127.0.0.1:11434`
+- Ollama listening on `127.0.0.1:11434` (the Docker visualizer reaches it through
+  `systemd/ollama-container-relay.service`, see the README, step 4)
 - `nomic-embed-text`
 - Docker (Compose v2) for the visualizer
 

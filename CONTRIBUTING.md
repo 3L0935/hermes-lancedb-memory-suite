@@ -29,7 +29,7 @@ live LanceDB database are not required; tests create temporary synthetic data.
 plugin/          LanceDB memory provider (store.py, __init__.py, plugin.yaml)
 server/          Viz backend (Python HTTP server)
 static/          Viz frontend (vanilla JS SPA: app.js, graph.js, index.html, style.css)
-scripts/         Utils (reembed, auto-merge duplicates, verify setup, docker-run)
+scripts/         Utils (reembed, auto-merge duplicates, verify setup, compose shortcut)
 docs/            Setup guide + skill references
 ```
 

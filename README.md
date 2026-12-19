@@ -114,7 +114,8 @@ model call and no service.
 ## Requirements
 
 - **Hermes Agent** installed and running
-- **Ollama** running on localhost:11434 (embeddings only; local, no key)
+- **Ollama** running on localhost:11434 (embeddings only; local, no key). The Docker
+  visualizer reaches it through a relay unit, see step 4.
 - **nomic-embed-text** model pulled: `ollama pull nomic-embed-text`
 - **Python 3.11+** with `lancedb==0.34.0`, `pyarrow`, `httpx`, `numpy`
 - **Docker** for the primary visualizer deployment
@@ -230,6 +231,21 @@ synchronize the plugin. Because `deploy-local.sh` rewrites both
 plugin copies but does not restart `hermes-gateway`, restart the gateway after
 deploying plugin changes; otherwise its Python process keeps the previously
 imported module while the container serves the new code.
+
+The container reaches Ollama at `host.docker.internal:11435`. Ollama listens on
+`127.0.0.1:11434` by default, which a container cannot reach, so install the
+small relay first (needs `socat`; it forwards the docker bridge address only,
+nothing on the LAN):
+
+```bash
+install -m 0644 systemd/ollama-container-relay.service ~/.config/systemd/user/
+systemctl --user daemon-reload && systemctl --user enable --now ollama-container-relay.service
+```
+
+Without it the dashboard loads, but search, edits and the Health page's Ollama
+probe fail. If your Ollama already listens on the bridge or the LAN, skip the relay
+and set `LANCEDB_VIZ_OLLAMA_HOST=http://host.docker.internal:11434` in `.env`
+(template: `.env.example`).
 
 ```bash
 # from the root of your clone
@@ -765,10 +781,9 @@ hermes gateway restart
 
 ### docker-run.sh
 
-This is a standalone development helper, not the Compose deployment. It owns
-the same `lancedb-viz` container name and port, so do not run it while the
-Compose service is active. `--rebuild` rebuilds `lancedb-viz:local` before
-starting the standalone container.
+A shortcut for `docker compose up -d` from the repository root (`--rebuild` adds
+`--build`), then a wait for `/api/stats`. It uses the same compose file, so ports,
+mounts, `.env` and the Ollama relay are the documented ones.
 
 ### verify-setup.sh
 
@@ -914,13 +929,13 @@ docker compose ps
 Running it from another Compose definition (a homelab dashboard, for example)
 works too: keep the container name `lancedb-viz` and port 7777, which
 `deploy-local.sh` and `verify-setup.sh` rely on. `scripts/docker-run.sh` is a
-development helper. The systemd unit
+shortcut for the root compose file. The systemd unit
 on `127.0.0.1:7778` is disabled and reserved for recovery.
 
 ### Remote access (LAN, Tailscale)
 
 The viz listens on loopback unless you choose otherwise. Two settings, read by
-the compose file and `scripts/docker-run.sh`:
+the compose file (and `scripts/docker-run.sh`, which runs it):
 
 | Variable | Default | Effect |
 |---|---|---|

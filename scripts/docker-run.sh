@@ -1,41 +1,24 @@
 #!/usr/bin/env bash
-set -eo pipefail
-
-# hermes-lancedb-memory-suite — quick build + run
+# Build and start the visualizer with the repository's docker-compose.yml.
 # Usage: ./scripts/docker-run.sh [--rebuild]
-
-IMAGE="lancedb-viz:local"
-NAME="lancedb-viz"
-PORT="${PORT:-7777}"
-
-if docker ps --format '{{.Names}}' | grep -q "^${NAME}$"; then
-  echo "Container ${NAME} already running. Stopping..."
-  docker stop "${NAME}" >/dev/null && docker rm "${NAME}" >/dev/null
-fi
-
-if [[ "$1" == "--rebuild" ]] || ! docker image inspect "${IMAGE}" >/dev/null 2>&1; then
-  echo "Building ${IMAGE}..."
-  docker build -t "${IMAGE}" -f Dockerfile ..
-fi
-
-echo "Starting ${NAME} on port ${PORT}..."
-docker run -d \
-  --name "${NAME}" \
-  --restart unless-stopped \
-  -p "${LANCEDB_VIZ_BIND:-127.0.0.1}:${PORT}:7777" \
-  -e LANCEDB_VIZ_TRUSTED_HOSTS="${LANCEDB_VIZ_TRUSTED_HOSTS:-}" \
-  -e OLLAMA_HOST="${OLLAMA_HOST:-http://host.docker.internal:11434}" \
-  -e HERMES_HOME=/home/hermes/.hermes \
-  -v "${HOME}/.hermes/lancedb:/home/hermes/.hermes/lancedb:rw" \
-  -v "${HOME}/.hermes/hermes-agent:/home/hermes/.hermes/hermes-agent:ro" \
-  -v "${HOME}/.hermes/lancedb-viz/static:/app/static:ro" \
-  "${IMAGE}" \
-  --port 7777 --host 0.0.0.0
-
-echo "Waiting for health check..."
-sleep 3
-if curl -sf "http://localhost:${PORT}" >/dev/null 2>&1; then
-  echo "✓ LanceDB Viz running at http://localhost:${PORT}"
+# Kept for old instructions; it is `docker compose up -d [--build]` from the
+# repository root, so ports, mounts, .env and the Ollama relay match the
+# documented deployment.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+if [[ "${1:-}" == "--rebuild" ]] || ! docker image inspect lancedb-viz:local >/dev/null 2>&1; then
+  docker compose up -d --build
 else
-  echo "✗ Container started but not responding yet. Check logs: docker logs ${NAME}"
+  docker compose up -d
 fi
+PORT=7777
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  if curl -fsS "http://127.0.0.1:${PORT}/api/stats" >/dev/null 2>&1; then
+    printf 'LanceDB Viz running at http://127.0.0.1:%s\n' "$PORT"
+    exit 0
+  fi
+  sleep 2
+done
+printf 'Container started but /api/stats does not answer yet: docker logs lancedb-viz\n' >&2
+exit 1

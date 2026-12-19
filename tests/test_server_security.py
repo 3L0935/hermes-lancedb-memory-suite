@@ -391,9 +391,18 @@ class ContainerBindingTests(unittest.TestCase):
         docker_run = (ROOT / "scripts" / "docker-run.sh").read_text()
 
         self.assertIn('"${LANCEDB_VIZ_BIND:-127.0.0.1}:7777:7777"', compose)
-        self.assertIn('-p "${LANCEDB_VIZ_BIND:-127.0.0.1}:${PORT}:7777"', docker_run)
         self.assertNotIn('- "7777:7777"', compose)
-        self.assertNotIn('-p "${PORT}:7777"', docker_run)
+        # docker-run.sh is a wrapper around this compose file, so it cannot drift
+        # from its ports, mounts or environment.
+        self.assertIn("docker compose up -d", docker_run)
+        self.assertNotIn("docker run", docker_run)
+
+    def test_compose_ollama_default_matches_the_shipped_relay(self):
+        compose = (ROOT / "docker-compose.yml").read_text()
+        relay = (ROOT / "systemd" / "ollama-container-relay.service").read_text()
+        self.assertIn("OLLAMA_HOST=${LANCEDB_VIZ_OLLAMA_HOST:-http://host.docker.internal:11435}", compose)
+        self.assertIn("TCP-LISTEN:11435,", relay)
+        self.assertIn("TCP:127.0.0.1:11434", relay)
 
 
 if __name__ == "__main__":

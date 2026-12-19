@@ -1,0 +1,18 @@
+# Lets the lancedb-viz container reach an Ollama that listens on 127.0.0.1 only.
+# Containers cannot reach the host loopback; this forwards the docker0 bridge
+# address (172.17.0.1, the default; check `ip -4 addr show docker0`) port 11435
+# to 127.0.0.1:11434. Not exposed to the LAN. Needs socat.
+#   install -m 0644 systemd/ollama-container-relay.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now ollama-container-relay.service
+[Unit]
+Description=Ollama relay for docker containers (host.docker.internal:11435 -> 127.0.0.1:11434)
+After=network.target ollama.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/socat TCP-LISTEN:11435,bind=172.17.0.1,fork,reuseaddr TCP:127.0.0.1:11434
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

@@ -496,7 +496,7 @@ reason, timings, and the calibrated-versus-running engine check.
 |---|---|
 | `deploy-local.sh` | Sync repository -> plugin copies + visualizer, restart and verify |
 | `verify-setup.sh` | Post-deployment smoke test against the canonical endpoint |
-| `docker-run.sh` | Standalone dev container. Known broken in 1.10.0 (wrong build context); use `docker compose up -d --build` |
+| `docker-run.sh` | Shortcut for `docker compose up -d [--build]` from the repository root |
 | `audit-memory-format.py` | Read-only format drift report, `--fail-on-drift` for CI |
 | `migrate-memory-format.py` | Dry-run-only row classification |
 | `migrate_graph_retention.py` | Backfill concrete relation target IDs, build the conflict ledger |
