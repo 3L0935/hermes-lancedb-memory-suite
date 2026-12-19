@@ -172,18 +172,21 @@ class WriteReminderTests(unittest.TestCase):
         self.assertIn("user's own memory-writing skill", DAILY_REVIEW_PROMPT)
         self.assertIn("add it to their memory-writing skill", DAILY_REVIEW_PROMPT)
 
-    def test_daily_review_destructive_steps_default_to_report_only(self):
-        from plugin import (DAILY_REVIEW_BUILTIN_POLICIES, DAILY_REVIEW_DELETE_POLICIES,
-                            DAILY_REVIEW_PROMPT)
-        rendered = DAILY_REVIEW_PROMPT.format(
-            deletes=DAILY_REVIEW_DELETE_POLICIES["report"],
-            builtin=DAILY_REVIEW_BUILTIN_POLICIES["report"],
-        )
-        self.assertIn("never delete", rendered)
-        self.assertIn("never edit MEMORY.md or USER.md", rendered)
-        # Guardrails hold even when deletion is allowed.
-        self.assertIn("Never more than 8 deletions", DAILY_REVIEW_PROMPT)
-        self.assertIn("never a [Tier=1] memory unless it is an exact duplicate", DAILY_REVIEW_PROMPT)
+    def test_daily_review_policies_and_guardrails(self):
+        from plugin import DAILY_REVIEW_MODES, DAILY_REVIEW_PROMPT
+        self.assertEqual(("conservative", "full auto", "report only"), DAILY_REVIEW_MODES)
+        rendered = DAILY_REVIEW_PROMPT.format(mode="conservative")
+        self.assertIn("POLICY: conservative.", rendered)
+        for mode in DAILY_REVIEW_MODES:
+            self.assertIn(f"- {mode}:", DAILY_REVIEW_PROMPT)
+        # Conservative never deletes or moves a built-in entry by itself.
+        self.assertIn("never delete\nan entry or move one".replace("\n", " "),
+                      " ".join(DAILY_REVIEW_PROMPT.split()))
+        self.assertIn("nothing\nproposed changes until the user says yes".replace("\n", " "),
+                      " ".join(DAILY_REVIEW_PROMPT.split()))
+        # Guardrails hold under every policy.
+        self.assertIn("at most 8 LanceDB deletions a run", DAILY_REVIEW_PROMPT)
+        self.assertIn("never delete a [Tier=1] memory unless", DAILY_REVIEW_PROMPT)
         # Consolidation only reads the visualizer.
         self.assertIn("GET /api/duplicates", DAILY_REVIEW_PROMPT)
         self.assertNotIn("POST", DAILY_REVIEW_PROMPT)
@@ -214,8 +217,8 @@ class RegistrationTests(unittest.TestCase):
                 import string
                 fields = {f for _, f, _, _ in string.Formatter().parse(kwargs["prompt_template"]) if f}
                 assert fields <= set(slots), fields - set(slots)
-                assert slots["deletes"]["default"].startswith("never delete")
-                assert slots["builtin"]["default"].startswith("never edit")
+                assert slots["mode"]["default"] == "conservative"
+                assert slots["mode"]["strict"] is True
                 calls["blueprints"].append(key)
 
         register(Ctx())

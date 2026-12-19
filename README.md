@@ -481,17 +481,24 @@ cron job (one agent run per day) that:
   (read-only GETs), merges true duplicates into the richest row, links related-but-distinct
   ones, and repairs broken relation targets;
 - supersedes memories that turned out wrong and settles the open conflicts it can;
-- optionally keeps the built-in `MEMORY.md` / `USER.md` lean: technical lines move to LanceDB,
-  personal facts found in LanceDB move to `USER.md`, each file stays under 85% of its budget.
+- keeps the built-in `MEMORY.md` / `USER.md` lean.
 
-Both deletions and built-in edits default to **report only**: candidates are listed, nothing
-changes until you choose `allow` / `tidy`. Even then, a run deletes at most 8 memories, always
+You pick one policy:
+
+| Policy | LanceDB | `MEMORY.md` / `USER.md` |
+|---|---|---|
+| `conservative` (default) | merges, links, repairs and deletes on its own | rephrases or compacts without losing anything; **proposes** deletions and moves |
+| `full auto` | same | also deletes stale entries, moves technical detail to LanceDB and personal facts to `USER.md` |
+| `report only` | stores new facts, proposes the rest | proposes everything |
+
+Proposals are numbered lines in the report; nothing proposed changes until you say yes, and a
+refused proposal is not repeated. Under every policy a run deletes at most 8 memories, always
 after carrying their facts into the keeper, never a `[Tier=1]` memory unless it is an exact
 duplicate, and never because of age alone. It answers `[SILENT]` when there is nothing to do.
 
 Schedule it from the automation gallery: `/blueprint lancedb-suite:daily-review` (time,
-deletion policy, built-in memory policy, delivery), or ask the agent, which offers it during
-setup (see [docs/agent-setup.md](docs/agent-setup.md)).
+policy, delivery), or ask the agent, which offers the policies during setup (skill
+`lancedb-suite:lancedb-setup`).
 
 The built-in `MEMORY.md` / `USER.md` blocks are unaffected and stay injected on every session.
 They are a separate path in the core (`agent/system_prompt.py`, `_memory_parts`) and are not
@@ -934,7 +941,7 @@ node --check static/app.js
 node --check static/graph.js
 ```
 
-The whole suite (365 tests at 1.11.0) passes on a clean checkout. Ollama, the visualizer container, and a live
+The whole suite (365 tests at 1.11.1) passes on a clean checkout. Ollama, the visualizer container, and a live
 database are not required: tests build temporary synthetic data. The suite covers
 the write contract, store links and retention, write budgets, auto-merge,
 migration scripts, the FTS and disk-growth invariants, server security, and the

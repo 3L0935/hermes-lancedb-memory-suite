@@ -1,7 +1,7 @@
 ---
 name: lancedb-memory-system
 description: "LanceDB memory architecture, deployment, and how to change it - including how to tailor it to its user by asking before changing behaviour."
-version: 7.5.0
+version: 7.6.0
 triggers:
   - "memory setup"
   - "tune memory"
@@ -104,12 +104,13 @@ re-read per request and need no restart.
   conversations, stores what was learned, merges true duplicates and repairs
   broken relations (through the visualizer's read-only `/api/duplicates` and
   `/api/review`), supersedes what turned out wrong, optionally keeps
-  MEMORY.md / USER.md lean, and answers `[SILENT]` otherwise. Deletions and
-  built-in edits are report-only unless the user allows them (max 8 deletions a
-  run, facts merged first, no Tier 1 unless exact duplicate). Scheduled from the
-  blueprint `lancedb-suite:daily-review` (`/blueprint` in a chat: time, deletion
-  policy, built-in policy, delivery), or by you with the `cronjob` tool using the
-  same prompt, once the user agrees.
+  MEMORY.md / USER.md lean, and answers `[SILENT]` otherwise. One policy:
+  `conservative` (default: cleans LanceDB, only compacts the built-in files and
+  proposes deletions or moves there), `full auto`, or `report only`. Under every
+  policy: max 8 LanceDB deletions a run, facts merged first, no Tier 1 unless
+  exact duplicate. Scheduled from the blueprint `lancedb-suite:daily-review`
+  (`/blueprint` in a chat: time, policy, delivery), or by you with the `cronjob`
+  tool using the same prompt, once the user agrees.
 - **Recall stays a tool call**: `auto_prefetch` (push memories into every turn) is
   off by default; an off-topic match spliced into the user message misleads more
   than it helps.
@@ -266,7 +267,7 @@ already know, a few at a time, in plain words; skip the rest.
 |---|---|
 | How often will you come back to past work, and on how many projects? | Many projects or long breaks -> keep the write reminder (`write_nudge_every` 8) and suggest the daily review. Occasional use -> `write_nudge_every: 0`. |
 | Should I store things without asking, or check with you first? | "Without asking" -> current rules. "Ask first" -> say so in the user's own instructions (SOUL or equivalent); the plugin has no per-write confirmation switch. |
-| Do you want a daily review of the last 24 hours? When? May it delete memories? May it edit MEMORY.md / USER.md? | Yes -> schedule the blueprint `lancedb-suite:daily-review` with their time, deletion policy (`report` default, or `allow`) and built-in policy (`report` default, or `tidy`). It costs one agent run a day. |
+| Do you want a daily review of the last 24 hours? When? Conservative, full auto or report only? | Yes -> schedule the blueprint `lancedb-suite:daily-review` with their time and policy (`conservative` default). It costs one agent run a day. |
 | Does a local LLM share the GPU with the embedding model? How much VRAM/RAM is free? | Room to spare -> `embed_keep_alive: 10m` or `-1` (no 1-2 s reload per search). Tight -> keep `30s`. |
 | Do searches miss things you know are stored? | Check fragmentation and FTS coverage first (below), then suggest fuller queries or `mode: lexical`; the abstention thresholds are calibrated and only change with a re-run of the benchmark. |
 | Should the visualizer be reachable from your phone or other machines (LAN, Tailscale)? Edit from there, or only read? | `LANCEDB_VIZ_BIND` (`127.0.0.1`, a Tailscale IP, or `0.0.0.0`), Reads work by bare IP; opening it under a name (MagicDNS, LAN hostname) needs that name in `LANCEDB_VIZ_TRUSTED_HOSTS`, which also allows edits from it. Recreate the container after a bind change. See the README, "Remote access". |

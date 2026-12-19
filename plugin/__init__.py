@@ -481,11 +481,25 @@ _CONFLICTS_SCHEMA = {
 # Plugins must not import Hermes internals (catalog rule 9), so setup does not
 # create the job itself.
 DAILY_REVIEW_NAME = "LanceDB daily memory review"
+DAILY_REVIEW_MODES = ("conservative", "full auto", "report only")
 DAILY_REVIEW_PROMPT = (
     "You are the daily memory reviewer. Leave the memory smaller, truer and better linked "
     "than you found it; do nothing just to have something to report.\n"
+    "POLICY: {mode}. The three policies:\n"
+    "- conservative: in LanceDB, merge, link, repair and delete duplicates or obsolete "
+    "memories yourself, within the limits below. In MEMORY.md / USER.md, rephrase or compact "
+    "an entry yourself only when no fact, number, path, name or nuance is lost; never delete "
+    "an entry or move one (to LanceDB, or from LanceDB to USER.md): propose it.\n"
+    "- full auto: as conservative, and in MEMORY.md / USER.md also delete stale or duplicated "
+    "entries, move technical detail (paths, ports, commands, project internals) to LanceDB "
+    "after writing it there, and move personal durable facts found in LanceDB to USER.md "
+    "after writing them there. Keep each file under 85% of its budget.\n"
+    "- report only: change nothing except the new facts captured in step 2; propose every "
+    "merge, deletion, repair, compaction and move instead.\n"
+    "A proposal is a numbered report line with the exact entry and the reason; nothing "
+    "proposed changes until the user says yes, and a refused proposal is not repeated.\n"
     "1. Load skill lancedb-suite:memory-writing, then the user's own memory-writing skill if "
-    "it exists (their rules win).\n"
+    "it exists (their rules win, including any rule about the built-in memory).\n"
     "2. Capture. Read the last 24 hours of conversations (session_search). For each durable "
     "fact that is not stored yet, ask: will this matter in two weeks? Durable means a "
     "correction, a decision and its reason, a path/port/command/config or fix found after "
@@ -494,41 +508,27 @@ DAILY_REVIEW_PROMPT = (
     "adding a near-duplicate; otherwise add a small memory linked with typed relations, "
     "part_of its project hub (create the hub if the project has 3+ memories and none). "
     "Memories written in the last 24 hours without a part_of get one too.\n"
-    "3. Consolidate. If the visualizer answers on http://127.0.0.1:7777 (or LANCEDB_VIZ_URL), "
-    "read GET /api/duplicates?threshold=0.92 and GET /api/review; these reads change nothing. "
-    "Duplicate groups are candidates, not verdicts: lancedb_get every member. Same subject "
-    "and claims: carry the union of facts and relations into the richest row "
-    "(lancedb_update), then the others are deletion candidates. Same subject, one newer and "
-    "contradicting: update the keeper with the current claim. Distinct subjects: link them "
-    "with a typed relation and keep both. Broken relation targets from the review: find the "
-    "intended memory and set its target_id, or drop the relation. Without the visualizer, "
-    "skip this step and say so.\n"
-    "4. Tidy what you met on the way: a memory proven wrong gets a newer memory that "
-    "supersedes or invalidates it; open conflicts you can settle get lancedb_conflicts "
-    "resolve with a note. Deleting memories: {deletes}. Never more than 8 deletions in a run, "
-    "never before the facts are carried into the keeper, never a [Tier=1] memory unless it "
-    "is an exact duplicate, and age alone is never a reason.\n"
-    "5. Built-in memory (MEMORY.md, USER.md, injected into every turn): {builtin}. Never "
-    "store secrets or credentials anywhere. If the conversations contain a rule the user "
-    "gave about how to handle memory, add it to their memory-writing skill (create it if "
-    "missing) and say so in the report.\n"
-    "Report in at most 8 lines (Added / Updated / Merged / Superseded / Deleted / Built-in, "
-    "one subject per line with its ID; in report-only policies prefix candidates with "
-    "'would'). If nothing needed doing, respond with exactly [SILENT]."
+    "3. Consolidate LanceDB. If the visualizer answers on http://127.0.0.1:7777 (or "
+    "LANCEDB_VIZ_URL), read GET /api/duplicates?threshold=0.92 and GET /api/review; these "
+    "reads change nothing. Duplicate groups are candidates, not verdicts: lancedb_get every "
+    "member. Same subject and claims: carry the union of facts and relations into the richest "
+    "row (lancedb_update), then delete the others. Same subject, one newer and contradicting: "
+    "update the keeper with the current claim. Distinct subjects: link them with a typed "
+    "relation and keep both. Broken relation targets from the review: find the intended "
+    "memory and set its target_id, or drop the relation. A memory proven wrong gets a newer "
+    "memory that supersedes or invalidates it; open conflicts you can settle get "
+    "lancedb_conflicts resolve with a note. Without the visualizer, skip the duplicate and "
+    "review reads and say so.\n"
+    "4. Built-in memory (MEMORY.md, USER.md, injected into every turn): apply the policy.\n"
+    "Limits, whatever the policy: at most 8 LanceDB deletions a run; never delete before the "
+    "facts and relations are carried into the keeper; never delete a [Tier=1] memory unless "
+    "it is an exact duplicate; age alone is never a reason; never store secrets or "
+    "credentials. If the conversations contain a rule the user gave about how to handle "
+    "memory, add it to their memory-writing skill (create it if missing) and say so.\n"
+    "Report in at most 12 lines: Added / Updated / Merged / Deleted / Repaired / Built-in, one "
+    "subject per line with its ID, then Proposals (numbered) if any. If nothing needed doing "
+    "and nothing is proposed, respond with exactly [SILENT]."
 )
-DAILY_REVIEW_DELETE_POLICIES = {
-    "report": "never delete; list deletion candidates in the report",
-    "allow": "allowed for exact duplicates and memories made obsolete by a newer one",
-}
-DAILY_REVIEW_BUILTIN_POLICIES = {
-    "report": "never edit MEMORY.md or USER.md; list suggested moves and removals in the report",
-    "tidy": (
-        "keep each file under 85% of its budget: move technical detail (paths, ports, "
-        "commands, project internals) to LanceDB first, then remove the line; move personal "
-        "durable facts found in LanceDB to USER.md, then delete the LanceDB row; remove stale "
-        "or duplicated lines"
-    ),
-}
 
 
 # ---------------------------------------------------------------------------
@@ -1136,8 +1136,8 @@ def register(ctx) -> None:
                 description=(
                     "Once a day, store what the last 24 hours of conversations taught but "
                     "nobody wrote down, merge true duplicates, repair broken relations, "
-                    "supersede what turned out wrong, and optionally keep MEMORY.md / USER.md "
-                    "lean. Report-only by default. Silent when there is nothing to do."
+                    "supersede what turned out wrong, and keep MEMORY.md / USER.md lean. "
+                    "Conservative, full auto or report only. Silent when there is nothing to do."
                 ),
                 schedule_template="{minute} {hour} * * *",
                 prompt_template=DAILY_REVIEW_PROMPT,
@@ -1145,13 +1145,11 @@ def register(ctx) -> None:
                 slots=[
                     {"name": "time", "type": "time", "label": "What time?", "default": "13:00",
                      "help": "24h local time"},
-                    {"name": "deletes", "type": "enum", "label": "May it delete memories?",
-                     "default": DAILY_REVIEW_DELETE_POLICIES["report"],
-                     "options": tuple(DAILY_REVIEW_DELETE_POLICIES.values()), "strict": True},
-                    {"name": "builtin", "type": "enum",
-                     "label": "May it edit the built-in MEMORY.md / USER.md?",
-                     "default": DAILY_REVIEW_BUILTIN_POLICIES["report"],
-                     "options": tuple(DAILY_REVIEW_BUILTIN_POLICIES.values()), "strict": True},
+                    {"name": "mode", "type": "enum", "label": "How much may it change on its own?",
+                     "default": "conservative", "options": DAILY_REVIEW_MODES, "strict": True,
+                     "help": ("conservative: consolidates LanceDB, only compacts MEMORY.md/USER.md "
+                              "and proposes deletions or moves there; full auto: also deletes and "
+                              "moves built-in entries; report only: proposes everything")},
                     {"name": "deliver", "type": "enum", "label": "Where to send the report?",
                      "default": "local", "options": ("local", "origin", "telegram", "discord", "email"),
                      "strict": False},

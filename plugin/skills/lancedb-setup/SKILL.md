@@ -44,7 +44,12 @@ Write one message with three parts, then stop and wait for the answer.
 3. **Options**: number them, each with its default in brackets, so the user can answer "ok" or "1 no, 3 at 9:00".
    1. **Visualizer** (a local web UI: graph, search, edits, health, maintenance) [Docker if `docker compose` works, otherwise none]: none / Docker (recommended) / systemd (no Docker, runs with a Python venv).
    2. **Reach it from other devices** (phone, laptop) [this machine only]: this machine only / LAN / Tailscale; and may those devices edit, or only read?
-   3. **Daily memory review** (one agent run a day: stores what conversations taught, merges duplicates, repairs links) [yes, 13:00]: time; may it delete memories [no: list candidates only]; may it tidy MEMORY.md / USER.md [no: suggestions only]; where to send its report [here].
+   3. **Daily memory review** (one agent run a day: stores what conversations taught, merges duplicates, repairs links, keeps MEMORY.md / USER.md lean) [yes, 13:00, conservative]. Offer the policies as a choice, one plain sentence each:
+      - **conservative** (recommended): cleans LanceDB by itself (merges duplicates, repairs links, at most 8 deletions a run); in MEMORY.md / USER.md it only rephrases or compacts without losing anything, and asks before deleting or moving an entry;
+      - **full auto**: also deletes and moves MEMORY.md / USER.md entries by itself (technical detail to LanceDB, personal facts to USER.md);
+      - **report only**: stores new facts, and only proposes every other change;
+      - **no review**.
+      Also ask the time and where to send the report [here].
    4. **Move technical notes out of the built-in memory now** [no]: only if MEMORY.md / USER.md hold paths, ports, commands or project internals. You would copy each into LanceDB, then remove the line, and show the list first.
    5. **Embedding model kept loaded** [30s]: longer (`10m`) avoids a 1-2 s delay on the first search after a pause, at the cost of ~350 MB of VRAM or RAM. Ask only if a local LLM shares the GPU.
 
@@ -76,7 +81,7 @@ git checkout "v$(grep '^version' "$HERMES_HOME/plugins/lancedb-suite/plugin.yaml
   3. `./scripts/deploy-local.sh --systemd-fallback` (copies the files, installs the units, restarts the visualizer), then `systemctl --user enable --now lancedb-viz.service lancedb-viz-maintenance.timer` and `LANCEDB_VIZ_MODE=systemd ./scripts/verify-setup.sh`.
 - Give the user the URL that answered.
 
-**Daily review (option 3)**: preferably the user types `/blueprint lancedb-suite:daily-review` and fills the form (time, deletion policy, built-in policy, delivery). If they would rather you do it, create the job with your cronjob tool: `name="LanceDB daily memory review"`, their schedule, `skills=["lancedb-suite:memory-writing"]`, and as `prompt` the `DAILY_REVIEW_PROMPT` string from the plugin's `__init__.py` with `{deletes}` and `{builtin}` replaced by the matching texts from `DAILY_REVIEW_DELETE_POLICIES` / `DAILY_REVIEW_BUILTIN_POLICIES` (`report` unless they chose otherwise). The review only consolidates when the visualizer answers; without one it still captures and tidies.
+**Daily review (option 3)**: create the job with your cronjob tool: `name="LanceDB daily memory review"`, their schedule, `skills=["lancedb-suite:memory-writing"]`, `prompt` = the `DAILY_REVIEW_PROMPT` string from the plugin's `__init__.py` with `{mode}` replaced by their policy (`conservative`, `full auto` or `report only`), their `deliver` target, and `attach_to_session=true` unless the policy is full auto, so they can answer the report's proposals in its thread. The user can also do it alone with `/blueprint lancedb-suite:daily-review` (same policies in the form). The review only consolidates LanceDB when the visualizer answers; without one it still captures and handles the built-in memory.
 
 **Built-in move (option 4)**: show the lines first. For each: `lancedb_add` (load `lancedb-suite:memory-writing` first), check it was stored, then remove the line with the memory tool. Personal facts stay in USER.md.
 
