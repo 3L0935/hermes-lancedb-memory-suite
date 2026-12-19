@@ -14,6 +14,13 @@ services:
     environment:
       # Hosts allowed to read by name and to write, besides localhost, e.g. host.tail1234.ts.net,100.x.y.z
       - LANCEDB_VIZ_TRUSTED_HOSTS=${LANCEDB_VIZ_TRUSTED_HOSTS:-}
+      # Maintenance thresholds, read inside the container (the hourly timer only calls
+      # the API). Empty = built-in default; see .env.example.
+      - LANCEDB_MAINTENANCE_MAX_FRAGMENTS=${LANCEDB_MAINTENANCE_MAX_FRAGMENTS:-}
+      - LANCEDB_MAINTENANCE_MAX_FTS_UNINDEXED_PCT=${LANCEDB_MAINTENANCE_MAX_FTS_UNINDEXED_PCT:-}
+      - LANCEDB_MAINTENANCE_COOLDOWN_SECONDS=${LANCEDB_MAINTENANCE_COOLDOWN_SECONDS:-}
+      - LANCEDB_MAINTENANCE_CLEANUP_INTERVAL_SECONDS=${LANCEDB_MAINTENANCE_CLEANUP_INTERVAL_SECONDS:-}
+      - LANCEDB_ROUTINE_RETENTION_SECONDS=${LANCEDB_ROUTINE_RETENTION_SECONDS:-}
       # Ollama binds 127.0.0.1 only; use ollama-container-relay.service on the host
       # (socat 172.17.0.1:11435 -> 127.0.0.1:11434). Port 11435, not 11434.
       - OLLAMA_HOST=http://host.docker.internal:11435

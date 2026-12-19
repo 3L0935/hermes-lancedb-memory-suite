@@ -19,6 +19,28 @@ class DeployContractTests(unittest.TestCase):
         self.assertNotIn("lancedb_add(content=", skill)
         self.assertNotIn('tier="2"', skill)
 
+    def test_compose_passes_every_maintenance_threshold_to_the_container(self):
+        # The thresholds are read by maintenance.py inside the container; a variable
+        # the compose file does not pass through is documented but has no effect.
+        import re
+        compose = (ROOT / "docker-compose.yml").read_text()
+        example = (ROOT / ".env.example").read_text()
+        source = (ROOT / "server" / "maintenance.py").read_text()
+        names = set(re.findall(r'"(LANCEDB_(?:MAINTENANCE|ROUTINE)_[A-Z_]+)"', source))
+        self.assertGreaterEqual(len(names), 5)
+        for name in sorted(names | {"LANCEDB_VIZ_TRUSTED_HOSTS"}):
+            self.assertIn(f"- {name}=${{{name}:-}}", compose, name)
+            self.assertRegex(example, rf"(?m)^{name}=", name)
+
+    def test_empty_threshold_falls_back_to_the_default(self):
+        import os
+        from unittest.mock import patch
+        from server.maintenance import _positive_int_env
+        with patch.dict(os.environ, {"LANCEDB_X": ""}):
+            self.assertEqual(16, _positive_int_env("LANCEDB_X", 16))
+        with patch.dict(os.environ, {"LANCEDB_X": "40"}):
+            self.assertEqual(40, _positive_int_env("LANCEDB_X", 16))
+
     def test_local_deploy_targets_primary_docker_viz(self):
         script = (ROOT / "scripts" / "deploy-local.sh").read_text()
         unit = (ROOT / "systemd" / "lancedb-viz.service").read_text()

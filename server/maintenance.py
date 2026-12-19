@@ -82,7 +82,7 @@ MAINTENANCE_MAX_FRAGMENTS = _positive_int_env("LANCEDB_MAINTENANCE_MAX_FRAGMENTS
 # scans unindexed fragments), but slower and scored apart from the indexed set.
 # On a store with 18% unindexed and 51 fragments, optimize() brought two
 # benchmark answers back over the gate. Above this share, routine maintenance
-# re-optimizes the table.
+# reindexes (index-only); below it, the Health page offers a manual reindex.
 MAINTENANCE_MAX_FTS_UNINDEXED_PCT = _positive_int_env("LANCEDB_MAINTENANCE_MAX_FTS_UNINDEXED_PCT", 5)
 MAINTENANCE_STATE_FILE = ".lancedb-maintenance-state.json"
 
