@@ -10,7 +10,6 @@ import json
 import hashlib
 from collections import Counter, deque
 from contextlib import contextmanager
-import fcntl
 from functools import wraps
 import logging
 import os
@@ -21,6 +20,38 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import numpy as np
+
+try:  # POSIX
+    import fcntl
+except ImportError:  # Windows has no fcntl; msvcrt provides byte-range locks
+    fcntl = None
+    import msvcrt
+
+
+def _lock_file_exclusive(lock_file) -> None:
+    """Block until this process holds the exclusive advisory lock on lock_file.
+
+    POSIX uses flock(). Windows locks byte 0 with msvcrt; LK_LOCK gives up after
+    ten one-second retries, so the non-blocking call is retried until it succeeds.
+    """
+    if fcntl is not None:
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+        return
+    lock_file.seek(0)
+    while True:
+        try:
+            msvcrt.locking(lock_file.fileno(), msvcrt.LK_NBLCK, 1)
+            return
+        except OSError:
+            time.sleep(0.05)
+
+
+def _unlock_file(lock_file) -> None:
+    if fcntl is not None:
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+        return
+    lock_file.seek(0)
+    msvcrt.locking(lock_file.fileno(), msvcrt.LK_UNLCK, 1)
 
 from .memory_contract import (
     ContractIssue,
@@ -686,7 +717,7 @@ class LanceDBStore:
             start_version = None
             if outermost:
                 lock_file = self.mutation_lock_path.open("a+")
-                fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+                _lock_file_exclusive(lock_file)
                 self._fresh()
                 start_version = int(self._table.version)
             self._mutation_depth += 1
@@ -700,7 +731,7 @@ class LanceDBStore:
                         if int(self._table.version) != start_version:
                             self._ensure_fts_index(self._table)
                     finally:
-                        fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+                        _unlock_file(lock_file)
                         lock_file.close()
 
     def _compute_db_size(self) -> int:
