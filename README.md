@@ -903,18 +903,23 @@ on `127.0.0.1:7778` is disabled and reserved for recovery.
 ### Remote access (LAN, Tailscale)
 
 The viz listens on loopback unless you choose otherwise. Two settings, read by
-both compose files and `scripts/docker-run.sh`:
+the compose file and `scripts/docker-run.sh`:
 
 | Variable | Default | Effect |
 |---|---|---|
 | `LANCEDB_VIZ_BIND` | `127.0.0.1` | Address the port is published on: `127.0.0.1` this host only, a Tailscale IP (`100.x.y.z`) the tailnet only, `0.0.0.0` LAN and tailnet. |
-| `LANCEDB_VIZ_TRUSTED_HOSTS` | empty | Extra hostnames allowed to **write** (comma-separated): a tailnet name like `host.tail1234.ts.net` or a `100.x` address. |
+| `LANCEDB_VIZ_TRUSTED_HOSTS` | empty | Extra hostnames allowed to **read and write** (comma-separated): a tailnet name like `host.tail1234.ts.net`, or a `100.x` address to write from it. |
 
-Any client that reaches the port can **read**. Writes (edit, delete, import,
-maintenance) are refused with `403 Local same-origin request required` unless the
-`Host` header is this machine or a trusted host, and the browser `Origin` matches
-it; this blocks DNS-rebinding and cross-site posts. Trust only devices you control,
-there is no login.
+API **reads** are served when the `Host` header is this machine, a trusted host,
+or a bare IP address (`http://192.168.1.20:7777`, `http://100.x.y.z:7777`). Any
+other hostname gets `403 Host not allowed`: a DNS-rebinding page reaches the port
+under its own name, so it cannot read the store. Open the viz under a name
+(MagicDNS, a LAN hostname) only after adding that name to
+`LANCEDB_VIZ_TRUSTED_HOSTS`. Writes (edit, delete, import, maintenance) are
+stricter: refused with `403 Local same-origin request required` unless the `Host`
+header is this machine or a trusted host, and the browser `Origin` matches it. A
+bare IP can read but not write until it is trusted. Trust only devices you
+control, there is no login.
 
 Three ways to use it over Tailscale:
 

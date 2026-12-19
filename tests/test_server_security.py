@@ -132,6 +132,47 @@ class ServerSecurityTests(unittest.TestCase):
         self.assertEqual(len(body), int(headers["Content-Length"]))
         self.assertEqual({"values": list(range(100))}, json.loads(gzip.decompress(body)))
 
+    def test_get_api_rejects_rebinding_hostname(self):
+        # /api/not-found answers 404 once the Host check passes, so 403 proves the
+        # gate ran before any route.
+        status, _headers, body = self.request(
+            "GET", "/api/not-found", headers={"Host": "rebind.attacker.example:7777"}
+        )
+
+        self.assertEqual(403, status)
+        self.assertIn(b"LANCEDB_VIZ_TRUSTED_HOSTS", body)
+
+    def test_get_api_accepts_local_names_ip_literals_and_trusted_hosts(self):
+        for host in ("localhost:7777", "127.0.0.1:7777", "[::1]:7777", "192.168.1.20:7777",
+                     "100.64.0.7:7777", "[fd7a:115c::1]:7777"):
+            with self.subTest(host=host):
+                status, _headers, _body = self.request("GET", "/api/not-found", headers={"Host": host})
+                self.assertEqual(404, status)
+
+        status, _headers, _body = self.request(
+            "GET", "/api/not-found", headers={"Host": "lyoko.tail1234.ts.net"}
+        )
+        self.assertEqual(403, status)
+        with patch.dict("os.environ", {"LANCEDB_VIZ_TRUSTED_HOSTS": "lyoko.tail1234.ts.net"}):
+            status, _headers, _body = self.request(
+                "GET", "/api/not-found", headers={"Host": "lyoko.tail1234.ts.net"}
+            )
+        self.assertEqual(404, status)
+
+    def test_static_page_is_served_whatever_the_host(self):
+        status, _headers, body = self.request("GET", "/", headers={"Host": "rebind.attacker.example"})
+
+        self.assertEqual(200, status)
+        self.assertEqual(b"safe index", body)
+
+    def test_ip_literal_host_still_cannot_write(self):
+        status, _headers, _body = self.request(
+            "POST", "/api/not-found", body=b"{}",
+            headers={"Host": "192.168.1.20:7777", "Content-Type": "application/json"},
+        )
+
+        self.assertEqual(403, status)
+
     def test_post_rejects_non_local_host(self):
         status, _headers, body = self.request(
             "POST",

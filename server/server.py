@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import gzip
 import hashlib
+import ipaddress
 import os
 import re
 import sys
@@ -63,13 +64,15 @@ _LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
 
 def _trusted_hosts() -> set[str]:
-    """Extra hostnames allowed to WRITE, opt-in (LANCEDB_VIZ_TRUSTED_HOSTS).
+    """Extra hostnames allowed to read and write, opt-in (LANCEDB_VIZ_TRUSTED_HOSTS).
 
-    Reads are served to any client that can reach the port; writes are refused
-    unless the Host header names this machine, which blocks DNS-rebinding and
-    cross-site posts. To edit from another device you control (a tailnet name
-    such as host.tail1234.ts.net, or a 100.x Tailscale address), list it here,
-    comma-separated. Read at each request so a restart is not needed.
+    API reads are served when the Host header is a local name, a trusted host or
+    a bare IP address; any other hostname gets 403, which blocks DNS rebinding.
+    Writes are refused unless the Host header names this machine or a trusted
+    host, which also blocks cross-site posts. To use the viz under a name from
+    another device you control (a tailnet name such as host.tail1234.ts.net),
+    or to edit from a 100.x Tailscale address, list it here, comma-separated.
+    Read at each request so a restart is not needed.
     """
     raw = os.environ.get("LANCEDB_VIZ_TRUSTED_HOSTS", "")
     return {part.strip().lower().strip("[]") for part in raw.split(",") if part.strip()}
@@ -173,7 +176,22 @@ class RequestBodyError(ValueError):
         super().__init__(message)
 
 
-def _parse_host_header(value: str) -> tuple[str, int] | None:
+def _is_ip_literal(hostname: str) -> bool:
+    try:
+        ipaddress.ip_address(hostname)
+    except ValueError:
+        return False
+    return True
+
+
+def _parse_host_header(value: str, *, allow_ip_literal: bool = False) -> tuple[str, int] | None:
+    """Return (hostname, port) when the Host header names this server.
+
+    Local names and LANCEDB_VIZ_TRUSTED_HOSTS always pass. With allow_ip_literal,
+    any bare IP passes too: DNS rebinding needs a hostname, so a page whose Host
+    is an IP was loaded from that IP and is same-origin with this server. Reads
+    use it so LAN/tailnet clients keep working by IP; writes do not.
+    """
     if not value or any(character in value for character in ("/", "@", ",")):
         return None
     try:
@@ -184,9 +202,11 @@ def _parse_host_header(value: str) -> tuple[str, int] | None:
         return None
     if parsed.username or parsed.password or parsed.query or parsed.fragment:
         return None
-    if hostname not in _LOCAL_HOSTS and hostname not in _trusted_hosts():
-        return None
-    return hostname, port
+    if hostname in _LOCAL_HOSTS or hostname in _trusted_hosts():
+        return hostname, port
+    if allow_ip_literal and _is_ip_literal(hostname):
+        return hostname, port
+    return None
 
 
 def _origin_matches_host(origin: str, host: tuple[str, int]) -> bool:
@@ -2113,6 +2133,15 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
         params = parse_qs(parsed.query)
+
+        # A DNS-rebinding page reaches this port under its own hostname and could
+        # read /api/export. Reads are open to local names, trusted hosts and bare
+        # IPs (LAN/tailnet by address); any other hostname is refused.
+        if path.startswith("/api/") and _parse_host_header(
+            self.headers.get("Host", ""), allow_ip_literal=True
+        ) is None:
+            self._send_json({"error": "Host not allowed; add it to LANCEDB_VIZ_TRUSTED_HOSTS"}, 403)
+            return
 
         # --- Legacy endpoints (kept exactly as before) ---
         if path == "/api/graph":
