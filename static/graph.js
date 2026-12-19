@@ -169,7 +169,7 @@ function renderGraph() {
   document.getElementById('loading').style.display = 'none';
 
   // Stats
-  fetch('/api/stats').then(r => r.json()).then(stats => {
+  getJson('/api/stats').then(stats => {
     if (stats.total_memories != null) setEl('mem-count', stats.total_memories);
     if (stats.total_entities != null) setEl('ent-count', stats.total_entities);
     if (stats.total_edges != null) setEl('edge-count', stats.total_edges);
@@ -904,7 +904,8 @@ function applyFilters() {
   // a search or a category highlights what matches and dims the rest, so the
   // overall shape of the corpus stays visible while you look for something.
   const matches = new Set();
-  const active = Boolean(searchText) || Boolean(catFilter);
+  // An unticked tier is a filter too: without it T1/T2/T3 did nothing alone.
+  const active = Boolean(searchText) || Boolean(catFilter) || !(t1 && t2 && t3);
   (allData.nodes || []).forEach(n => {
     const tier = n.tier || 'none';
     const tierOk = (t1 && tier === '1') || (t2 && tier === '2') ||
@@ -1104,7 +1105,7 @@ function closeSearchPanel() {
 // ═══════════════════════════════════════════════
 
 function exportMemories() {
-  fetch('/api/export').then(r => r.json()).then(data => {
+  getJson('/api/export').then(data => {
     if (data.error) { alert('Export failed: ' + data.error); return; }
     const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'lancedb-memories.json'; a.click();

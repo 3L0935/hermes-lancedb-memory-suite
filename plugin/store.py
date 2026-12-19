@@ -3061,9 +3061,14 @@ class LanceDBStore:
                        quality_max: float | None = None,
                        date_from: float | None = None, date_to: float | None = None,
                        search_query: str | None = None,
-                       offset: int = 0, limit: int = 20) -> dict:
+                       offset: int = 0, limit: int = 20,
+                       tier: str | int | None = None) -> dict:
         """Get memories with filters. Returns {memories, total, offset, limit}."""
         memories = self.get_all()
+        if tier not in (None, ""):
+            # Tier is the [Tier=N] marker in the content, not a column.
+            marker = f"[Tier={int(tier)}]"
+            memories = [m for m in memories if marker in str(m.get("content") or "")]
 
         # Apply filters
         if category:

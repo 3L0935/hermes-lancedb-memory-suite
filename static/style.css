@@ -989,3 +989,25 @@ input[type=checkbox] { accent-color: var(--acc); }
 .btn-link { background: none; border: 0; padding: 0; color: var(--acc); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 .btn-link:hover { color: var(--text); }
 td.empty-state { text-align: center; color: var(--mute); padding: 28px 12px; }
+
+/* vis-network hover tooltip (node content, edge similarity). vis-network 9 ships
+   no CSS in its JS bundle and toggles only visibility/left/top: without this
+   rule the tooltip sat in normal flow below the canvas and was clipped. */
+div.vis-tooltip {
+  position: absolute;
+  visibility: hidden;
+  z-index: 5;
+  max-width: 420px;
+  padding: 6px 9px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--s2, var(--bg));
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}

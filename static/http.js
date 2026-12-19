@@ -73,10 +73,41 @@
     }
   }
 
+  /**
+   * GET (or any request) whose failure must not read as an empty result.
+   * The server answers most failures as HTTP 200 with {"error": "..."}; a bare
+   * r.json() turned those into zeros, empty lists and "clean" states. Throws on
+   * a non-2xx status or a top-level string `error`, so callers' catch paths run.
+   */
+  async function getJson(url, fetchOptions, fetchImpl = root.fetch) {
+    const response = await fetchImpl(url, fetchOptions);
+    const payload = await errorPayloadOrValue(response);
+    const apiError = payload && !Array.isArray(payload) && typeof payload === 'object'
+      && typeof payload.error === 'string' ? payload.error : '';
+    if (!response.ok || apiError) {
+      throw new HttpResponseError(
+        (apiError || 'Request failed') + (response.ok ? '' : ' (HTTP ' + response.status + ')'),
+        response.status,
+        payload && typeof payload.code === 'string' ? payload.code : '',
+      );
+    }
+    return payload;
+  }
+
+  async function errorPayloadOrValue(response) {
+    try {
+      return await response.json();
+    } catch (_error) {
+      if (response.ok) throw new HttpResponseError('Invalid JSON response', response.status);
+      return {};
+    }
+  }
+
   return {
     BusyHttpError,
     HttpResponseError,
     fetchJsonWithBusyRetry,
+    getJson,
     retryAfterMilliseconds,
   };
 });

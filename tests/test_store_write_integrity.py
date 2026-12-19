@@ -97,3 +97,17 @@ def test_tier_marker_is_not_an_exact_literal(store):
 ])
 def test_ollama_host_is_normalized_like_the_ollama_cli(raw, expected):
     assert store_module.ollama_base_url(raw) == expected
+
+
+def test_memories_filter_by_tier_marker(store):
+    for subject, tier in (("One", 1), ("Two", 2), ("Three", 3)):
+        store.add_memory(MemoryWrite.from_mapping({
+            "domain": "Proj", "subject": subject, "facts": [f"n={tier}"], "tier": tier,
+            "category": "project", "relations": [], "write_mode": "create",
+        }))
+
+    page = store.get_by_filters(tier="1")
+
+    assert [row["content"] for row in page["memories"]] == ["Proj:One n=1 [Tier=1]"]
+    assert page["total"] == 1
+    assert store.get_by_filters(tier="")["total"] == 3

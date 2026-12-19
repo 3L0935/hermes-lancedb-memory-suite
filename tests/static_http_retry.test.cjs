@@ -81,3 +81,22 @@ test('Retry-After seconds are parsed and invalid values use one second', () => {
   assert.equal(retryAfterMilliseconds(response(503, {}, 'invalid')), 1000);
   assert.equal(retryAfterMilliseconds(response(503, {}, null)), 1000);
 });
+
+test('getJson treats a 200 {error} payload as a failure, not an empty result', async () => {
+  const { getJson } = require('../static/http.js');
+  await assert.rejects(
+    getJson('/api/tags', undefined, async () => response(200, { error: 'store unavailable' })),
+    (error) => error instanceof HttpResponseError && error.message === 'store unavailable',
+  );
+  await assert.rejects(
+    getJson('/api/stats', undefined, async () => response(500, { error: 'boom' })),
+    (error) => error.status === 500 && /boom \(HTTP 500\)/.test(error.message),
+  );
+});
+
+test('getJson returns arrays and objects whose error field is not a top-level string', async () => {
+  const { getJson } = require('../static/http.js');
+  assert.deepEqual(await getJson('/api/stale', undefined, async () => response(200, [{ error: 'x' }])), [{ error: 'x' }]);
+  const health = { ollama: { state: 'error', error: 'down' } };
+  assert.deepEqual(await getJson('/api/health', undefined, async () => response(200, health)), health);
+});

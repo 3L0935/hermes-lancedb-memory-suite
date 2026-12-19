@@ -74,7 +74,7 @@ function switchPage(name) {
 }
 
 function updateTopStats() {
-  fetch(API + '/stats').then(r => r.json()).then(s => {
+  getJson(API + '/stats').then(s => {
     setEl('mem-count', s.total_memories != null ? s.total_memories : '--');
     setEl('ent-count', s.total_entities != null ? s.total_entities : '--');
     setEl('db-size', s.db_size_mb != null ? s.db_size_mb + ' MB' : '');
@@ -91,7 +91,7 @@ let hygieneCountAt = 0;
 function updateHygieneCount(force) {
   if (!force && Date.now() - hygieneCountAt < 60000) return;
   hygieneCountAt = Date.now();
-  fetch(API + '/conflicts?status=open&limit=200').then(r => r.json()).then(rows => {
+  getJson(API + '/conflicts?status=open&limit=200').then(rows => {
     const n = Array.isArray(rows) ? rows.length : 0;
     const label = n ? (n >= 200 ? '200+' : String(n)) : '';
     setEl('nav-count-hygiene', label);
@@ -161,10 +161,10 @@ async function loadDashboard() {
   el.innerHTML = '<div class="loading"><div class="spinner"></div><div>Loading...</div></div>';
   try {
     const [stats, dash, timeline, typed] = await Promise.all([
-      fetch(API + '/stats').then(r => r.json()),
-      fetch(API + '/dashboard').then(r => r.json()),
-      fetch(API + '/timeline').then(r => r.json()).catch(() => []),
-      fetch(API + '/typed-edges').then(r => r.json()).catch(() => ({})),
+      getJson(API + '/stats'),
+      getJson(API + '/dashboard'),
+      getJson(API + '/timeline').catch(() => []),
+      getJson(API + '/typed-edges').catch(() => ({})),
     ]);
 
     const tiers = dash.tiers || stats.tiers || {};
@@ -291,11 +291,11 @@ async function loadDashboard() {
     // A failed read is not a zero. Say unavailable, offer the retry, and let the
     // user decide; a silent 0 would be read as "clean".
     const failed = (label) => '<div class="tile tile-off"><div class="tile-v">unavailable</div><div class="tile-l">' + escapeHtml(label) + ' not read</div><button type="button" class="tile-retry" onclick="loadDashboard()">Retry</button></div>';
-    fetch(API + '/conflicts?status=open&limit=200').then(r => r.json()).then(rows => {
+    getJson(API + '/conflicts?status=open&limit=200').then(rows => {
       const n = Array.isArray(rows) ? rows.length : 0;
       put(0, tile('#conflicts', n >= 200 ? '200+' : n, n === 1 ? 'open conflict' : 'open conflicts', n ? 'var(--red)' : 'var(--green)'));
     }).catch(() => put(0, failed('conflicts')));
-    fetch(API + '/stale?days=' + encodeURIComponent(staleDays) + '&quality_max=' + encodeURIComponent(staleQuality)).then(r => r.json()).then(rows => {
+    getJson(API + '/stale?days=' + encodeURIComponent(staleDays) + '&quality_max=' + encodeURIComponent(staleQuality)).then(rows => {
       if (rows && !Array.isArray(rows) && Array.isArray(rows.memories)) rows = rows.memories;
       const n = Array.isArray(rows) ? rows.length : 0;
       put(1, tile('#stale', n, 'stale (> ' + staleDays + 'd, quality < ' + staleQuality + ')', n ? 'var(--amber)' : 'var(--green)'));
@@ -369,18 +369,17 @@ async function loadMemories() {
     tier: document.getElementById('mem-tier').value || '',
   });
   try {
-    const r = await fetch(API + '/memories?' + params.toString());
-    const data = await r.json();
+    const data = await getJson(API + '/memories?' + params.toString());
     const mems = data.memories || [];
     const total = data.total || 0;
-    if (!typeFilterFilled) fetch(API + '/stats').then(x => x.json()).then(d => fillTypeFilter(d && d.types)).catch(() => {});
+    if (!typeFilterFilled) getJson(API + '/stats').then(d => fillTypeFilter(d && d.types)).catch(() => {});
     // Filtering past the last page used to render an empty body with both
     // arrows disabled. Clamp instead of showing nothing.
     if (!mems.length && total > 0 && memOffset > 0) {
       memOffset = Math.max(0, (Math.ceil(total / MEM_LIMIT) - 1) * MEM_LIMIT);
       return loadMemories();
     }
-    setEl('mem-count', total ? fmtInt(total) + (search ? ' for “' + search + '”' : '') : '');
+    setEl('mem-filter-count', total ? fmtInt(total) + (search ? ' for “' + search + '”' : '') : '');
     if (!mems.length) {
       tbody.innerHTML = '<tr><td colspan="7" class="empty-state">' +
         (search ? 'Nothing matches “' + escapeHtml(search) + '”' : 'No memory under these filters') +
@@ -425,14 +424,15 @@ async function bulkDeleteMemories() {
   if (memSelected.size === 0) return;
   if (!confirm('Delete ' + memSelected.size + ' memories?')) return;
   try {
-    const res = await fetch(API + '/memories/bulk-delete', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({memory_ids: [...memSelected]}) });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const result = await getJson(API + '/memories/bulk-delete', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({memory_ids: [...memSelected]}) });
+    const failures = (result && result.errors) || [];
+    if (failures.length) alert(failures.length + ' of ' + memSelected.size + ' memories were not deleted.');
     memSelected = new Set(); loadMemories(); updateTopStats();
   } catch(e) { alert('Error: '+e.message); }
 }
 
 function showMemoryDetail(id) {
-  fetch(API + '/memory?id=' + encodeURIComponent(id)).then(r => r.json()).then(m => {
+  getJson(API + '/memory?id=' + encodeURIComponent(id)).then(m => {
     if (m.error) { alert(m.error); return; }
     const key = String(m.content || '').split(' ::')[0].slice(0, 120);
     const html =
@@ -451,6 +451,7 @@ function showMemoryDetail(id) {
           '</div>' +
         '</div>' +
       '</div>';
+    closeMemoryDetail();  // a second open stacked overlays; Close then hit the hidden one
     document.body.insertAdjacentHTML('beforeend', html);
     const overlay = document.querySelector('.modal-overlay');
     const box = overlay.querySelector('.modal');
@@ -524,8 +525,7 @@ async function loadTags() {
   const el = document.getElementById('tags-container');
   el.innerHTML = '<div class="loading"><div class="spinner"></div><div>Loading...</div></div>';
   try {
-    const r = await fetch(API + '/tags');
-    let tags = await r.json();
+    let tags = await getJson(API + '/tags');
     if (tags && typeof tags.tags === 'object' && !Array.isArray(tags.tags)) tags = tags.tags;
     const entries = Object.entries(tags).sort((a,b) => b[1]-a[1]);
     const maxCount = Math.max(1, ...entries.map(([,v])=>v));
@@ -534,7 +534,7 @@ async function loadTags() {
           '<div class="dup-group" style="display:flex;align-items:center;gap:10px;padding:8px 14px;">' +
             '<span class="tag-badge" style="font-size:12px;padding:4px 12px;min-width:80px;text-align:center;">' + escapeHtml(tag) + '</span>' +
             '<div style="flex:1;"><div class="quality-bar" style="width:100%;"><div class="quality-fill" style="width:' + (count/maxCount*100).toFixed(0) + '%;background:var(--accent)"></div></div></div>' +
-            '<span style="color:var(--muted);font-size:11px;min-width:28px;text-align:right;">' + count + '</span>' +
+            '<span style="color:var(--muted);font-size:11px;min-width:28px;text-align:right;">' + escapeHtml(String(Number(count) || 0)) + '</span>' +
             '<button class="btn-neon btn-delete" onclick="deleteTag(\'' + escapeJsString(tag) + '\')">Delete</button>' +
           '</div>'
         ).join('')
@@ -545,7 +545,7 @@ async function loadTags() {
 async function deleteTag(tag) {
   if (!confirm('Delete tag "' + tag + '"?')) return;
   try {
-    await fetch(API + '/tags/delete', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({tag}) });
+    await getJson(API + '/tags/delete', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({tag}) });
     loadTags();
   } catch(e) { alert('Error: '+e.message); }
 }
@@ -559,8 +559,7 @@ async function loadTimeline() {
   const catFilter = document.getElementById('tl-category').value;
   el.innerHTML = '<div class="loading"><div class="spinner"></div><div>Loading...</div></div>';
   try {
-    const r = await fetch(API + '/timeline');
-    let data = await r.json();
+    let data = await getJson(API + '/timeline');
     if (data && !Array.isArray(data) && Array.isArray(data.timeline)) data = data.timeline;
     if (!Array.isArray(data)) data = [];
     if (catFilter) data = data.map(g => ({ ...g, memories: (g.memories||[]).filter(m => m.category === catFilter), count: (g.memories||[]).filter(m => m.category === catFilter).length })).filter(g => g.count > 0);
@@ -589,8 +588,7 @@ async function loadDuplicates() {
   const threshold = document.getElementById('dup-threshold').value;
   el.innerHTML = '<div class="loading"><div class="spinner"></div><div>Scanning...</div></div>';
   try {
-    const r = await fetch(API + '/duplicates?threshold=' + threshold);
-    let groups = await r.json();
+    let groups = await getJson(API + '/duplicates?threshold=' + threshold);
     if (groups && !Array.isArray(groups) && Array.isArray(groups.duplicates)) groups = groups.duplicates;
     if (!groups || !Array.isArray(groups) || !groups.length) { el.innerHTML = '<div class="empty-state">No duplicates</div>'; return; }
     el.innerHTML = groups.map((g, gi) =>
@@ -618,8 +616,7 @@ async function loadConflicts() {
   el.innerHTML = '<div class="loading"><div class="spinner"></div><div>Checking explicit claims...</div></div>';
   try {
     const params = new URLSearchParams({status, limit: 200});
-    const r = await fetch(API + '/conflicts?' + params.toString());
-    const rows = await r.json();
+    const rows = await getJson(API + '/conflicts?' + params.toString());
     if (!Array.isArray(rows)) throw new Error(rows.error || 'Invalid conflict response');
     setEl('conflict-count', rows.length + ' records');
     if (!rows.length) {
@@ -749,7 +746,7 @@ async function loadHealth() {
   button.disabled = true;
   button.textContent = 'Inspecting...';
   try {
-    const data = await fetch(API + '/health').then(response => response.json());
+    const data = await getJson(API + '/health');
     if (data.error) throw new Error(data.error);
     const checkedAt = new Date().toISOString();
     const record = writeHealthCache(window.localStorage, data, checkedAt);
@@ -773,7 +770,7 @@ async function loadCompactionPlan() {
   panel.hidden = false;
   compactionPlanReady = false;
   try {
-    const plan = await fetch(API + '/maintenance/compact/plan?mode=reclaim').then(response => response.json());
+    const plan = await getJson(API + '/maintenance/compact/plan?mode=reclaim');
     if (plan.error) throw new Error(plan.error);
     const deleted = (plan.backups_to_delete || []).length
       ? (plan.backups_to_delete || []).map(path => '<li><code>' + escapeHtml(shortPath(path)) + '</code></li>').join('')
@@ -960,8 +957,7 @@ async function loadClusters() {
   const minSize = document.getElementById('cl-minsize').value;
   el.innerHTML = '<div class="loading"><div class="spinner"></div><div>Clustering...</div></div>';
   try {
-    const r = await fetch(API + '/clusters?threshold=' + threshold + '&min_size=' + minSize);
-    const payload = await r.json();
+    const payload = await getJson(API + '/clusters?threshold=' + threshold + '&min_size=' + minSize);
     const diagnostics = !Array.isArray(payload) ? (payload.diagnostics || {}) : {};
     let clusters = Array.isArray(payload) ? payload : payload.clusters;
     if (!Array.isArray(clusters)) clusters = [];
@@ -1006,8 +1002,7 @@ async function loadStale() {
   const quality = document.getElementById('stale-quality').value;
   el.innerHTML = '<div class="loading"><div class="spinner"></div><div>Scanning...</div></div>';
   try {
-    const r = await fetch(API + '/stale?days=' + days + '&quality_max=' + quality);
-    let stale = await r.json();
+    let stale = await getJson(API + '/stale?days=' + days + '&quality_max=' + quality);
     if (stale && !Array.isArray(stale) && Array.isArray(stale.memories)) stale = stale.memories;
     if (!Array.isArray(stale)) stale = [];
     if (!stale.length) { el.innerHTML = '<div class="empty-state">No stale memories</div>'; return; }
@@ -1026,13 +1021,14 @@ async function deleteAllStale() {
   const days = document.getElementById('stale-days').value;
   const quality = document.getElementById('stale-quality').value;
   try {
-    const r = await fetch(API + '/stale?days=' + days + '&quality_max=' + quality);
-    let stale = await r.json();
+    let stale = await getJson(API + '/stale?days=' + days + '&quality_max=' + quality);
     if (stale && !Array.isArray(stale) && Array.isArray(stale.memories)) stale = stale.memories;
     if (!Array.isArray(stale)) stale = [];
     if (!stale.length) { alert('Nothing to delete'); return; }
     if (!confirm('Delete ' + stale.length + ' stale memories?')) return;
-    await fetch(API + '/memories/bulk-delete', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({memory_ids: stale.map(m => m.id)}) });
+    const result = await getJson(API + '/memories/bulk-delete', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({memory_ids: stale.map(m => m.id)}) });
+    const failures = (result && result.errors) || [];
+    if (failures.length) alert(failures.length + ' stale memories were not deleted.');
     loadStale(); updateTopStats();
   } catch(e) { alert('Error: ' + e.message); }
 }

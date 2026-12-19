@@ -1522,6 +1522,7 @@ def api_get_memories(params: dict) -> dict:
             search_query=params.get("search"),
             offset=int(params.get("offset", "0")),
             limit=int(params.get("limit", "20")),
+            **({"tier": params["tier"]} if params.get("tier") else {}),
         )
     except Exception as e:
         return {"error": str(e), "memories": [], "total": 0}
