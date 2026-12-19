@@ -541,6 +541,76 @@ def compact_lancedb(
         lock_file.close()
 
 
+def reindex_fts(
+    db_path: Path,
+    *,
+    connect: Callable[[str], Any] | None = None,
+) -> dict[str, Any]:
+    """Fold unindexed `memories` rows into the existing content FTS index, now.
+
+    Index-only (`optimize_indices()`): no data file is rewritten, so no backup is
+    taken. Holds the writer lock like compaction, so it never races a cooperating
+    writer; a busy lock answers `maintenance_lock_busy` instead of waiting.
+    """
+    started = time.perf_counter()
+    resolved_db_path = Path(db_path).resolve()
+    if not resolved_db_path.is_dir():
+        return _failure(
+            "preflight", f"database directory does not exist: {resolved_db_path}", started
+        )
+    if connect is None:
+        import lancedb
+        connect = lancedb.connect
+    lock_file = None
+    try:
+        lock_file = maintenance_lock_path(resolved_db_path).open("a+")
+        _try_lock_file_exclusive(lock_file)
+    except BlockingIOError:
+        if lock_file is not None:
+            lock_file.close()
+        return _failure(
+            "lock",
+            "another cooperating writer or compaction holds the database lock",
+            started,
+            code="maintenance_lock_busy",
+        )
+    except Exception as error:
+        if lock_file is not None:
+            lock_file.close()
+        return _failure("lock", f"maintenance lock failed: {error}", started)
+    try:
+        try:
+            table = connect(str(resolved_db_path)).open_table("memories")
+            before = _fts_index_stats(table)
+        except Exception as error:
+            return _failure("open", f"cannot open memories: {error}", started)
+        if before is None:
+            return _failure(
+                "fts_missing",
+                "memories has no content FTS index to update; a writer batch or "
+                "refresh_fts_index() creates it",
+                started,
+                code="fts_missing",
+            )
+        if before["num_unindexed_rows"] == 0:
+            return {
+                "success": True, "action": "not_needed", "before": before, "after": before,
+                "duration_ms": round((time.perf_counter() - started) * 1000, 2),
+            }
+        try:
+            table.to_lance().optimize.optimize_indices()
+            after = _fts_index_stats(connect(str(resolved_db_path)).open_table("memories"))
+        except Exception as error:
+            return _failure("reindex", f"reindex failed: {error}", started, before=before)
+        return {
+            "success": True, "action": "reindexed", "before": before, "after": after,
+            "duration_ms": round((time.perf_counter() - started) * 1000, 2),
+        }
+    finally:
+        _unlock_file(lock_file)
+        lock_file.close()
+
+
 def _compact_lancedb_locked(
     db_path: Path,
     backups_path: Path,

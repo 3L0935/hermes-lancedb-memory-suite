@@ -558,6 +558,12 @@ On-request local diagnostics (embedding pipeline, FTS coverage, size, backups, l
 maintenance, per-table fragments) and the on-demand UMAP projection of at most the first 500
 stored rows (invalid vectors are omitted). Opening the page does not precompute anything.
 
+When the FTS card says `lagging`, **Reindex now** folds the unindexed rows into the content
+index right away (`POST /api/maintenance/reindex`, index-only `optimize_indices()`: no data file
+is rewritten, so no backup). It takes the writer lock like compaction and answers 409 when a
+writer or a compaction holds it. The hourly timer does the same on its own, but only above
+5% of unindexed rows.
+
 | Diagnostics | Embedding projection |
 |---|---|
 | ![Health diagnostics](docs/screenshots/12-health.png) | ![Embedding projection](docs/screenshots/15-projection.png) |
@@ -634,6 +640,7 @@ POST /api/tags/rename                    — rename one tag
 POST /api/tags/delete                    — remove one tag
 POST /api/tags/merge                     — merge tags
 POST /api/maintenance/compact            — confirmed backup, compaction, and verification
+POST /api/maintenance/reindex            — index-only FTS reindex of memories, under the writer lock
 POST /api/memories/:id                   — contract-validated memory update
 POST /api/memories/:id/access            — return access_count (frozen: reads stopped counting on 2026-09-11, reads never write)
 POST /api/memories/:id/preview           — validate and render an update without writing
@@ -874,7 +881,7 @@ node --check static/app.js
 node --check static/graph.js
 ```
 
-The whole suite (356 tests at 1.10.1) passes on a clean checkout. Ollama, the visualizer container, and a live
+The whole suite (359 tests at 1.10.2) passes on a clean checkout. Ollama, the visualizer container, and a live
 database are not required: tests build temporary synthetic data. The suite covers
 the write contract, store links and retention, write budgets, auto-merge,
 migration scripts, the FTS and disk-growth invariants, server security, and the

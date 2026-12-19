@@ -726,13 +726,39 @@ function renderHealth(data, checkedAt, cacheStored) {
   container.innerHTML =
     '<div class="health-card health-last-check"><span>Last check</span><b>' + escapeHtml(checkedLabel) + '</b><small>' + escapeHtml(cacheLabel) + '</small></div>' +
     '<div class="health-card"><span>Pipeline</span><b>' + escapeHtml(pipeline.model || 'unknown') + '</b><small>' + escapeHtml((pipeline.dimension || '?') + 'd · contract v' + (pipeline.version || '?') + ' · ' + (pipeline.metric || '?')) + '</small></div>' +
-    '<div class="health-card"><span>FTS</span><b class="health-' + escapeHtmlAttr(fts.state || 'missing') + '">' + escapeHtml(fts.state || 'missing') + '</b><small>' + escapeHtml(fts.num_unindexed_rows ?? 'unknown') + ' unindexed rows</small></div>' +
+    '<div class="health-card" id="health-fts"><span>FTS</span><b class="health-' + escapeHtmlAttr(fts.state || 'missing') + '">' + escapeHtml(fts.state || 'missing') + '</b><small>' + escapeHtml(fts.num_unindexed_rows ?? 'unknown') + ' unindexed rows</small>' +
+      // Lagging rows are still searched, but slower and scored apart from the
+      // index; the hourly timer only reindexes above its threshold. This folds
+      // them in now (index-only, no data rewrite, no backup).
+      (fts.state === 'lagging' ? '<button type="button" id="fts-reindex" class="btn-neon btn-focus health-action" onclick="reindexFts()">Reindex now</button><small id="fts-reindex-result" role="status"></small>' : '') +
+      '</div>' +
     '<div class="health-card"><span>Database</span><b>' + formatBytes(storage.database_bytes) + '</b><small>' + formatBytes(storage.active_bytes_estimate) + ' active estimate · ' + formatBytes(storage.overhead_bytes_estimate) + ' overhead estimate</small></div>' +
     '<div class="health-card"><span>Backups</span><b>' + formatBytes(storage.managed_backup_bytes) + '</b><small>' + formatBytes(storage.total_footprint_bytes) + ' database + managed backups</small></div>' +
     '<div class="health-card"><span>Ollama</span><b class="health-' + escapeHtmlAttr(ollama.state || 'error') + '">' + escapeHtml(ollama.state || 'error') + '</b><small>' + escapeHtml(ollama.error || ('HTTP ' + (ollama.status || '?'))) + '</small></div>' +
     '<div class="health-card"><span>Last maintenance</span><b>' + escapeHtml(lastMaintenance.last_success_at || 'Never') + '</b><small>' + (lastMaintenance.last_success_at ? maintenanceSizeChange(lastMaintenance) + ' · ' + maintenanceSizeChange(lastMaintenance, 'total_footprint') + ' · ' + formatBytes(lastMaintenance.backup_created_bytes) + ' backup' : 'No successful run recorded') + '</small></div>' +
     '<div class="health-table"><table class="data-table"><thead><tr><th>Table</th><th>State</th><th>Rows</th><th>Version / history</th><th>Fragments</th></tr></thead><tbody>' + tableRows + '</tbody></table></div>' +
     '<div class="health-estimate">Overhead includes retained history and index overhead; it is not an estimate of reclaimable space. Backup estimate before maintenance: ' + formatBytes(estimate.backup_bytes) + '. Database size after maintenance is unknown.</div>';
+}
+
+async function reindexFts() {
+  const button = document.getElementById('fts-reindex');
+  const status = document.getElementById('fts-reindex-result');
+  if (button) { button.disabled = true; button.textContent = 'Reindexing...'; }
+  try {
+    const result = await getJson(API + '/maintenance/reindex', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}',
+    });
+    const after = (result.after || {}).num_unindexed_rows;
+    const message = result.action === 'not_needed'
+      ? 'Already current.'
+      : 'Reindexed: ' + ((result.before || {}).num_unindexed_rows ?? '?') + ' → ' + (after ?? '?') + ' unindexed rows.';
+    await loadHealth();  // re-renders the cards, so the note goes on the fresh one
+    const card = document.getElementById('health-fts');
+    if (card) card.insertAdjacentHTML('beforeend', '<small role="status">' + escapeHtml(message) + '</small>');
+  } catch (e) {
+    if (status) status.textContent = 'Reindex failed: ' + e.message;
+    if (button) { button.disabled = false; button.textContent = 'Reindex now'; }
+  }
 }
 
 function restoreCachedHealth() {

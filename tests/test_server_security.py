@@ -173,6 +173,19 @@ class ServerSecurityTests(unittest.TestCase):
 
         self.assertEqual(403, status)
 
+    def test_reindex_route_runs_the_index_only_reindex_and_maps_busy_to_409(self):
+        headers = {"Content-Type": "application/json"}
+        with patch.object(server, "reindex_fts", return_value={"success": True, "action": "reindexed"}) as run:
+            status, _headers, body = self.request("POST", "/api/maintenance/reindex", body=b"{}", headers=headers)
+        self.assertEqual(200, status)
+        self.assertEqual("reindexed", json.loads(body)["action"])
+        run.assert_called_once_with(server.LANCEDB_PATH)
+
+        busy = {"success": False, "code": "maintenance_lock_busy", "error": "busy"}
+        with patch.object(server, "reindex_fts", return_value=busy):
+            status, _headers, _body = self.request("POST", "/api/maintenance/reindex", body=b"{}", headers=headers)
+        self.assertEqual(409, status)
+
     def test_post_rejects_non_local_host(self):
         status, _headers, body = self.request(
             "POST",

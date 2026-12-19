@@ -25,6 +25,7 @@ from server.maintenance import (
     collect_health_diagnostics,
     compaction_plan,
     maintenance_lock_path,
+    reindex_fts,
 )
 
 
@@ -527,6 +528,40 @@ class MaintenanceTests(unittest.TestCase):
                 db_path, lancedb.connect(str(db_path)), pipeline={}, ollama_probe=lambda: {}
             )
             self.assertEqual(0, after["fts"]["num_unindexed_rows"])
+
+    def test_manual_fts_reindex_folds_lagging_rows_without_backup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            db_path = root / "lancedb"
+            create_fixture_database(db_path)
+            table = lancedb.connect(str(db_path)).open_table("memories")
+            table.tags.create("protected", table.version)
+            table.add([{"id": f"{index:08x}-man", "content": f"Project:Manual{index} n={index} [Tier=3]"}
+                       for index in range(3)])
+
+            result = reindex_fts(db_path)
+
+            self.assertTrue(result["success"], result)
+            self.assertEqual("reindexed", result["action"])
+            self.assertEqual(3, result["before"]["num_unindexed_rows"])
+            self.assertEqual(0, result["after"]["num_unindexed_rows"])
+            self.assertFalse((root / "backups").exists())
+            self.assertEqual("not_needed", reindex_fts(db_path)["action"])
+
+    def test_manual_fts_reindex_is_busy_while_a_writer_holds_the_lock(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db_path = Path(tmp) / "lancedb"
+            create_fixture_database(db_path)
+            lock_file = maintenance_lock_path(db_path).open("a+")
+            _try_lock_file_exclusive(lock_file)
+            try:
+                result = reindex_fts(db_path)
+            finally:
+                _unlock_file(lock_file)
+                lock_file.close()
+
+            self.assertFalse(result["success"])
+            self.assertEqual("maintenance_lock_busy", result["code"])
 
     def test_explicit_reclaim_uses_zero_age_cleanup(self):
         with tempfile.TemporaryDirectory() as tmp:

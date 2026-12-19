@@ -30,6 +30,7 @@ try:
         compact_lancedb,
         compaction_plan,
         probe_ollama,
+        reindex_fts,
     )
 except ImportError:
     from server.maintenance import (
@@ -37,6 +38,7 @@ except ImportError:
         compact_lancedb,
         compaction_plan,
         probe_ollama,
+        reindex_fts,
     )
 
 
@@ -1635,6 +1637,22 @@ def api_compact(data: dict) -> dict:
         _compaction_lock.release()
 
 
+def api_reindex_fts() -> dict:
+    """POST /api/maintenance/reindex — fold unindexed rows into the FTS index now.
+
+    The Health page button for a lagging index. Index-only, no backup; shares the
+    in-process compaction guard so it never overlaps a compaction from this server.
+    """
+    if not _compaction_lock.acquire(blocking=False):
+        return {"error": "A compaction is already running", "code": "compaction_in_progress"}
+    try:
+        _reset_store()
+        return reindex_fts(LANCEDB_PATH)
+    finally:
+        _reset_store()
+        _compaction_lock.release()
+
+
 def api_get_clusters(threshold: float = 0.6, min_size: int = 2) -> dict:
     """GET /api/clusters — semantic clusters."""
     try:
@@ -2293,6 +2311,10 @@ class Handler(BaseHTTPRequestHandler):
             result = api_compact(data)
             status = 409 if result.get("code") == "compaction_in_progress" else 200
             self._send_json(result, status)
+        elif path == "/api/maintenance/reindex":
+            result = api_reindex_fts()
+            busy = result.get("code") in {"compaction_in_progress", "maintenance_lock_busy"}
+            self._send_json(result, 409 if busy else 200)
         else:
             # Check /api/memories/:id or /api/memories/:id/access
             match = _parse_memories_id_path(path)

@@ -311,6 +311,12 @@ Routine maintenance (hourly timer, through the viz API) and its env overrides:
 |---|---|---|
 | Compact above N fragments | 16 | `LANCEDB_MAINTENANCE_MAX_FRAGMENTS` |
 | Reindex (index-only, `optimize_indices()`) when more than N% of rows are missing from content FTS | 5 | `LANCEDB_MAINTENANCE_MAX_FTS_UNINDEXED_PCT` |
+
+Below that threshold a lagging index stays lagging until the next writer batch.
+To fold the rows in now: the **Reindex now** button on the visualizer's Health
+page, or `curl -fsS -X POST -H 'Content-Type: application/json' --data '{}'
+http://127.0.0.1:7777/api/maintenance/reindex` (index-only, no backup, `409`
+while a writer or a compaction holds the lock).
 | Cooldown between compactions (s) | 3600 | `LANCEDB_MAINTENANCE_COOLDOWN_SECONDS` |
 | History kept by routine runs (s) | 86400 | `LANCEDB_ROUTINE_RETENTION_SECONDS` |
 | Version cleanup at most every (s) | 86400 | `LANCEDB_MAINTENANCE_CLEANUP_INTERVAL_SECONDS` |
@@ -472,7 +478,7 @@ The visualizer server exposes the read and write surface:
 /api/update /api/delete /api/import /api/export /api/update_entities
 /api/memories/bulk-delete /api/memories/bulk-tag /api/memories/bulk-type
 /api/health /api/refresh
-/api/maintenance/compact /api/maintenance/compact/plan
+/api/maintenance/compact /api/maintenance/compact/plan /api/maintenance/reindex
 ```
 
 Add `diagnostics=1` to `/api/search` to see the selected route, abstention

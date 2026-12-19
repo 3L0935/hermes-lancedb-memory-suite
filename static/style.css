@@ -1011,3 +1011,6 @@ div.vis-tooltip {
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
   pointer-events: none;
 }
+
+/* Inline action in a health card (FTS reindex). */
+.health-card .health-action { justify-self: start; margin-top: 4px; font-size: 12px; padding: 4px 10px; }
