@@ -123,6 +123,29 @@ model call and no service.
 
 ## Quick Start
 
+### Let your agent do it
+
+Paste this to your Hermes agent:
+
+```text
+Set up the LanceDB memory suite for me. If the plugin is not installed yet, install it with
+`hermes plugins install lancedb-suite`, then follow its shipped skill lancedb-suite:lancedb-setup
+(also at https://github.com/3L0935/hermes-lancedb-memory-suite/blob/main/plugin/skills/lancedb-setup/SKILL.md).
+Check first, then tell me in my language what you found, what you will do and which options I
+have, and wait for my answer before changing anything.
+```
+
+The skill makes the agent look first (read-only), then send one message: what is already
+there, the required steps (plugin, embedding model, memory provider, gateway restart), and the
+options with their defaults: web visualizer (none, Docker or systemd), access from other
+devices, the daily memory review and its policies, moving technical notes out of
+`MEMORY.md` / `USER.md`, and how long the embedding model stays loaded. It applies only what you
+agree to, checks each step, and records `memory.lancedb-suite.setup_done` so it does not ask
+again. Until then, the plugin's system-prompt block reminds the agent to offer it once, at a
+pause, never mid-task.
+
+The rest of this section is the same setup by hand.
+
 ### 1. Install Ollama + embedding model
 
 ```bash
@@ -450,13 +473,25 @@ scripts/propose-hubs.py --db-path ~/.hermes/lancedb --apply hub-plan.json
 ### Daily memory review
 
 Writing in the middle of a task competes with the task. The optional daily review is an LLM
-cron job (one agent run per day) that reads the last 24 hours of conversations, stores what was
-learned but never written, updates memories instead of duplicating them, and supersedes the
-ones that turned out wrong. It never edits `MEMORY.md`/`USER.md`, deletes nothing unless you
-allow it, and answers `[SILENT]` when there is nothing to do.
+cron job (one agent run per day) that:
+
+- reads the last 24 hours of conversations and stores what was learned but never written,
+  updating memories instead of duplicating them;
+- consolidates: when the visualizer is up, it reads its near-duplicate groups and audit
+  (read-only GETs), merges true duplicates into the richest row, links related-but-distinct
+  ones, and repairs broken relation targets;
+- supersedes memories that turned out wrong and settles the open conflicts it can;
+- optionally keeps the built-in `MEMORY.md` / `USER.md` lean: technical lines move to LanceDB,
+  personal facts found in LanceDB move to `USER.md`, each file stays under 85% of its budget.
+
+Both deletions and built-in edits default to **report only**: candidates are listed, nothing
+changes until you choose `allow` / `tidy`. Even then, a run deletes at most 8 memories, always
+after carrying their facts into the keeper, never a `[Tier=1]` memory unless it is an exact
+duplicate, and never because of age alone. It answers `[SILENT]` when there is nothing to do.
 
 Schedule it from the automation gallery: `/blueprint lancedb-suite:daily-review` (time,
-deletion policy, delivery), or ask the agent, which offers it during a memory health check.
+deletion policy, built-in memory policy, delivery), or ask the agent, which offers it during
+setup (see [docs/agent-setup.md](docs/agent-setup.md)).
 
 The built-in `MEMORY.md` / `USER.md` blocks are unaffected and stay injected on every session.
 They are a separate path in the core (`agent/system_prompt.py`, `_memory_parts`) and are not
@@ -899,7 +934,7 @@ node --check static/app.js
 node --check static/graph.js
 ```
 
-The whole suite (361 tests at 1.10.3) passes on a clean checkout. Ollama, the visualizer container, and a live
+The whole suite (365 tests at 1.11.0) passes on a clean checkout. Ollama, the visualizer container, and a live
 database are not required: tests build temporary synthetic data. The suite covers
 the write contract, store links and retention, write budgets, auto-merge,
 migration scripts, the FTS and disk-growth invariants, server security, and the

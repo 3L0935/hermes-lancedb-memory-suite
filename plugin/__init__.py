@@ -482,31 +482,52 @@ _CONFLICTS_SCHEMA = {
 # create the job itself.
 DAILY_REVIEW_NAME = "LanceDB daily memory review"
 DAILY_REVIEW_PROMPT = (
-    "You are the daily memory reviewer. Curate the LanceDB memory from the user's "
-    "conversations of the last 24 hours.\n"
+    "You are the daily memory reviewer. Leave the memory smaller, truer and better linked "
+    "than you found it; do nothing just to have something to report.\n"
     "1. Load skill lancedb-suite:memory-writing, then the user's own memory-writing skill if "
     "it exists (their rules win).\n"
-    "2. Read the last 24 hours of conversations (session_search). For each durable fact "
-    "that is not stored yet, ask: will this matter in two weeks? Durable means a "
+    "2. Capture. Read the last 24 hours of conversations (session_search). For each durable "
+    "fact that is not stored yet, ask: will this matter in two weeks? Durable means a "
     "correction, a decision and its reason, a path/port/command/config or fix found after "
-    "effort, a lasting preference. Task progress, one-off edits and chatter are not.\n"
-    "3. lancedb_search before writing. Update the existing memory (lancedb_update) rather "
-    "than adding a near-duplicate; otherwise add a small memory linked with typed "
-    "relations, part_of its project hub (create the hub if the project has 3+ memories and "
-    "none). Memories written in the last 24 hours without a part_of get one too.\n"
+    "effort, a lasting preference. Task progress, one-off edits and chatter are not. "
+    "lancedb_search before writing; update the existing memory (lancedb_update) rather than "
+    "adding a near-duplicate; otherwise add a small memory linked with typed relations, "
+    "part_of its project hub (create the hub if the project has 3+ memories and none). "
+    "Memories written in the last 24 hours without a part_of get one too.\n"
+    "3. Consolidate. If the visualizer answers on http://127.0.0.1:7777 (or LANCEDB_VIZ_URL), "
+    "read GET /api/duplicates?threshold=0.92 and GET /api/review; these reads change nothing. "
+    "Duplicate groups are candidates, not verdicts: lancedb_get every member. Same subject "
+    "and claims: carry the union of facts and relations into the richest row "
+    "(lancedb_update), then the others are deletion candidates. Same subject, one newer and "
+    "contradicting: update the keeper with the current claim. Distinct subjects: link them "
+    "with a typed relation and keep both. Broken relation targets from the review: find the "
+    "intended memory and set its target_id, or drop the relation. Without the visualizer, "
+    "skip this step and say so.\n"
     "4. Tidy what you met on the way: a memory proven wrong gets a newer memory that "
     "supersedes or invalidates it; open conflicts you can settle get lancedb_conflicts "
-    "resolve with a note. Deleting memories: {deletes}.\n"
-    "5. Never edit MEMORY.md or USER.md and never store secrets or credentials; mention "
-    "suggestions for them in the report instead. If the conversations contain a rule the "
-    "user gave about how to handle memory, add it to their memory-writing skill "
-    "(create it if missing) and say so in the report.\n"
-    "Report in at most 5 lines (Added / Updated / Superseded / Deleted, one subject per "
-    "line). If nothing needed doing, respond with exactly [SILENT]."
+    "resolve with a note. Deleting memories: {deletes}. Never more than 8 deletions in a run, "
+    "never before the facts are carried into the keeper, never a [Tier=1] memory unless it "
+    "is an exact duplicate, and age alone is never a reason.\n"
+    "5. Built-in memory (MEMORY.md, USER.md, injected into every turn): {builtin}. Never "
+    "store secrets or credentials anywhere. If the conversations contain a rule the user "
+    "gave about how to handle memory, add it to their memory-writing skill (create it if "
+    "missing) and say so in the report.\n"
+    "Report in at most 8 lines (Added / Updated / Merged / Superseded / Deleted / Built-in, "
+    "one subject per line with its ID; in report-only policies prefix candidates with "
+    "'would'). If nothing needed doing, respond with exactly [SILENT]."
 )
 DAILY_REVIEW_DELETE_POLICIES = {
     "report": "never delete; list deletion candidates in the report",
     "allow": "allowed for exact duplicates and memories made obsolete by a newer one",
+}
+DAILY_REVIEW_BUILTIN_POLICIES = {
+    "report": "never edit MEMORY.md or USER.md; list suggested moves and removals in the report",
+    "tidy": (
+        "keep each file under 85% of its budget: move technical detail (paths, ports, "
+        "commands, project internals) to LanceDB first, then remove the line; move personal "
+        "durable facts found in LanceDB to USER.md, then delete the LanceDB row; remove stale "
+        "or duplicated lines"
+    ),
 }
 
 
@@ -626,12 +647,25 @@ class LanceDBMemoryProvider(MemoryProvider):
         when to write without being asked, and which skill to load first.
         """
         if not self._store:
-            return ""
+            # Selected as the provider but not working: say so instead of going silent,
+            # otherwise the agent believes it has no memory and never tells the user.
+            return (
+                "# LanceDB Memory\n"
+                "Selected as the memory provider but not loaded, so the lancedb_* tools are "
+                "missing. Tell the user once, and offer to diagnose it with skill "
+                "lancedb-suite:lancedb-setup (Ollama, dependencies, gateway restart).\n"
+            )
         try:
             count = self._store.count()
         except Exception:
             count = 0
         stored = f"{count} memories stored." if count else "Empty store: start recording durable facts."
+        setup_done = str(self._config.get("setup_done", "")).strip().lower()
+        setup_line = "" if setup_done in {"true", "declined", "1", "yes"} else (
+            "- Setup not confirmed yet (memory.lancedb-suite.setup_done unset): at a natural "
+            "pause, never mid-task, offer once the guided setup (skill lancedb-suite:lancedb-setup: "
+            "visualizer, daily review, options). If the user declines, set it to declined.\n"
+        )
         return (
             "# LanceDB Memory\n"
             f"Active. {stored} LanceDB holds the technical record across sessions: "
@@ -649,6 +683,7 @@ class LanceDBMemoryProvider(MemoryProvider):
             "rules they give you about memory there). Small memories (one claim per fact, "
             "key=value), linked with typed relations; search first and update instead of "
             "duplicating.\n"
+            + setup_line
         )
 
     def on_turn_start(self, turn_number: int, message: str, **kwargs) -> None:
@@ -1080,6 +1115,7 @@ def register(ctx) -> None:
         for name, description in (
             ("memory-writing", "How to write LanceDB memories: when, shape, typed relations. Load before the first lancedb_add/lancedb_update of a session."),
             ("lancedb-memory-system", "How the LanceDB memory plugin works: retrieval, contract, maintenance, deployment."),
+            ("lancedb-setup", "Guided, consented setup of lancedb-suite: checks, one proposal in the user's language, then only what they agreed to."),
         ):
             skill_file = skills_dir / name / "SKILL.md"
             if not skill_file.is_file():
@@ -1099,8 +1135,9 @@ def register(ctx) -> None:
                 title=DAILY_REVIEW_NAME,
                 description=(
                     "Once a day, store what the last 24 hours of conversations taught but "
-                    "nobody wrote down, and supersede memories that turned out wrong. "
-                    "Silent when there is nothing to do."
+                    "nobody wrote down, merge true duplicates, repair broken relations, "
+                    "supersede what turned out wrong, and optionally keep MEMORY.md / USER.md "
+                    "lean. Report-only by default. Silent when there is nothing to do."
                 ),
                 schedule_template="{minute} {hour} * * *",
                 prompt_template=DAILY_REVIEW_PROMPT,
@@ -1111,6 +1148,10 @@ def register(ctx) -> None:
                     {"name": "deletes", "type": "enum", "label": "May it delete memories?",
                      "default": DAILY_REVIEW_DELETE_POLICIES["report"],
                      "options": tuple(DAILY_REVIEW_DELETE_POLICIES.values()), "strict": True},
+                    {"name": "builtin", "type": "enum",
+                     "label": "May it edit the built-in MEMORY.md / USER.md?",
+                     "default": DAILY_REVIEW_BUILTIN_POLICIES["report"],
+                     "options": tuple(DAILY_REVIEW_BUILTIN_POLICIES.values()), "strict": True},
                     {"name": "deliver", "type": "enum", "label": "Where to send the report?",
                      "default": "local", "options": ("local", "origin", "telegram", "discord", "email"),
                      "strict": False},

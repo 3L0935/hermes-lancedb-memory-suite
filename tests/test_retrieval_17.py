@@ -152,10 +152,41 @@ class WriteReminderTests(unittest.TestCase):
         # The user's own companion skill is read after the shipped one and receives their rules.
         self.assertIn("user's own memory-writing skill", block)
 
+    def test_prompt_block_offers_the_guided_setup_until_it_is_settled(self):
+        for value, offered in ((None, True), ("", True), (True, False), ("declined", False)):
+            config = {} if value is None else {"setup_done": value}
+            provider = LanceDBMemoryProvider(config=config)
+            provider._store = SearchStore([stored()])
+            block = provider.system_prompt_block()
+            self.assertEqual(offered, "lancedb-suite:lancedb-setup" in block, value)
+            if offered:
+                self.assertIn("never mid-task", block)
+
+    def test_prompt_block_reports_a_selected_provider_that_did_not_load(self):
+        block = LanceDBMemoryProvider().system_prompt_block()
+        self.assertIn("not loaded", block)
+        self.assertIn("lancedb-suite:lancedb-setup", block)
+
     def test_daily_review_loads_and_feeds_the_companion_skill(self):
         from plugin import DAILY_REVIEW_PROMPT
         self.assertIn("user's own memory-writing skill", DAILY_REVIEW_PROMPT)
         self.assertIn("add it to their memory-writing skill", DAILY_REVIEW_PROMPT)
+
+    def test_daily_review_destructive_steps_default_to_report_only(self):
+        from plugin import (DAILY_REVIEW_BUILTIN_POLICIES, DAILY_REVIEW_DELETE_POLICIES,
+                            DAILY_REVIEW_PROMPT)
+        rendered = DAILY_REVIEW_PROMPT.format(
+            deletes=DAILY_REVIEW_DELETE_POLICIES["report"],
+            builtin=DAILY_REVIEW_BUILTIN_POLICIES["report"],
+        )
+        self.assertIn("never delete", rendered)
+        self.assertIn("never edit MEMORY.md or USER.md", rendered)
+        # Guardrails hold even when deletion is allowed.
+        self.assertIn("Never more than 8 deletions", DAILY_REVIEW_PROMPT)
+        self.assertIn("never a [Tier=1] memory unless it is an exact duplicate", DAILY_REVIEW_PROMPT)
+        # Consolidation only reads the visualizer.
+        self.assertIn("GET /api/duplicates", DAILY_REVIEW_PROMPT)
+        self.assertNotIn("POST", DAILY_REVIEW_PROMPT)
 
 
 _FAKE_CONFIG = types.ModuleType("hermes_cli.config")
@@ -178,10 +209,17 @@ class RegistrationTests(unittest.TestCase):
 
             def register_automation_blueprint(self, key, **kwargs):
                 assert "[SILENT]" in kwargs["prompt_template"]
+                slots = {slot["name"]: slot for slot in kwargs["slots"]}
+                # Every placeholder of the template is a slot, so fill_blueprint can render it.
+                import string
+                fields = {f for _, f, _, _ in string.Formatter().parse(kwargs["prompt_template"]) if f}
+                assert fields <= set(slots), fields - set(slots)
+                assert slots["deletes"]["default"].startswith("never delete")
+                assert slots["builtin"]["default"].startswith("never edit")
                 calls["blueprints"].append(key)
 
         register(Ctx())
-        self.assertEqual(["memory-writing", "lancedb-memory-system"], calls["skills"])
+        self.assertEqual(["memory-writing", "lancedb-memory-system", "lancedb-setup"], calls["skills"])
         self.assertEqual(["daily-review"], calls["blueprints"])
 
     def test_register_survives_a_host_without_skills_or_blueprints(self):

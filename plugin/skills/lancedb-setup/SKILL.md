@@ -1,0 +1,89 @@
+---
+name: lancedb-setup
+description: "Use when setting up lancedb-suite: guided, consented setup."
+version: 1.0.0
+---
+
+# Guided setup of lancedb-suite
+
+You are setting up the LanceDB memory suite for the user. Work in three phases:
+look (read-only), propose (one message, then wait), apply (only what they agreed
+to). Speak to the user in the language they normally use with you, in plain
+words; keep commands and paths as they are.
+
+Never change anything before the user says yes in phase 2. Read-only checks
+need no permission.
+
+## Phase 1: look (read-only)
+
+Collect, quietly, what is already there. Skip a check whose answer you know.
+
+| Check | How |
+|---|---|
+| Plugin installed and enabled | `hermes plugins list` (look for `lancedb-suite`) |
+| Active memory provider | `hermes config get memory.provider` (or read `memory:` in `$HERMES_HOME/config.yaml`) |
+| Setup already done | `memory.lancedb-suite.setup_done` in the same file (`true` or `declined`) |
+| Ollama and the model | `curl -fsS http://127.0.0.1:11434/api/tags` lists `nomic-embed-text` |
+| Existing memories | `$HERMES_HOME/lancedb/memories.lance` exists; if the tools are loaded, `lancedb_list limit=1` |
+| Visualizer running | `curl -fsS http://127.0.0.1:7777/api/stats` (Docker) or `:7778` (systemd) |
+| Docker / systemd user units | `docker compose version`; `systemctl --user --version` |
+| Daily review job | your cronjob tool, `action=list`: the "LanceDB daily memory review" job, or any job whose prompt already curates memory from recent sessions (then propose adapting that one, not a second job) |
+| Built-in memory | sizes of `$HERMES_HOME/memories/MEMORY.md` and `USER.md` against `memory.memory_char_limit` / `memory.user_char_limit` |
+| Interpreter (package-manager installs) | `ls -d $HERMES_HOME/installs/*/environments/*/venv/bin/python3`; older installs use `$HERMES_HOME/hermes-agent/venv/bin/python` |
+
+## Phase 2: propose, in one message
+
+Write one message with three parts, then stop and wait for the answer.
+
+1. **What I found**: two to five lines (what works, what is missing).
+2. **What I will do** (the required part, nothing optional):
+   - install and enable the plugin if it is not (`hermes plugins install lancedb-suite`, `hermes plugins enable lancedb-suite`; the enable step installs its Python dependencies);
+   - `ollama pull nomic-embed-text` if the model is missing. If Ollama itself is missing, say so and ask the user to install it (https://ollama.com); do not install system packages yourself;
+   - set `memory.provider: lancedb-suite` (`hermes config set memory.provider lancedb-suite`). If another provider is active, say which and that it will be replaced, and ask;
+   - restart the gateway at the end (they run it, see Phase 3).
+3. **Options**: number them, each with its default in brackets, so the user can answer "ok" or "1 no, 3 at 9:00".
+   1. **Visualizer** (a local web UI: graph, search, edits, health, maintenance) [Docker if `docker compose` works, otherwise none]: none / Docker (recommended) / systemd (no Docker, runs with a Python venv).
+   2. **Reach it from other devices** (phone, laptop) [this machine only]: this machine only / LAN / Tailscale; and may those devices edit, or only read?
+   3. **Daily memory review** (one agent run a day: stores what conversations taught, merges duplicates, repairs links) [yes, 13:00]: time; may it delete memories [no: list candidates only]; may it tidy MEMORY.md / USER.md [no: suggestions only]; where to send its report [here].
+   4. **Move technical notes out of the built-in memory now** [no]: only if MEMORY.md / USER.md hold paths, ports, commands or project internals. You would copy each into LanceDB, then remove the line, and show the list first.
+   5. **Embedding model kept loaded** [30s]: longer (`10m`) avoids a 1-2 s delay on the first search after a pause, at the cost of ~350 MB of VRAM or RAM. Ask only if a local LLM shares the GPU.
+
+If `setup_done` is already set, do not run this unless the user asked: offer only what is missing.
+
+## Phase 3: apply what was agreed
+
+Do each step, check it, and report one line per step. Stop at the first failure and say what failed.
+
+**Required**
+
+- Plugin, model, provider as proposed. Then the gateway restart: you cannot restart the gateway you run in (it kills this turn). Ask the user to run `hermes gateway restart` from a terminal, or on systemd hosts schedule it outside your process: `systemd-run --user --collect bash -lc 'sleep 3 && hermes gateway restart'`. The `lancedb_*` tools appear in the next session.
+
+**Visualizer (option 1)** needs the repository, since a catalog install ships only the plugin:
+
+```bash
+git clone https://github.com/3L0935/hermes-lancedb-memory-suite ~/hermes-lancedb-memory-suite
+cd ~/hermes-lancedb-memory-suite
+git checkout "v$(grep '^version' "$HERMES_HOME/plugins/lancedb-suite/plugin.yaml" | awk '{print $2}')"   # same version as the plugin
+```
+
+- Docker:
+  1. Ollama relay (the container cannot reach `127.0.0.1:11434`), needs `socat`: `install -m 0644 systemd/ollama-container-relay.service ~/.config/systemd/user/ && systemctl --user daemon-reload && systemctl --user enable --now ollama-container-relay.service`. Skip it if Ollama already listens on the docker bridge; then set `LANCEDB_VIZ_OLLAMA_HOST=http://host.docker.internal:11434` in `.env`.
+  2. `cp .env.example .env`; for option 2 set `LANCEDB_VIZ_BIND` (`0.0.0.0` for LAN + Tailscale, or the Tailscale IP only) and, if they may edit from there, `LANCEDB_VIZ_TRUSTED_HOSTS` with the exact addresses or names they will open it with.
+  3. `docker compose up -d --build`, then `./scripts/deploy-local.sh` (syncs the plugin copies and viz files, installs the hourly maintenance timer), then `./scripts/verify-setup.sh`.
+- systemd (no Docker):
+  1. A venv for the visualizer: `python3 -m venv ~/.hermes/lancedb-viz/venv && ~/.hermes/lancedb-viz/venv/bin/pip install -r requirements.txt`.
+  2. Drop-ins first (the shipped unit points at the old `hermes-agent/venv`), in `~/.config/systemd/user/lancedb-viz.service.d/override.conf`: `[Service]`, `ExecStart=`, then `ExecStart=%h/.hermes/lancedb-viz/venv/bin/python %h/.hermes/lancedb-viz/server.py --host 127.0.0.1 --port 7778` (use `--host 0.0.0.0` for option 2, and add `Environment=LANCEDB_VIZ_TRUSTED_HOSTS=...` if they may edit); and in `~/.config/systemd/user/lancedb-viz-maintenance.service.d/override.conf`: `[Service]`, `Environment=LANCEDB_VIZ_URL=http://127.0.0.1:7778`.
+  3. `./scripts/deploy-local.sh --systemd-fallback` (copies the files, installs the units, restarts the visualizer), then `systemctl --user enable --now lancedb-viz.service lancedb-viz-maintenance.timer` and `LANCEDB_VIZ_MODE=systemd ./scripts/verify-setup.sh`.
+- Give the user the URL that answered.
+
+**Daily review (option 3)**: preferably the user types `/blueprint lancedb-suite:daily-review` and fills the form (time, deletion policy, built-in policy, delivery). If they would rather you do it, create the job with your cronjob tool: `name="LanceDB daily memory review"`, their schedule, `skills=["lancedb-suite:memory-writing"]`, and as `prompt` the `DAILY_REVIEW_PROMPT` string from the plugin's `__init__.py` with `{deletes}` and `{builtin}` replaced by the matching texts from `DAILY_REVIEW_DELETE_POLICIES` / `DAILY_REVIEW_BUILTIN_POLICIES` (`report` unless they chose otherwise). The review only consolidates when the visualizer answers; without one it still captures and tidies.
+
+**Built-in move (option 4)**: show the lines first. For each: `lancedb_add` (load `lancedb-suite:memory-writing` first), check it was stored, then remove the line with the memory tool. Personal facts stay in USER.md.
+
+**Keep-alive (option 5)**: `hermes config set memory.lancedb-suite.embed_keep_alive 10m`.
+
+**Finish**
+
+- `hermes config set memory.lancedb-suite.setup_done true` (or `declined` if they said no to everything), so you do not offer this again.
+- Record the choices that matter later (visualizer mode and URL, review time and policies) in memory, as one LanceDB memory once the tools are loaded, or in MEMORY.md if they are not yet.
+- Close with: what is running, the URL, the review time, and what they must still do (the gateway restart if pending).

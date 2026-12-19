@@ -5,4 +5,10 @@ After=network.target
 [Service]
 Type=oneshot
 TimeoutStartSec=30min
-ExecStart=%h/.hermes/hermes-agent/venv/bin/python %h/.hermes/lancedb-viz/scripts/compact-if-needed.py --base-url http://127.0.0.1:7777 --timeout 1800
+# compact-if-needed.py is standard library only and talks to the visualizer over
+# HTTP, so any python3 works; no Hermes virtualenv needed. -I keeps a stray
+# PYTHONPATH from leaking in.
+# Systemd-mode visualizer: override with a drop-in setting
+# Environment=LANCEDB_VIZ_URL=http://127.0.0.1:7778
+Environment=LANCEDB_VIZ_URL=http://127.0.0.1:7777
+ExecStart=/usr/bin/env python3 -I %h/.hermes/lancedb-viz/scripts/compact-if-needed.py --base-url ${LANCEDB_VIZ_URL} --timeout 1800
