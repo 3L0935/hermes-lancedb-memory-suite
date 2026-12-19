@@ -6,6 +6,7 @@ Embeddings via Ollama (nomic-embed-text), local only.
 
 from __future__ import annotations
 
+import errno
 import json
 import hashlib
 from collections import Counter, deque
@@ -21,38 +22,6 @@ from typing import Any, Dict, List, Optional
 
 import numpy as np
 
-try:  # POSIX
-    import fcntl
-except ImportError:  # Windows has no fcntl; msvcrt provides byte-range locks
-    fcntl = None
-    import msvcrt
-
-
-def _lock_file_exclusive(lock_file) -> None:
-    """Block until this process holds the exclusive advisory lock on lock_file.
-
-    POSIX uses flock(). Windows locks byte 0 with msvcrt; LK_LOCK gives up after
-    ten one-second retries, so the non-blocking call is retried until it succeeds.
-    """
-    if fcntl is not None:
-        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
-        return
-    lock_file.seek(0)
-    while True:
-        try:
-            msvcrt.locking(lock_file.fileno(), msvcrt.LK_NBLCK, 1)
-            return
-        except OSError:
-            time.sleep(0.05)
-
-
-def _unlock_file(lock_file) -> None:
-    if fcntl is not None:
-        fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
-        return
-    lock_file.seek(0)
-    msvcrt.locking(lock_file.fileno(), msvcrt.LK_UNLCK, 1)
-
 from .memory_contract import (
     ContractIssue,
     MemoryContractError,
@@ -64,6 +33,46 @@ from .memory_contract import (
     parse_content_parts,
     render_content,
 )
+
+try:  # POSIX
+    import fcntl
+except ImportError:  # Windows has no fcntl; msvcrt provides byte-range locks
+    fcntl = None
+    import msvcrt
+
+# errno values msvcrt.locking() raises when another handle holds the range.
+_LOCK_HELD_ERRNOS = frozenset({errno.EACCES, getattr(errno, "EDEADLOCK", errno.EDEADLK)})
+
+
+def _lock_file_exclusive(lock_file) -> None:
+    """Block until this process holds the exclusive advisory lock on lock_file.
+
+    POSIX uses flock(). Windows locks byte 0 with msvcrt; LK_LOCK gives up after
+    ten one-second retries, so the non-blocking call is retried until it succeeds.
+    Only a held lock is retried: any other OSError (bad descriptor, I/O error)
+    propagates instead of spinning forever.
+    """
+    if fcntl is not None:
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+        return
+    while True:
+        lock_file.seek(0)
+        try:
+            msvcrt.locking(lock_file.fileno(), msvcrt.LK_NBLCK, 1)
+            return
+        except OSError as error:
+            if error.errno not in _LOCK_HELD_ERRNOS:
+                raise
+            time.sleep(0.05)
+
+
+def _unlock_file(lock_file) -> None:
+    if fcntl is not None:
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+        return
+    lock_file.seek(0)
+    msvcrt.locking(lock_file.fileno(), msvcrt.LK_UNLCK, 1)
+
 
 logger = logging.getLogger(__name__)
 STORE_IMPLEMENTATION_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
@@ -717,9 +726,21 @@ class LanceDBStore:
             start_version = None
             if outermost:
                 lock_file = self.mutation_lock_path.open("a+")
-                _lock_file_exclusive(lock_file)
-                self._fresh()
-                start_version = int(self._table.version)
+                locked = False
+                try:
+                    _lock_file_exclusive(lock_file)
+                    locked = True
+                    self._fresh()
+                    start_version = int(self._table.version)
+                except BaseException:
+                    # Nothing below owns the lock yet: release it here, or a failed
+                    # refresh keeps maintenance and every other writer out.
+                    try:
+                        if locked:
+                            _unlock_file(lock_file)
+                    finally:
+                        lock_file.close()
+                    raise
             self._mutation_depth += 1
             try:
                 yield self._table

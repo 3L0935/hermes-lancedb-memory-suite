@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+import errno
 import json
 import os
 from pathlib import Path
@@ -19,6 +20,10 @@ except ImportError:  # Windows has no fcntl; msvcrt provides byte-range locks
     fcntl = None
     import msvcrt
 
+# errno values msvcrt.locking() raises when another handle holds the range.
+# Kept identical to plugin/store.py: both sides must agree on what "busy" means.
+_LOCK_HELD_ERRNOS = frozenset({errno.EACCES, getattr(errno, "EDEADLOCK", errno.EDEADLK)})
+
 
 def _try_lock_file_exclusive(lock_file) -> None:
     """Take the exclusive advisory lock without waiting.
@@ -33,7 +38,9 @@ def _try_lock_file_exclusive(lock_file) -> None:
     try:
         msvcrt.locking(lock_file.fileno(), msvcrt.LK_NBLCK, 1)
     except OSError as error:
-        raise BlockingIOError(str(error)) from error
+        if error.errno in _LOCK_HELD_ERRNOS:
+            raise BlockingIOError(error.errno, str(error)) from error
+        raise
 
 
 def _unlock_file(lock_file) -> None:
