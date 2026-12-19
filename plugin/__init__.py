@@ -697,18 +697,23 @@ class LanceDBMemoryProvider(MemoryProvider):
             lines = []
             for r in results:
                 cat = r.get("category", "?")
-                score = r.get("score", 0)
+                # Hub and relation neighbors carry score=None; formatting None
+                # raised and the whole recall, direct hits included, vanished.
+                score = r.get("score")
+                score_text = f"{score:.2f}" if isinstance(score, (int, float)) else (
+                    r.get("retrieval_source") or "related"
+                )
                 quality = r.get("quality", 0.5) or 0.5
                 content = r.get("content", "")
                 rels = r.get("relations", [])
                 rel_str = ""
                 if rels:
                     rel_str = " →rels: " + ", ".join(f"{rel.get('type','?')}={rel.get('target','?')}" for rel in rels)
-                lines.append(f"[{cat}] ({score:.2f} q={quality:.2f}) {content}{rel_str}")
+                lines.append(f"[{cat}] ({score_text} q={quality:.2f}) {content}{rel_str}")
             self._last_recall_count = len(results)
             return "## LanceDB Memory\n" + "\n".join(lines)
         except Exception as e:
-            logger.debug("LanceDB prefetch failed: %s", e)
+            logger.warning("LanceDB prefetch failed: %s", e)
             return ""
 
     def recall_status(self) -> RecallStatus | None:

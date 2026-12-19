@@ -19,6 +19,7 @@ import threading
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlsplit
 
 import numpy as np
 
@@ -184,7 +185,27 @@ class MemoryEmbeddingError(RuntimeError):
 # Config
 # ---------------------------------------------------------------------------
 
-EMBED_URL = os.environ.get("OLLAMA_HOST", "http://localhost:11434") + "/api/embed"
+def ollama_base_url(raw: str | None) -> str:
+    """Normalize OLLAMA_HOST the way the Ollama CLI reads it.
+
+    Ollama accepts "127.0.0.1:11434", "0.0.0.0" or "host" with no scheme; used
+    verbatim, every embed failed with "missing an http:// protocol". Without a
+    scheme, http:// and port 11434 are implied (an explicit scheme keeps its own
+    default port, as in Ollama). The wildcard bind address maps to loopback, and
+    a trailing slash is dropped.
+    """
+    value = (raw or "").strip() or "http://localhost:11434"
+    implied_scheme = "://" not in value
+    parts = urlsplit(f"http://{value}" if implied_scheme else value)
+    host = {"0.0.0.0": "127.0.0.1", "::": "::1"}.get(parts.hostname or "", parts.hostname or "localhost")
+    netloc = f"[{host}]" if ":" in host else host
+    port = parts.port or (11434 if implied_scheme else None)
+    if port:
+        netloc = f"{netloc}:{port}"
+    return f"{parts.scheme}://{netloc}{parts.path.rstrip('/')}"
+
+
+EMBED_URL = ollama_base_url(os.environ.get("OLLAMA_HOST")) + "/api/embed"
 # How long Ollama keeps the embedding model loaded after a call. Every search
 # embeds its query, so with the default a search after 30 s idle pays the model
 # reload (0.8-2 s). Raise it (e.g. 10m, -1) when VRAM/RAM allows; the provider
@@ -1572,6 +1593,15 @@ class LanceDBStore:
                     })
         return exact, same_subject, conflicts
 
+    def _roll_back_insert(self, mem_id: str) -> None:
+        """Remove a just-inserted row and whatever derived state it produced."""
+        try:
+            self._cleanup_edges_for_memory(mem_id)
+            self._table.delete(f"id = {_sql_literal(mem_id)}")
+            self._rebuild_all_links()
+        except Exception as error:
+            logger.error("Rollback of partially written memory %s failed: %s", mem_id, error)
+
     def _insert_memory(
         self,
         *,
@@ -1629,15 +1659,19 @@ class LanceDBStore:
             "accessed_at": now,
         }])
 
-        # Build links for the new memory
-        self._rebuild_links_for(mem_id)
-
-        # Replace typed relations and persist their resolved IDs in the memory row.
-        normalized_relations = self._write_relations_list(mem_id, relations_list)
-        self._table.update(
-            f"id = {_sql_literal(mem_id)}",
-            {"relations": json.dumps(normalized_relations)},
-        )
+        # Links, typed edges and the normalized relations are part of the same
+        # write. If one of them fails, take the row back out: a half-written row
+        # made the retry answer "idempotent" while memory_edges never got the edge.
+        try:
+            self._rebuild_links_for(mem_id)
+            normalized_relations = self._write_relations_list(mem_id, relations_list)
+            self._table.update(
+                f"id = {_sql_literal(mem_id)}",
+                {"relations": json.dumps(normalized_relations)},
+            )
+        except Exception:
+            self._roll_back_insert(mem_id)
+            raise
 
         # Conservative local contradiction check. This never mutates memories.
         try:
@@ -2569,16 +2603,22 @@ class LanceDBStore:
             query or "",
         ):
             token = match.group(0).rstrip(".,;:!\"')]")
-            if len(token) >= 4:
+            # [Tier=N] is the rendered marker on every row of that tier, not a claim.
+            if len(token) >= 4 and not token.lower().startswith("tier="):
                 tokens.append(token)
         if not tokens:
             return []
+        # Whole-token match: "port=80" must not hit "port=8080", nor "/opt/app"
+        # hit "/opt/app-old". A trailing "/" (path prefix) or sentence dot is fine.
+        patterns = [
+            re.compile(rf"(?<![\w.-]){re.escape(token)}(?![\w-]|\.\w)") for token in tokens
+        ]
         results = []
         for row in self.get_all():
             content = str(row.get("content") or "")
             if category and row.get("category") != category:
                 continue
-            if any(token in content for token in tokens):
+            if any(pattern.search(content) for pattern in patterns):
                 item = dict(row)
                 item.update({
                     "score": 1.0,
