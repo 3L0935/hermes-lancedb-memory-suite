@@ -1,7 +1,7 @@
 ---
 name: lancedb-memory-system
 description: "LanceDB memory architecture, deployment, and how to change it - including how to tailor it to its user by asking before changing behaviour."
-version: 7.3.0
+version: 7.4.0
 triggers:
   - "memory setup"
   - "tune memory"
@@ -60,9 +60,27 @@ mounts -> port 7777.
 ```bash
 ./scripts/deploy-local.sh --dry-run    # inspect every action first
 ./scripts/deploy-local.sh              # sync + restart the container
-systemctl --user restart hermes-gateway   # REQUIRED when plugin/ changed
+hermes gateway restart                 # REQUIRED when plugin/ changed; run it from a shell outside the gateway
 ./scripts/verify-setup.sh
 ```
+
+A running agent cannot restart its own gateway: the restart kills the process
+that issued it. Ask the user to run it, or schedule it in a separate cgroup
+(`systemd-run --user ...`). `deploy-local.sh` copies files but never deletes
+one removed from the repository; compare `diff -rq static ~/.hermes/lancedb-viz/static`
+after a release that dropped a file.
+
+**When to rebuild the image.** `requirements.txt`, the `Dockerfile` and the files
+baked into the image (`plugin/memory_contract.py`, `scripts/audit-memory-format.py`)
+only change with `docker compose up -d --build`. A `docker restart` reapplies
+neither a new image nor a changed bind mount or port; recreate the container.
+
+**Which Python.** Older Hermes installs have `~/.hermes/hermes-agent/venv/`;
+installs managed by the package manager keep the runtime under
+`~/.hermes/installs/<id>/environments/<id>/venv/bin/python3` and have no
+`hermes-agent/venv` at all. Resolve the path before using it
+(`ls -d ~/.hermes/installs/*/environments/*/venv/bin/python3`, or the
+`ExecStart` of the gateway unit). Commands below write it as `$HERMES_PY`.
 
 **Python does not hot-reload.** `deploy-local.sh` restarts the container, so
 `server.py` changes take effect immediately, but the gateway keeps the plugin
@@ -107,7 +125,7 @@ Four tables in `~/.hermes/lancedb/`, all created and migrated by the store.
 | `content` | string | Canonical rendered text |
 | `category` | string | One of 10 categories |
 | `entities` | string | JSON array, auto-extracted |
-| `links` | string | JSON array, cosine-similar neighbours (untyped) |
+| `links` | string | JSON array, memories sharing 2+ entities (untyped, max 8) |
 | `relations` | string | JSON array of typed relations |
 | `tags` | string | JSON array, auto-tagged |
 | `quality` | double | Persisted utility score |
@@ -186,6 +204,12 @@ no code change. Every response reports `calibrated_engine` and `running_engine`
 in its diagnostics; a `matches: false` there means the score is not comparable
 and must not be used as evidence.
 
+**Exact literals.** A query holding a `key=value` claim or a path is first
+matched literally, on whole tokens: `port=80` does not return `port=8080`,
+`/opt/app` does not return `/opt/app-old`, and the `[Tier=N]` marker is not a
+literal. A literal hit is returned with score 1.0 without passing the
+abstention gate, which is why the match is strict.
+
 Single-token queries are a known sharp edge: a bare proper noun often abstains
 while the same query in `mode='lexical'` returns the row. The BM25 score of one
 short token does not clear 12.80 and the cosine distance stays above 0.30. Use
@@ -204,6 +228,13 @@ characters, up to 6 relations as `type -> target (id)`, `match` or `via`, and
 scoring detail; `lancedb_get(id)` returns one full memory. The compact view is
 rendered in `plugin/__init__.py` (`compact_memory`), so the store, the viz and the
 benchmark see unchanged rows.
+
+Hub and relation neighbours appended to results carry `score: null` and a
+`retrieval_source`; they are context, not ranked hits.
+
+**Ollama address.** `OLLAMA_HOST` is read like the Ollama CLI reads it:
+`127.0.0.1:11434`, `0.0.0.0` or a bare host name are accepted (scheme and port
+11434 implied, wildcard mapped to loopback).
 
 **Latency.** A warm hybrid search is about 50 ms; almost all of a slow search is
 Ollama reloading the embedding model (0.8-2 s) after `embed_keep_alive` (default
@@ -230,7 +261,7 @@ already know, a few at a time, in plain words; skip the rest.
 | Do you want a daily review of the last 24 hours? When, and may it delete memories? | Yes -> schedule the blueprint `lancedb-suite:daily-review` with their time and deletion policy, `report` (default) or `allow`. It costs one agent run a day. |
 | Does a local LLM share the GPU with the embedding model? How much VRAM/RAM is free? | Room to spare -> `embed_keep_alive: 10m` or `-1` (no 1-2 s reload per search). Tight -> keep `30s`. |
 | Do searches miss things you know are stored? | Check fragmentation and FTS coverage first (below), then suggest fuller queries or `mode: lexical`; the abstention thresholds are calibrated and only change with a re-run of the benchmark. |
-| Should the visualizer be reachable from your phone or other machines (LAN, Tailscale)? Edit from there, or only read? | `LANCEDB_VIZ_BIND` (`127.0.0.1`, a Tailscale IP, or `0.0.0.0`), plus `LANCEDB_VIZ_TRUSTED_HOSTS` with the tailnet name to allow edits. Recreate the container after a bind change. See the README, "Remote access". |
+| Should the visualizer be reachable from your phone or other machines (LAN, Tailscale)? Edit from there, or only read? | `LANCEDB_VIZ_BIND` (`127.0.0.1`, a Tailscale IP, or `0.0.0.0`), Reads work by bare IP; opening it under a name (MagicDNS, LAN hostname) needs that name in `LANCEDB_VIZ_TRUSTED_HOSTS`, which also allows edits from it. Recreate the container after a bind change. See the README, "Remote access". |
 | Is the hourly maintenance timer installed? | No (catalog install without `deploy-local.sh`) -> offer to install it, or to run the plan periodically. |
 
 **A health check to offer.** Measure, then recommend, then let the user pick:
@@ -279,7 +310,7 @@ Routine maintenance (hourly timer, through the viz API) and its env overrides:
 | Trigger | Default | Variable |
 |---|---|---|
 | Compact above N fragments | 16 | `LANCEDB_MAINTENANCE_MAX_FRAGMENTS` |
-| Reindex when more than N% of rows are missing from content FTS | 5 | `LANCEDB_MAINTENANCE_MAX_FTS_UNINDEXED_PCT` |
+| Reindex (index-only, `optimize_indices()`) when more than N% of rows are missing from content FTS | 5 | `LANCEDB_MAINTENANCE_MAX_FTS_UNINDEXED_PCT` |
 | Cooldown between compactions (s) | 3600 | `LANCEDB_MAINTENANCE_COOLDOWN_SECONDS` |
 | History kept by routine runs (s) | 86400 | `LANCEDB_ROUTINE_RETENTION_SECONDS` |
 | Version cleanup at most every (s) | 86400 | `LANCEDB_MAINTENANCE_CLEANUP_INTERVAL_SECONDS` |
@@ -314,9 +345,10 @@ supported and expected.
 The provider initialized with `self._store = None` and did not raise. Two causes
 seen in practice:
 
-1. `lancedb` / `pyarrow` missing from the Hermes venv:
-   `cd ~/.hermes/hermes-agent && venv/bin/python -c "import lancedb, pyarrow; print('OK')"`.
-   Fix: `venv/bin/pip install -r <repo>/requirements.txt`, then restart the gateway.
+1. `lancedb` / `pyarrow` missing from the Hermes environment:
+   `"$HERMES_PY" -c "import lancedb, pyarrow; print('OK')"`.
+   Fix: `hermes plugins enable lancedb-suite` (installs the manifest's
+   `python_dependencies`), then restart the gateway.
 2. A missing import in `plugin/__init__.py` (dropped by a rebase or cherry-pick).
    Check the gateway log for
    `provider 'lancedb-suite' initialize failed: name 'LanceDBStore' is not defined`.
@@ -329,7 +361,7 @@ The plugin handle can be pinned to an old MVCC snapshot after an external write.
 Verify the row count directly before concluding anything was lost:
 
 ```bash
-~/.hermes/hermes-agent/venv/bin/python -c "
+"$HERMES_PY" -c "
 import lancedb
 print(lancedb.connect('$HOME/.hermes/lancedb').open_table('memories').count_rows())"
 ```
@@ -342,13 +374,30 @@ that started before a deploy keeps the old module in memory.
 
 Hermes updates can clean untracked files in `~/.hermes/hermes-agent/`. The
 canonical copy at `~/.hermes/plugins/lancedb-suite/` survives, and its discovery is
-the fallback. Restore the runtime copy and restart the gateway:
+the fallback. Restore the runtime copy from the repository and restart the
+gateway. Copy every module, not a list: `__init__.py` imports `hubs.py`, and a
+fixed list once left it behind.
 
 ```bash
-cp -r ~/.hermes/plugins/lancedb-suite/{store.py,memory_contract.py,__init__.py,plugin.yaml,skills} \
-   ~/.hermes/hermes-agent/plugins/memory/lancedb-suite/
-systemctl --user restart hermes-gateway
+./scripts/deploy-local.sh        # or: cp -r plugin/*.py plugin/plugin.yaml plugin/skills <runtime dir>/
+hermes gateway restart           # from a shell outside the gateway
 ```
+
+A different cause gives the same missing tools: `hermes update` can evict a
+plugin whose requirements do not resolve in its shared workspace, clearing
+`memory.provider` and adding the plugin to `plugins.disabled` in every home.
+Check both keys after an update; recover with `hermes plugins enable lancedb-suite`
+and `hermes config set memory.provider lancedb-suite`, then restart the gateway.
+
+### The visualizer answers 403 or shows "unavailable"
+
+- `403 Host not allowed` on `/api/*`: the page was opened under a host name that
+  is neither local nor listed in `LANCEDB_VIZ_TRUSTED_HOSTS` (DNS-rebinding
+  guard). Open it by IP, or list the name.
+- A page or tile says the read failed: the server answered `{"error": ...}`.
+  Read that error from the endpoint directly (`curl -s .../api/<route>`); the
+  store usually failed to open. The UI no longer turns errors into zeros, so do
+  not "fix" the display, fix the store.
 
 ### The graph shows nothing or renders inconsistently
 
@@ -364,8 +413,8 @@ A writer batch that replaces the FTS index costs one index generation, one table
 version and roughly 5.2 KB of index files. Deferred refresh removes that
 rotation entirely, and incumbent BM25 scores provably do not move under deferred
 coverage, so the writer reuses any compatible index and rebuilds partial
-coverage only on an explicit `refresh_fts_index()` or through maintenance
-`optimize()`.
+coverage only on an explicit `refresh_fts_index()` or through the maintenance
+reindex.
 
 Routine maintenance normally keeps this bounded (see the triggers above). If the
 hourly timer is not installed (a catalog install without `deploy-local.sh`), the
@@ -397,7 +446,7 @@ the current version can still be needed by a retained snapshot.
 `scripts/audit-memory-format.py` reports drift read-only and never repairs:
 
 ```bash
-~/.hermes/hermes-agent/venv/bin/python scripts/audit-memory-format.py --db-path ~/.hermes/lancedb --pretty
+"$HERMES_PY" scripts/audit-memory-format.py --db-path ~/.hermes/lancedb --pretty
 ```
 
 `scripts/migrate-memory-format.py` classifies rows (`canonical`, `auto_fix`,
@@ -435,7 +484,7 @@ reason, timings, and the calibrated-versus-running engine check.
 |---|---|
 | `deploy-local.sh` | Sync repository -> plugin copies + visualizer, restart and verify |
 | `verify-setup.sh` | Post-deployment smoke test against the canonical endpoint |
-| `docker-run.sh` | Standalone dev container (same container name; do not run beside the Compose service) |
+| `docker-run.sh` | Standalone dev container. Known broken in 1.10.0 (wrong build context); use `docker compose up -d --build` |
 | `audit-memory-format.py` | Read-only format drift report, `--fail-on-drift` for CI |
 | `migrate-memory-format.py` | Dry-run-only row classification |
 | `migrate_graph_retention.py` | Backfill concrete relation target IDs, build the conflict ledger |
@@ -458,7 +507,7 @@ disposable `/tmp` fixture and never benchmarks by writing the real database:
 
 ```bash
 PYTHONPATH="$PWD:$HOME/.hermes/hermes-agent" OLLAMA_HOST=http://127.0.0.1:11434 \
-  "$HOME/.hermes/hermes-agent/venv/bin/python" \
+  "$HERMES_PY" \
   audit/repro/benchmark-retrieval.py --prepare-fixture --replace-fixture \
   --output /tmp/bench-retrieval.json
 ```

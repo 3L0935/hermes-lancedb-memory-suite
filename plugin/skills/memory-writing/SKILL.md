@@ -112,8 +112,10 @@ review, backup first.
 
 `write_mode="create"` (default) never destroys anything: an exact retry returns
 `status=idempotent` with the existing id, a same-subject write returns
-`update_suggested`. `upsert_subject` replaces the single matching subject and
-is only for an intended replacement.
+`update_suggested`. `upsert_subject` rewrites the single matching subject and
+is only for an intended replacement; it cannot change an existing `key=value`
+claim (that write is refused as `conflicting_claims`). To change a claim, use
+`lancedb_update` with the memory's ID.
 
 ## Create example
 

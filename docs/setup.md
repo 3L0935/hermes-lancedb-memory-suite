@@ -18,6 +18,11 @@ cd hermes-lancedb-memory-suite        # your clone of this repository
 "$HOME/.hermes/hermes-agent/venv/bin/pip" install -r requirements.txt
 ```
 
+On installs managed by the Hermes package manager there is no `hermes-agent/venv/`: the
+interpreter lives under `~/.hermes/installs/<id>/environments/<id>/venv/`, and
+`hermes plugins enable lancedb-suite` installs the dependencies. Use that interpreter wherever
+this guide names `hermes-agent/venv/bin/python`.
+
 `requirements.txt` pins `lancedb==0.34.0`. Keep that pin aligned in the host
 venv and the visualizer image: BM25 scores are engine-specific, so an engine upgrade can
 invalidate the abstention threshold without changing this repository's code.
@@ -91,7 +96,7 @@ It makes no network or LLM call. It does not merge, replace, or delete memories.
 The visualizer is restarted by the deploy script. Restart the Hermes gateway separately so its process reloads the provider and exposes the current tool schemas:
 
 ```bash
-systemctl --user restart hermes-gateway.service
+hermes gateway restart
 ```
 
 If issuing that command from inside a running Hermes gateway is blocked, execute it from another shell or use the client restart command.
@@ -213,7 +218,7 @@ Verify both copies and restart the gateway:
 ```bash
 diff -u plugin/store.py ~/.hermes/plugins/lancedb-suite/store.py
 diff -u plugin/store.py ~/.hermes/hermes-agent/plugins/memory/lancedb-suite/store.py
-systemctl --user restart hermes-gateway.service
+hermes gateway restart
 ```
 
 ### Canonical visualizer does not start

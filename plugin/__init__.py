@@ -191,7 +191,8 @@ _ADD_SCHEMA = {
         "lancedb-suite:memory-writing before your first write of a session. Search first: "
         "update an existing subject instead of duplicating it, and link related memories "
         "with relations. create is non-destructive (update_suggested for an existing "
-        "subject); upsert_subject replaces it. Read the returned warnings."
+        "subject); upsert_subject rewrites a single same-subject memory but cannot change "
+        "an existing key=value claim (use lancedb_update by ID). Read the returned warnings."
     ),
     "parameters": {
         "type": "object",
@@ -213,7 +214,7 @@ _GRAPH_SCHEMA = {
     "description": (
         "Export the full memory knowledge graph as nodes + edges. "
         "Nodes represent individual memories with content, category, quality (0-1), "
-        "tier (1/2/3), tags, entities, and freshness (accessed_at). "
+        "tier (1/2/3), tags, entities, relations, created_at and access_count. "
         "Edges represent entity-based links (2+ shared entities). "
         "Use this to understand how memories are connected."
     ),
@@ -280,7 +281,7 @@ _GET_SCHEMA = {
     "description": (
         "Get the full memory behind a search or list result, by its ID, with all fields: "
         "content, category, quality, tier, tags, entities, "
-        "relations (typed links to other memories), links (cosine-similar linked IDs), "
+        "relations (typed links to other memories), links (IDs sharing 2+ entities), "
         "access_count, created_at, updated_at. "
         "Use after lancedb_search or lancedb_list to get full detail on a specific entry."
     ),

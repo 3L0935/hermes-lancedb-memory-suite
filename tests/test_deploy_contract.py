@@ -68,7 +68,7 @@ class DeployContractTests(unittest.TestCase):
             self.assertIn("lancedb==0.34.0", document)
             self.assertIn("docker compose up -d --build", document)
             self.assertNotIn("hermes-hub", document)   # public docs: no private deployment
-            self.assertIn("hermes-gateway", document)
+            self.assertRegex(document, r"hermes gateway restart|hermes-gateway")
             self.assertIn("benchmark-retrieval.py", document)
             self.assertIn("/api/maintenance/compact", document)
 

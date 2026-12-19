@@ -171,6 +171,12 @@ catalog install surfaces them. A checkout install needs them explicitly:
 "$HOME/.hermes/hermes-agent/venv/bin/pip" install -r requirements.txt
 ```
 
+`~/.hermes/hermes-agent/venv/` exists only on older installs. Installs managed by the Hermes
+package manager keep the interpreter under `~/.hermes/installs/<id>/environments/<id>/venv/`
+(`ls -d ~/.hermes/installs/*/environments/*/venv/bin/python3`); there, `hermes plugins enable
+lancedb-suite` installs the manifest dependencies. Commands below that name
+`hermes-agent/venv/bin/python` take that interpreter instead.
+
 Do not replace this with an unpinned `pip install lancedb`. The BM25 score is produced by
 the retrieval engine, not by this repository alone: identical rows and code scored
 differently under LanceDB 0.34.0 and 0.38.0. The abstention threshold is calibrated for the
@@ -212,7 +218,7 @@ hung Ollama no longer costs the 30s HTTP timeout before the model sees your mess
 Restart Hermes:
 
 ```bash
-systemctl --user restart hermes-gateway
+hermes gateway restart
 hermes tools | grep lancedb
 ```
 
@@ -230,7 +236,7 @@ imported module while the container serves the new code.
 docker compose up -d --build
 ./scripts/deploy-local.sh --dry-run
 ./scripts/deploy-local.sh
-systemctl --user restart hermes-gateway
+hermes gateway restart
 ./scripts/verify-setup.sh
 ```
 
@@ -743,7 +749,7 @@ the primary Docker endpoint on port 7777.
 ```bash
 ./scripts/deploy-local.sh --dry-run
 ./scripts/deploy-local.sh
-systemctl --user restart hermes-gateway
+hermes gateway restart
 ./scripts/deploy-local.sh --dry-run --systemd-fallback
 ```
 
@@ -868,7 +874,7 @@ node --check static/app.js
 node --check static/graph.js
 ```
 
-The whole suite (356 tests at 1.10.0) passes on a clean checkout. Ollama, the visualizer container, and a live
+The whole suite (356 tests at 1.10.1) passes on a clean checkout. Ollama, the visualizer container, and a live
 database are not required: tests build temporary synthetic data. The suite covers
 the write contract, store links and retention, write budgets, auto-merge,
 migration scripts, the FTS and disk-growth invariants, server security, and the
