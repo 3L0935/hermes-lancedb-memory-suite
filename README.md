@@ -922,7 +922,10 @@ the compose file and `scripts/docker-run.sh`:
 | Variable | Default | Effect |
 |---|---|---|
 | `LANCEDB_VIZ_BIND` | `127.0.0.1` | Address the port is published on: `127.0.0.1` this host only, a Tailscale IP (`100.x.y.z`) the tailnet only, `0.0.0.0` LAN and tailnet. |
-| `LANCEDB_VIZ_TRUSTED_HOSTS` | empty | Extra hostnames allowed to **read and write** (comma-separated): a tailnet name like `host.tail1234.ts.net`, or a `100.x` address to write from it. |
+| `LANCEDB_VIZ_TRUSTED_HOSTS` | empty | Extra hosts allowed to **read by name and write** (comma-separated): a tailnet name like `host.tail1234.ts.net`, or the LAN / `100.x` address you open the viz with, to write from it. |
+
+Start from the template: `cp .env.example .env`, edit it, then `docker compose up -d`
+(a `docker restart` keeps the old ports and environment).
 
 API **reads** are served when the `Host` header is this machine, a trusted host,
 or a bare IP address (`http://192.168.1.20:7777`, `http://100.x.y.z:7777`). Any
