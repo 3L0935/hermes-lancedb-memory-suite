@@ -1,5 +1,4 @@
 import importlib.util
-import fcntl
 import json
 import os
 import tempfile
@@ -20,6 +19,8 @@ from server.maintenance import (
     MAINTENANCE_TABLES,
     _active_index_uuids,
     _physical_index_uuids,
+    _try_lock_file_exclusive,
+    _unlock_file,
     compact_lancedb,
     collect_health_diagnostics,
     compaction_plan,
@@ -297,11 +298,11 @@ class MaintenanceTests(unittest.TestCase):
             backups_path = root / "backups"
             create_fixture_database(db_path)
             lock_file = maintenance_lock_path(db_path).open("a+")
-            fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _try_lock_file_exclusive(lock_file)
             try:
                 result = compact_lancedb(db_path, backups_path, mode="reclaim")
             finally:
-                fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+                _unlock_file(lock_file)
                 lock_file.close()
 
             self.assertFalse(result["success"])

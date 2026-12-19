@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-import fcntl
 import json
 import os
 from pathlib import Path
@@ -13,6 +12,36 @@ from typing import Any, Callable, Iterable
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 from uuid import UUID, uuid4
+
+try:  # POSIX
+    import fcntl
+except ImportError:  # Windows has no fcntl; msvcrt provides byte-range locks
+    fcntl = None
+    import msvcrt
+
+
+def _try_lock_file_exclusive(lock_file) -> None:
+    """Take the exclusive advisory lock without waiting.
+
+    Raises BlockingIOError when another holder has it, on POSIX (flock) and on
+    Windows (msvcrt lock on byte 0, the same range the store writer locks).
+    """
+    if fcntl is not None:
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return
+    lock_file.seek(0)
+    try:
+        msvcrt.locking(lock_file.fileno(), msvcrt.LK_NBLCK, 1)
+    except OSError as error:
+        raise BlockingIOError(str(error)) from error
+
+
+def _unlock_file(lock_file) -> None:
+    if fcntl is not None:
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+        return
+    lock_file.seek(0)
+    msvcrt.locking(lock_file.fileno(), msvcrt.LK_UNLCK, 1)
 
 
 def _positive_int_env(name: str, default: int) -> int:
@@ -476,7 +505,7 @@ def compact_lancedb(
     lock_file = None
     try:
         lock_file = maintenance_lock_path(resolved_db_path).open("a+")
-        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        _try_lock_file_exclusive(lock_file)
     except BlockingIOError:
         if lock_file is not None:
             lock_file.close()
@@ -501,7 +530,7 @@ def compact_lancedb(
             started=started,
         )
     finally:
-        fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+        _unlock_file(lock_file)
         lock_file.close()
 
 
