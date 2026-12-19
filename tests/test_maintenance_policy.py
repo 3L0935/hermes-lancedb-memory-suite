@@ -138,7 +138,8 @@ class MaintenancePolicyTests(unittest.TestCase):
             result = maintenance.compact_lancedb(path, backups, now=lambda: instant)
 
             self.assertTrue(result["success"], result)
-            self.assertEqual({"memories": ["compact"]}, result["actions"])
+            # 65 of 66 rows sit outside the FTS index, so routine also reindexes.
+            self.assertEqual({"memories": ["compact", "reindex"]}, result["actions"])
             latest = lancedb.connect(str(path)).open_table("memories")
             self.assertLess(len(latest.to_lance().get_fragments()), 66)
             self.assertGreater(latest.version, previous_version)

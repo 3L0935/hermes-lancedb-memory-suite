@@ -112,7 +112,10 @@ class MaintenanceTests(unittest.TestCase):
             table.tags.create('protected', tagged_version)
             table.add([{'id': 'new', 'content': 'uniquelysearchable'}])
             fragment_count = len(table.to_lance().get_fragments())
-            with patch('server.maintenance.ROUTINE_HISTORY_RETENTION', timedelta(0)):
+            # Cleanup alone is under test: the new row would also trip the FTS
+            # lag trigger (half the table), covered by the reindex test below.
+            with patch('server.maintenance.ROUTINE_HISTORY_RETENTION', timedelta(0)), \
+                    patch('server.maintenance.MAINTENANCE_MAX_FTS_UNINDEXED_PCT', 100):
                 first = compact_lancedb(path, root / 'backups')
                 self.assertTrue(first['success'], first)
                 self.assertEqual(['cleanup'], first['actions']['memories'])
@@ -493,6 +496,37 @@ class MaintenanceTests(unittest.TestCase):
             retained = lancedb.connect(str(db_path)).open_table("memories")
             retained.checkout(retained_version)
             self.assertEqual(1, retained.count_rows())
+
+    def test_routine_compaction_reindexes_a_lagging_fts_index(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            db_path = root / "lancedb"
+            backups_path = root / "backups"
+            create_fixture_database(db_path)
+            table = lancedb.connect(str(db_path)).open_table("memories")
+            # A tagged version made the old optimize()-based reindex fail.
+            table.tags.create("protected", table.version)
+            table.add([
+                {"id": f"{index:08x}-new", "content": f"Project:Late{index} n={index} [Tier=3]"}
+                for index in range(5)
+            ])
+            database = lancedb.connect(str(db_path))
+            health = collect_health_diagnostics(
+                db_path, database, pipeline={}, ollama_probe=lambda: {}
+            )
+            self.assertEqual(5, health["fts"]["num_unindexed_rows"])
+            plan = compaction_plan(db_path, backups_path, estimated_after_bytes=0,
+                                   diagnostics=health, mode="routine")
+            self.assertIn("reindex", plan["actions"].get("memories", []), plan)
+
+            result = compact_lancedb(db_path, backups_path, mode="routine")
+
+            self.assertTrue(result["success"], result)
+            self.assertIn("reindex", result["actions"].get("memories", []), result)
+            after = collect_health_diagnostics(
+                db_path, lancedb.connect(str(db_path)), pipeline={}, ollama_probe=lambda: {}
+            )
+            self.assertEqual(0, after["fts"]["num_unindexed_rows"])
 
     def test_explicit_reclaim_uses_zero_age_cleanup(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -591,12 +591,19 @@ def _compact_lancedb_locked(
     datasets = {}
     if mode == "routine":
         try:
-            diagnostics = {"tables": {
-                name: {"current_version": int(table.version),
-                       "fragments": _fragment_count(table),
-                       **_history_diagnostics(table, _utc(now()))}
-                for name, table in tables.items()
-            }}
+            # Same inputs as the GET plan (collect_health_diagnostics): without
+            # rows and FTS stats the "reindex" trigger never fired here, so the
+            # plan said reindex and the run answered not_needed.
+            diagnostics = {
+                "tables": {
+                    name: {"current_version": int(table.version),
+                           "rows": rows[name]["before"],
+                           "fragments": _fragment_count(table),
+                           **_history_diagnostics(table, _utc(now()))}
+                    for name, table in tables.items()
+                },
+                "fts": _fts_index_stats(tables["memories"]) or {},
+            }
             plan = compaction_plan(db_path, backups_path, estimated_after_bytes=0,
                                    diagnostics=diagnostics, mode=mode, now=now)
             actions = plan["actions"]
@@ -700,10 +707,16 @@ def _compact_lancedb_locked(
         operation_stats[name] = {}
         for action in selected:
             try:
-                if action in {"optimize", "reindex"}:
-                    # optimize() also folds unindexed rows into the FTS index;
-                    # routine mode keeps the 24 h history window.
+                if action == "optimize":
+                    # Reclaim: full optimize(), which also folds unindexed rows
+                    # into the FTS index.
                     tables[name].optimize(cleanup_older_than=cleanup_older_than)
+                    stats = None
+                elif action == "reindex":
+                    # Index-only: optimize() would also compact and clean up,
+                    # which fails on tagged versions and conflicts with the
+                    # compact_files() commit this dataset just made.
+                    datasets[name].optimize.optimize_indices()
                     stats = None
                 elif action == "cleanup":
                     stats = datasets[name].cleanup_old_versions(
