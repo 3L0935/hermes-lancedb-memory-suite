@@ -138,14 +138,14 @@ repository, which the installer understands:
 
 ```bash
 hermes plugins install 3L0935/hermes-lancedb-memory-suite/plugin
-hermes plugins enable lancedb
+hermes plugins enable lancedb-suite
 ```
 
-This installs into `~/.hermes/plugins/lancedb-suite/` and pins the revision. Once the entry is
-accepted into the Hermes plugin catalog you can use the bare name instead:
+This installs into `~/.hermes/plugins/lancedb-suite/` and pins the revision. The plugin is
+also in the Hermes plugin catalog, pinned to a reviewed commit, under its bare name:
 
 ```bash
-hermes plugins install lancedb-memory-suite   # after catalog admission
+hermes plugins install lancedb-suite
 ```
 
 **From a checkout (development).** Bundled-first discovery means the gateway reads
@@ -157,7 +157,8 @@ HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"
 for D in "$HERMES_HOME/plugins/lancedb-suite" \
          "$HERMES_HOME/hermes-agent/plugins/memory/lancedb-suite"; do
   mkdir -p "$D"
-  cp plugin/{store.py,memory_contract.py,__init__.py,plugin.yaml} "$D/"
+  cp plugin/*.py plugin/plugin.yaml "$D/"          # every module: __init__ imports hubs.py
+  cp -r plugin/skills "$D/"                        # shipped skills (lancedb-suite:<name>)
 done
 ```
 
@@ -677,8 +678,8 @@ independently for each table:
 - Compact fragments above 16 fragments (`LANCEDB_MAINTENANCE_MAX_FRAGMENTS`), with a
   separate one-hour cooldown. Repeating the same already-compacted table version does not
   authorize another compaction. On a 729-row store, 51 fragments doubled search time.
-- Re-optimize the `memories` table when more than 5% of its rows are missing from the
-  content FTS index (`LANCEDB_MAINTENANCE_MAX_FTS_UNINDEXED_PCT`). Those rows are still
+- Reindex the `memories` table (index-only `optimize_indices()`, no rewrite of data
+  files) when more than 5% of its rows are missing from the content FTS index (`LANCEDB_MAINTENANCE_MAX_FTS_UNINDEXED_PCT`). Those rows are still
   searched (LanceDB scans unindexed fragments) but slower and scored apart from the indexed
   set; on the same store 18% were missing, and after compaction plus reindex two benchmark
   answers came back over the gate.
@@ -867,7 +868,7 @@ node --check static/app.js
 node --check static/graph.js
 ```
 
-268 tests pass on a clean checkout. Ollama, the visualizer container, and a live
+The whole suite (356 tests at 1.10.0) passes on a clean checkout. Ollama, the visualizer container, and a live
 database are not required: tests build temporary synthetic data. The suite covers
 the write contract, store links and retention, write budgets, auto-merge,
 migration scripts, the FTS and disk-growth invariants, server security, and the

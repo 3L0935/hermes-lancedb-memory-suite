@@ -35,8 +35,8 @@ In `~/.hermes/config.yaml`:
 
 ```yaml
 memory:
-  provider: lancedb
-  lancedb:
+  provider: lancedb-suite
+  lancedb-suite:
     db_path: ~/.hermes/lancedb
     embed_model: nomic-embed-text
 ```
@@ -166,13 +166,17 @@ versions, and row counts.
 once at the end of the outer mutation; raw scripts must wrap their writes in
 `store.write_batch()`.
 
-`GET /api/maintenance/compact/plan` is read-only. It recommends maintenance
-above 64 versions, 64 fragments, or 4 orphan index UUID directories. The
-deployed persistent systemd user timer checks this plan hourly and calls the
-confirmed route only above a threshold. The POST creates an atomically
-published backup before compaction or index cleanup, retains two managed
-backups, removes only UUIDs not referenced by current Lance metadata, and
-verifies every table afterward:
+`GET /api/maintenance/compact/plan` is read-only. Routine maintenance picks
+actions per table: cleanup of expired, untagged versions (at most every 24 h),
+compaction above 16 fragments (`LANCEDB_MAINTENANCE_MAX_FRAGMENTS`, one-hour
+cooldown), and an index-only FTS reindex of `memories` when more than 5% of its
+rows are unindexed (`LANCEDB_MAINTENANCE_MAX_FTS_UNINDEXED_PCT`). Orphan index
+directories never trigger anything. The persistent systemd user timer checks
+the plan hourly and calls the confirmed route only when an action is due. The
+POST creates an atomically published backup first, retains two managed backups,
+never deletes index directories by hand (a directory absent from the current
+version can still serve a retained snapshot), and verifies every table
+afterward. The README section "Maintenance and compaction" has the details:
 
 ```bash
 curl -fsS http://127.0.0.1:7777/api/maintenance/compact/plan \

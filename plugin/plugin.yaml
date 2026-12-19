@@ -1,5 +1,5 @@
 name: lancedb-suite
-version: 1.9.0
+version: 1.10.0
 description: "LanceDB vector memory — zero-footprint local memory with entity extraction, linking, Ollama embeddings, and interactive graph visualization."
 python_dependencies:
   # The retrieval gate (BM25 threshold / abstention) is calibrated against the score
@@ -11,3 +11,6 @@ python_dependencies:
   - "lancedb==0.34.0; sys_platform != 'android'"
   - "numpy>=1.26.0,<3"
   - "pyyaml>=6.0,<7"
+  # Embeddings go through httpx (store.py). Hermes ships it today; declared so the
+  # plugin does not depend on that staying true.
+  - "httpx>=0.27,<1"
