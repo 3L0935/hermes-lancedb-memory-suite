@@ -603,18 +603,24 @@ def _setup_offer_line(value) -> str:
     revision = _setup_revision(value)
     if revision is None:
         return (
-            "- Setup not confirmed yet (memory.lancedb-suite.setup_done unset): at a natural "
-            "pause, never mid-task, offer once the guided setup (skill lancedb-suite:lancedb-setup: "
-            "visualizer, daily review, options). If the user declines, set it to declined.\n"
+            "- PENDING, mention it: the guided setup has not been offered yet "
+            "(memory.lancedb-suite.setup_done unset). The first time the user's message leaves "
+            "room (a greeting, small talk, \"anything new?\", a finished task), add one or two "
+            "sentences at the end of your reply offering it: it checks what is installed and "
+            "proposes the visualizer, a daily memory review and how proactively you use memory "
+            "(skill lancedb-suite:lancedb-setup). Never interrupt a task for it. If the user "
+            "declines, set it to declined.\n"
         )
     if revision == -1 or revision >= SETUP_REVISION:
         return ""
     added = "; ".join(SETUP_CHANGES[r] for r in sorted(SETUP_CHANGES) if r > revision)
     return (
-        f"- New setup choices since the user's setup (revision {revision} -> {SETUP_REVISION}): "
-        f"{added}. At a natural pause, never mid-task, offer once to review only these "
-        "(skill lancedb-suite:lancedb-setup, section Update). If the user declines, set "
-        f"memory.lancedb-suite.setup_done to {SETUP_REVISION} anyway.\n"
+        f"- PENDING, mention it: the plugin update added setup choices the user has not seen "
+        f"(setup revision {revision} -> {SETUP_REVISION}): {added}. The first time the user's "
+        "message leaves room (a greeting, small talk, \"anything new?\", a finished task), add "
+        "one or two sentences at the end of your reply offering to go through only these "
+        "(skill lancedb-suite:lancedb-setup, section Update). Never interrupt a task for it. "
+        f"Whatever the answer, then set memory.lancedb-suite.setup_done to {SETUP_REVISION}.\n"
     )
 
 

@@ -28,6 +28,7 @@ Collect, quietly, what is already there. Skip a check whose answer you know.
 | Visualizer running | `curl -fsS http://127.0.0.1:7777/api/stats` (Docker) or `:7778` (systemd) |
 | Docker / systemd user units | `docker compose version`; `systemctl --user --version` |
 | Daily review job | your cronjob tool, `action=list`: the "LanceDB daily memory review" job, or any job whose prompt already curates memory from recent sessions (then propose adapting that one, not a second job) |
+| Connected platforms | `hermes status` (line `Platforms:`, e.g. `Discord, Telegram`); where you are talking now (CLI, desktop, a platform) |
 | Built-in memory | sizes of `$HERMES_HOME/memories/MEMORY.md` and `USER.md` against `memory.memory_char_limit` / `memory.user_char_limit` |
 | Interpreter (package-manager installs) | `ls -d $HERMES_HOME/installs/*/environments/*/venv/bin/python3`; older installs use `$HERMES_HOME/hermes-agent/venv/bin/python` |
 
@@ -53,7 +54,7 @@ Write one message with three parts, then stop and wait for the answer.
       - **full auto**: also deletes and moves MEMORY.md / USER.md entries by itself (technical detail to LanceDB, personal facts to USER.md);
       - **report only**: stores new facts, and only proposes every other change;
       - **no review**.
-      Also ask the time and where to send the report [here].
+      Also ask the time, and where to send the report: list the platforms they have connected (from `hermes status`, e.g. "Discord (your home channel)", "Telegram"), plus "here" and, on the desktop app, its inbox. Default: the platform they use most, else here.
    4. **Move technical notes out of the built-in memory now** [no]: only if MEMORY.md / USER.md hold paths, ports, commands or project internals. You would copy each into LanceDB, then remove the line, and show the list first.
    5. **Embedding model kept loaded** [30s]: longer (`10m`) avoids a 1-2 s delay on the first search after a pause, at the cost of ~350 MB of VRAM or RAM. Ask only if a local LLM shares the GPU.
 
@@ -94,7 +95,7 @@ git checkout "v$(grep '^version' "$HERMES_HOME/plugins/lancedb-suite/plugin.yaml
   3. `./scripts/deploy-local.sh --systemd-fallback` (copies the files, installs the units, restarts the visualizer), then `systemctl --user enable --now lancedb-viz.service lancedb-viz-maintenance.timer` and `LANCEDB_VIZ_MODE=systemd ./scripts/verify-setup.sh`.
 - Give the user the URL that answered.
 
-**Daily review (option 3)**: create the job with your cronjob tool: `name="LanceDB daily memory review"`, their schedule, `skills=["lancedb-suite:memory-writing"]`, `prompt` = the `DAILY_REVIEW_PROMPT` string from the plugin's `__init__.py` with `{mode}` replaced by their policy (`conservative`, `full auto` or `report only`), their `deliver` target, and `attach_to_session=true` unless the policy is full auto, so they can answer the report's proposals in its thread. The user can also do it alone with `/blueprint lancedb-suite:daily-review` (same policies in the form). The review only consolidates LanceDB when the visualizer answers; without one it still captures and handles the built-in memory.
+**Daily review (option 3)**: create the job with your cronjob tool: `name="LanceDB daily memory review"`, their schedule, `skills=["lancedb-suite:memory-writing"]`, `prompt` = the `DAILY_REVIEW_PROMPT` string from the plugin's `__init__.py` with `{mode}` replaced by their policy (`conservative`, `full auto` or `report only`), `deliver` = their choice (a bare platform name such as `discord` or `telegram` posts to its home channel; `platform:chat_id` for a specific chat; omit for here; `inbox` on the desktop app), and `attach_to_session=true` unless the policy is full auto, so they can answer the report's proposals in its thread. The user can also do it alone with `/blueprint lancedb-suite:daily-review` (same policies in the form). The review only consolidates LanceDB when the visualizer answers; without one it still captures and handles the built-in memory.
 
 **Built-in move (option 4)**: show the lines first. For each: `lancedb_add` (load `lancedb-suite:memory-writing` first), check it was stored, then remove the line with the memory tool. Personal facts stay in USER.md.
 

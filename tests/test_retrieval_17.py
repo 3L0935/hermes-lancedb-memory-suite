@@ -160,16 +160,16 @@ class WriteReminderTests(unittest.TestCase):
             block = provider.system_prompt_block()
             self.assertEqual(offered, "lancedb-suite:lancedb-setup" in block, value)
             if offered:
-                self.assertIn("never mid-task", block)
+                self.assertIn("Never interrupt a task", block)
 
     def test_prompt_block_offers_only_new_choices_after_an_update(self):
         from plugin import SETUP_REVISION, _setup_offer_line
         # The 1.11.0 boolean predates the review policies: offer them, not a full setup.
         line = _setup_offer_line(True)
-        self.assertIn(f"revision 1 -> {SETUP_REVISION}", line)
+        self.assertIn(f"setup revision 1 -> {SETUP_REVISION}", line)
         self.assertIn("daily review policies", line)
         self.assertIn("section Update", line)
-        self.assertIn("never mid-task", line)
+        self.assertIn("Never interrupt a task", line)
         self.assertEqual("", _setup_offer_line(SETUP_REVISION))
         self.assertEqual("", _setup_offer_line(str(SETUP_REVISION)))
         self.assertEqual("", _setup_offer_line("declined"))

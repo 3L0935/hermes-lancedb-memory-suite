@@ -949,7 +949,7 @@ node --check static/app.js
 node --check static/graph.js
 ```
 
-The whole suite (368 tests at 1.11.2) passes on a clean checkout. Ollama, the visualizer container, and a live
+The whole suite (368 tests at 1.11.3) passes on a clean checkout. Ollama, the visualizer container, and a live
 database are not required: tests build temporary synthetic data. The suite covers
 the write contract, store links and retention, write budgets, auto-merge,
 migration scripts, the FTS and disk-growth invariants, server security, and the
