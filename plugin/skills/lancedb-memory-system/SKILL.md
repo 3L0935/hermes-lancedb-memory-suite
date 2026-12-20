@@ -1,7 +1,7 @@
 ---
 name: lancedb-memory-system
 description: "LanceDB memory architecture, deployment, and how to change it - including how to tailor it to its user by asking before changing behaviour."
-version: 7.6.0
+version: 7.7.0
 triggers:
   - "memory setup"
   - "tune memory"
@@ -266,7 +266,7 @@ already know, a few at a time, in plain words; skip the rest.
 | Ask | Answer -> setting |
 |---|---|
 | How often will you come back to past work, and on how many projects? | Many projects or long breaks -> keep the write reminder (`write_nudge_every` 8) and suggest the daily review. Occasional use -> `write_nudge_every: 0`. |
-| Should I store things without asking, or check with you first? | "Without asking" -> current rules. "Ask first" -> say so in the user's own instructions (SOUL or equivalent); the plugin has no per-write confirmation switch. |
+| How much should I lean on memory? Store things without asking, or only when you say so? | `memory.lancedb-suite.usage`: `proactive` (default: search at the start of related tasks, store settled facts without asking), `normal`, or `light` (search and store when asked). |
 | Do you want a daily review of the last 24 hours? When? Conservative, full auto or report only? | Yes -> schedule the blueprint `lancedb-suite:daily-review` with their time and policy (`conservative` default). It costs one agent run a day. |
 | Does a local LLM share the GPU with the embedding model? How much VRAM/RAM is free? | Room to spare -> `embed_keep_alive: 10m` or `-1` (no 1-2 s reload per search). Tight -> keep `30s`. |
 | Do searches miss things you know are stored? | Check fragmentation and FTS coverage first (below), then suggest fuller queries or `mode: lexical`; the abstention thresholds are calibrated and only change with a re-run of the benchmark. |

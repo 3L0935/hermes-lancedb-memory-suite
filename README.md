@@ -137,12 +137,19 @@ have, and wait for my answer before changing anything.
 
 The skill makes the agent look first (read-only), then send one message: what is already
 there, the required steps (plugin, embedding model, memory provider, gateway restart), and the
-options with their defaults: web visualizer (none, Docker or systemd), access from other
-devices, the daily memory review and its policies, moving technical notes out of
+options with their defaults: how proactively the agent uses memory (`proactive` by default),
+web visualizer (none, Docker or systemd), access from other devices, the daily memory review and its policies, moving technical notes out of
 `MEMORY.md` / `USER.md`, and how long the embedding model stays loaded. It applies only what you
 agree to, checks each step, and records `memory.lancedb-suite.setup_done` so it does not ask
 again. Until then, the plugin's system-prompt block reminds the agent to offer it once, at a
 pause, never mid-task.
+
+**After `hermes plugins update`.** An update runs no setup and prints nothing from the plugin.
+`setup_done` stores the setup revision you went through. When a release adds a setup choice
+(the current revision is 2: the daily review policies), the agent mentions only the new choices,
+once, at a pause, and records the new revision whatever you answer. This includes re-creating
+an existing daily review job: a cron job keeps the prompt it was created with, so an update
+alone does not change it. Nothing is forced; `declined` silences the offer for good.
 
 The rest of this section is the same setup by hand.
 
@@ -223,7 +230,8 @@ normally need; the others tune how the agent uses memory:
 
 | Key | Default | Meaning |
 |-----|---------|---------|
-| `write_nudge_every` | `8` | Every N user turns, one line reminds the agent to store what it just learned. No store read, no memory content. `0` disables it. |
+| `usage` | `proactive` | How much the agent leans on memory. `proactive`: searches at the start of any task touching a project or the setup, stores durable facts as soon as they are settled without asking. `normal`: searches before answering about past work, stores corrections, decisions and fixes. `light`: searches and stores when asked. |
+| `write_nudge_every` | follows `usage` (8 / 12 / 0) | Every N user turns, one line reminds the agent to store what it just learned. No store read, no memory content. `0` disables it. |
 | `embed_keep_alive` | `30s` | How long Ollama keeps the embedding model loaded. Every search embeds its query: after this idle time the next search pays a 0.8-2 s model reload. `10m` or `-1` avoid it and hold ~350 MB of VRAM or RAM. |
 | `auto_prefetch` | `false` | Push automatically recalled memories into every turn. See below. |
 
@@ -941,7 +949,7 @@ node --check static/app.js
 node --check static/graph.js
 ```
 
-The whole suite (365 tests at 1.11.1) passes on a clean checkout. Ollama, the visualizer container, and a live
+The whole suite (368 tests at 1.11.2) passes on a clean checkout. Ollama, the visualizer container, and a live
 database are not required: tests build temporary synthetic data. The suite covers
 the write contract, store links and retention, write budgets, auto-merge,
 migration scripts, the FTS and disk-growth invariants, server security, and the

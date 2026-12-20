@@ -22,7 +22,7 @@ Collect, quietly, what is already there. Skip a check whose answer you know.
 |---|---|
 | Plugin installed and enabled | `hermes plugins list` (look for `lancedb-suite`) |
 | Active memory provider | `hermes config get memory.provider` (or read `memory:` in `$HERMES_HOME/config.yaml`) |
-| Setup already done | `memory.lancedb-suite.setup_done` in the same file (`true` or `declined`) |
+| Setup already done | `memory.lancedb-suite.setup_done` in the same file: a revision number (older `true` = 1), or `declined` |
 | Ollama and the model | `curl -fsS http://127.0.0.1:11434/api/tags` lists `nomic-embed-text` |
 | Existing memories | `$HERMES_HOME/lancedb/memories.lance` exists; if the tools are loaded, `lancedb_list limit=1` |
 | Visualizer running | `curl -fsS http://127.0.0.1:7777/api/stats` (Docker) or `:7778` (systemd) |
@@ -42,6 +42,10 @@ Write one message with three parts, then stop and wait for the answer.
    - set `memory.provider: lancedb-suite` (`hermes config set memory.provider lancedb-suite`). If another provider is active, say which and that it will be replaced, and ask;
    - restart the gateway at the end (they run it, see Phase 3).
 3. **Options**: number them, each with its default in brackets, so the user can answer "ok" or "1 no, 3 at 9:00".
+   0. **How much I use memory** [proactive, recommended]: one plain sentence each.
+      - **proactive**: I look in memory at the start of any task that touches your projects or setup, and I store decisions, fixes, paths and preferences as soon as they are settled, without asking. This is what makes the memory useful out of the box.
+      - **normal**: I look before answering about past work, and store corrections, decisions and fixes.
+      - **light**: I look when you ask, and store when you ask.
    1. **Visualizer** (a local web UI: graph, search, edits, health, maintenance) [Docker if `docker compose` works, otherwise none]: none / Docker (recommended) / systemd (no Docker, runs with a Python venv).
    2. **Reach it from other devices** (phone, laptop) [this machine only]: this machine only / LAN / Tailscale; and may those devices edit, or only read?
    3. **Daily memory review** (one agent run a day: stores what conversations taught, merges duplicates, repairs links, keeps MEMORY.md / USER.md lean) [yes, 13:00, conservative]. Offer the policies as a choice, one plain sentence each:
@@ -54,6 +58,14 @@ Write one message with three parts, then stop and wait for the answer.
    5. **Embedding model kept loaded** [30s]: longer (`10m`) avoids a 1-2 s delay on the first search after a pause, at the cost of ~350 MB of VRAM or RAM. Ask only if a local LLM shares the GPU.
 
 If `setup_done` is already set, do not run this unless the user asked: offer only what is missing.
+
+## Update: new choices after a plugin update
+
+`hermes plugins update` runs no setup and shows no message, so the plugin's system-prompt block tells you when a release added setup choices the user never saw (it names them and the revision). Then, at a pause and not mid-task:
+
+1. Look only at what those choices touch. A daily review job keeps the prompt it was created with: if one exists (the "LanceDB daily memory review" job, or another job that curates memory), compare its prompt with the current `DAILY_REVIEW_PROMPT` in the plugin's `__init__.py`.
+2. One short message in the user's language: what is new, what it would change for them, the choice with its default (for the review: re-create the job with the current prompt and their policy, keeping their time and delivery, or leave it as is). Wait.
+3. Apply what they agreed to, then set `memory.lancedb-suite.setup_done` to the revision the block named, also when they said no, so the offer does not come back.
 
 ## Phase 3: apply what was agreed
 
@@ -71,7 +83,8 @@ cd ~/hermes-lancedb-memory-suite
 git checkout "v$(grep '^version' "$HERMES_HOME/plugins/lancedb-suite/plugin.yaml" | awk '{print $2}')"   # same version as the plugin
 ```
 
-- Docker:
+- Docker on Windows or macOS (Docker Desktop): skip the relay and the systemd units; set `LANCEDB_VIZ_OLLAMA_HOST=http://host.docker.internal:11434` in `.env` (Docker Desktop forwards it to the host), then step 2 and `docker compose up -d --build`. The hourly maintenance timer is systemd-only: offer a scheduled task that runs `python scripts/compact-if-needed.py --base-url http://127.0.0.1:7777` hourly, or skip it.
+- Docker on Linux:
   1. Ollama relay (the container cannot reach `127.0.0.1:11434`), needs `socat`: `install -m 0644 systemd/ollama-container-relay.service ~/.config/systemd/user/ && systemctl --user daemon-reload && systemctl --user enable --now ollama-container-relay.service`. Skip it if Ollama already listens on the docker bridge; then set `LANCEDB_VIZ_OLLAMA_HOST=http://host.docker.internal:11434` in `.env`.
   2. `cp .env.example .env`; for option 2 set `LANCEDB_VIZ_BIND` (`0.0.0.0` for LAN + Tailscale, or the Tailscale IP only) and, if they may edit from there, `LANCEDB_VIZ_TRUSTED_HOSTS` with the exact addresses or names they will open it with.
   3. `docker compose up -d --build`, then `./scripts/deploy-local.sh` (syncs the plugin copies and viz files, installs the hourly maintenance timer), then `./scripts/verify-setup.sh`.
@@ -87,8 +100,10 @@ git checkout "v$(grep '^version' "$HERMES_HOME/plugins/lancedb-suite/plugin.yaml
 
 **Keep-alive (option 5)**: `hermes config set memory.lancedb-suite.embed_keep_alive 10m`.
 
+**Memory use (option 0)**: `hermes config set memory.lancedb-suite.usage <proactive|normal|light>` (proactive is also the default when unset). If the user's own instructions (SOUL or equivalent) already say how to use memory, keep the level consistent with them and say so.
+
 **Finish**
 
-- `hermes config set memory.lancedb-suite.setup_done true` (or `declined` if they said no to everything), so you do not offer this again.
+- `hermes config set memory.lancedb-suite.setup_done <revision>` with the revision named in the plugin's system-prompt block (`SETUP_REVISION` in `__init__.py`), or `declined` if they said no to everything, so you do not offer this again.
 - Record the choices that matter later (visualizer mode and URL, review time and policies) in memory, as one LanceDB memory once the tools are loaded, or in MEMORY.md if they are not yet.
 - Close with: what is running, the URL, the review time, and what they must still do (the gateway restart if pending).

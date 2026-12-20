@@ -153,7 +153,7 @@ class WriteReminderTests(unittest.TestCase):
         self.assertIn("user's own memory-writing skill", block)
 
     def test_prompt_block_offers_the_guided_setup_until_it_is_settled(self):
-        for value, offered in ((None, True), ("", True), (True, False), ("declined", False)):
+        for value, offered in ((None, True), ("", True), (2, False), ("declined", False)):
             config = {} if value is None else {"setup_done": value}
             provider = LanceDBMemoryProvider(config=config)
             provider._store = SearchStore([stored()])
@@ -161,6 +161,46 @@ class WriteReminderTests(unittest.TestCase):
             self.assertEqual(offered, "lancedb-suite:lancedb-setup" in block, value)
             if offered:
                 self.assertIn("never mid-task", block)
+
+    def test_prompt_block_offers_only_new_choices_after_an_update(self):
+        from plugin import SETUP_REVISION, _setup_offer_line
+        # The 1.11.0 boolean predates the review policies: offer them, not a full setup.
+        line = _setup_offer_line(True)
+        self.assertIn(f"revision 1 -> {SETUP_REVISION}", line)
+        self.assertIn("daily review policies", line)
+        self.assertIn("section Update", line)
+        self.assertIn("never mid-task", line)
+        self.assertEqual("", _setup_offer_line(SETUP_REVISION))
+        self.assertEqual("", _setup_offer_line(str(SETUP_REVISION)))
+        self.assertEqual("", _setup_offer_line("declined"))
+
+    def test_usage_level_shapes_the_block_and_the_reminder(self):
+        from plugin import USAGE_LEVELS
+        self.assertEqual("proactive", USAGE_LEVELS[0])
+        blocks = {}
+        for level in (None, "proactive", "normal", "light", "bogus"):
+            config = {"setup_done": 2} if level is None else {"setup_done": 2, "usage": level}
+            provider = LanceDBMemoryProvider(config=config)
+            provider._store = SearchStore([stored()])
+            blocks[level] = provider.system_prompt_block()
+            provider.on_turn_start(24, "msg")
+            blocks[(level, "nudge")] = bool(provider.prefetch("msg"))
+        # Unset and unknown values fall back to proactive.
+        self.assertEqual(blocks[None], blocks["proactive"])
+        self.assertEqual(blocks["bogus"], blocks["proactive"])
+        self.assertIn("at the start of any task", blocks["proactive"])
+        self.assertIn("do not ask permission", blocks["proactive"])
+        self.assertIn("when the user asks you to remember", blocks["light"])
+        self.assertTrue(blocks[("proactive", "nudge")])   # 24 % 8 == 0
+        self.assertTrue(blocks[("normal", "nudge")])      # 24 % 12 == 0
+        self.assertFalse(blocks[("light", "nudge")])      # off
+        explicit = LanceDBMemoryProvider(config={"usage": "light", "write_nudge_every": 8})
+        explicit.on_turn_start(8, "msg")
+        self.assertTrue(explicit.prefetch("msg"))         # an explicit value wins
+
+    def test_every_setup_revision_says_what_it_adds(self):
+        from plugin import SETUP_CHANGES, SETUP_REVISION
+        self.assertEqual(set(range(2, SETUP_REVISION + 1)), set(SETUP_CHANGES))
 
     def test_prompt_block_reports_a_selected_provider_that_did_not_load(self):
         block = LanceDBMemoryProvider().system_prompt_block()

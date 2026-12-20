@@ -531,6 +531,93 @@ DAILY_REVIEW_PROMPT = (
 )
 
 
+# How much the agent leans on memory (memory.lancedb-suite.usage). The default is
+# proactive: an install that waits to be asked to remember stores next to nothing,
+# and an empty store is the worst first experience this plugin can give.
+USAGE_LEVELS = ("proactive", "normal", "light")
+_USAGE_RULES = {
+    "proactive": (
+        "- SEARCH (lancedb_search) at the start of any task that touches a project, the "
+        "user's setup, a past decision or bug, and before asking the user something they may "
+        "already have told you. A miss costs one call; answering from a stale guess costs more.\n"
+        "- WRITE (lancedb_add / lancedb_update) without being asked, as soon as it is "
+        "established: a correction, a decision and its reason, a path, port, command, config "
+        "or fix found after effort, a lasting preference, anything the user says to remember. "
+        "Do not wait for the end of the session, and do not ask permission for these.\n"
+    ),
+    "normal": (
+        "- SEARCH (lancedb_search) before answering about a named project, the user's "
+        "setup, a past decision or bug, and before asking the user something they may "
+        "already have told you.\n"
+        "- WRITE (lancedb_add / lancedb_update) without being asked when: the user corrects "
+        "you; a decision is made; a path, port, command, config or fix is found after "
+        "effort; the user states a lasting preference or says \"remember\". Write when it "
+        "is established, not at the end of the session.\n"
+    ),
+    "light": (
+        "- SEARCH (lancedb_search) when the user refers to past work or asks what you know.\n"
+        "- WRITE (lancedb_add / lancedb_update) when the user asks you to remember something "
+        "or corrects a stored fact; otherwise mention once that a fact could be stored and let "
+        "them decide.\n"
+    ),
+}
+_USAGE_NUDGE_EVERY = {"proactive": 8, "normal": 12, "light": 0}
+
+
+def _usage_level(config: dict) -> str:
+    level = str((config or {}).get("usage") or "proactive").strip().lower()
+    return level if level in _USAGE_RULES else "proactive"
+
+
+# Guided setup (skill lancedb-suite:lancedb-setup). memory.lancedb-suite.setup_done
+# records the SETUP_REVISION the user went through, or "declined". A plugin update
+# runs no code and shows no after-install text, so the system-prompt block is the
+# only place that can tell the agent a release added choices the user never saw:
+# it offers those, once, at a pause. Bump SETUP_REVISION only when a release adds a
+# setup choice, and say what it adds in SETUP_CHANGES.
+SETUP_REVISION = 2
+SETUP_CHANGES = {
+    2: "how proactively the agent uses memory (proactive / normal / light, "
+       "memory.lancedb-suite.usage), and daily review policies (conservative / full auto / "
+       "report only) with consolidation; an existing review job keeps the prompt it was "
+       "created with",
+}
+
+
+def _setup_revision(value) -> int | None:
+    """Revision recorded in setup_done; None when unset, -1 when declined."""
+    text = str(value if value is not None else "").strip().lower()
+    if not text:
+        return None
+    if text == "declined":
+        return -1
+    if text in {"true", "yes"}:
+        return 1  # boolean in 1.11.0, before the daily review policies (revision 2)
+    try:
+        return int(float(text))
+    except ValueError:
+        return None
+
+
+def _setup_offer_line(value) -> str:
+    revision = _setup_revision(value)
+    if revision is None:
+        return (
+            "- Setup not confirmed yet (memory.lancedb-suite.setup_done unset): at a natural "
+            "pause, never mid-task, offer once the guided setup (skill lancedb-suite:lancedb-setup: "
+            "visualizer, daily review, options). If the user declines, set it to declined.\n"
+        )
+    if revision == -1 or revision >= SETUP_REVISION:
+        return ""
+    added = "; ".join(SETUP_CHANGES[r] for r in sorted(SETUP_CHANGES) if r > revision)
+    return (
+        f"- New setup choices since the user's setup (revision {revision} -> {SETUP_REVISION}): "
+        f"{added}. At a natural pause, never mid-task, offer once to review only these "
+        "(skill lancedb-suite:lancedb-setup, section Update). If the user declines, set "
+        f"memory.lancedb-suite.setup_done to {SETUP_REVISION} anyway.\n"
+    )
+
+
 # ---------------------------------------------------------------------------
 # MemoryProvider implementation
 # ---------------------------------------------------------------------------
@@ -572,10 +659,23 @@ class LanceDBMemoryProvider(MemoryProvider):
                 "default": "nomic-embed-text",
             },
             {
+                "key": "usage",
+                "description": (
+                    "How proactively the agent uses memory: proactive (searches at the start of "
+                    "any related task, stores durable facts as soon as they are settled, "
+                    "reminder every 8 turns), normal (searches before answering about past work, "
+                    "stores corrections, decisions and fixes, reminder every 12 turns) or light "
+                    "(searches when asked, stores when asked)."
+                ),
+                "default": "proactive",
+                "choices": list(USAGE_LEVELS),
+            },
+            {
                 "key": "write_nudge_every",
                 "description": (
                     "Every N user turns, add one line reminding the agent to store durable "
-                    "facts it just learned (no memory content, no store read). 0 disables it."
+                    "facts it just learned (no memory content, no store read). 0 disables it. "
+                    "Unset: follows usage (proactive 8, normal 12, light 0)."
                 ),
                 "default": 8,
             },
@@ -660,25 +760,14 @@ class LanceDBMemoryProvider(MemoryProvider):
         except Exception:
             count = 0
         stored = f"{count} memories stored." if count else "Empty store: start recording durable facts."
-        setup_done = str(self._config.get("setup_done", "")).strip().lower()
-        setup_line = "" if setup_done in {"true", "declined", "1", "yes"} else (
-            "- Setup not confirmed yet (memory.lancedb-suite.setup_done unset): at a natural "
-            "pause, never mid-task, offer once the guided setup (skill lancedb-suite:lancedb-setup: "
-            "visualizer, daily review, options). If the user declines, set it to declined.\n"
-        )
+        setup_line = _setup_offer_line(self._config.get("setup_done"))
         return (
             "# LanceDB Memory\n"
             f"Active. {stored} LanceDB holds the technical record across sessions: "
             "projects, setup and config, decisions, corrections, preferences. "
             "MEMORY.md/USER.md keep identity only.\n"
-            "- SEARCH (lancedb_search) before answering about a named project, the user's "
-            "setup, a past decision or bug, and before asking the user something they may "
-            "already have told you.\n"
-            "- WRITE (lancedb_add / lancedb_update) without being asked when: the user corrects "
-            "you; a decision is made; a path, port, command, config or fix is found after "
-            "effort; the user states a lasting preference or says \"remember\". Write when it "
-            "is established, not at the end of the session.\n"
-            "- Before your first write of a session, load skill lancedb-suite:memory-writing, "
+            + _USAGE_RULES[_usage_level(self._config)]
+            + "- Before your first write of a session, load skill lancedb-suite:memory-writing, "
             "then the user's own memory-writing skill if listed (their rules win; record new "
             "rules they give you about memory there). Small memories (one claim per fact, "
             "key=value), linked with typed relations; search first and update instead of "
@@ -695,9 +784,10 @@ class LanceDBMemoryProvider(MemoryProvider):
         No store read, no memory content, no recall indicator.
         """
         try:
-            every = int(self._config.get("write_nudge_every", 8))
+            every = int(self._config.get(
+                "write_nudge_every", _USAGE_NUDGE_EVERY[_usage_level(self._config)]))
         except (TypeError, ValueError):
-            every = 8
+            every = _USAGE_NUDGE_EVERY[_usage_level(self._config)]
         if every <= 0 or self._turn_number <= 0 or self._turn_number % every:
             return ""
         return (
