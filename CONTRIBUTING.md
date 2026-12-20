@@ -70,6 +70,11 @@ or recreate it from the repository root with `docker compose up -d --build`. Syn
 ./scripts/deploy-local.sh
 ```
 
+If `~/.hermes/plugins/lancedb-suite` came from the catalog (it holds
+`.hermes-catalog.json`), the script stops instead of replacing the pinned plugin: pass
+`--overwrite-catalog-plugin` to deploy your checkout over it on purpose, or `--viz-only`
+to deploy the visualizer alone.
+
 After changes:
 
 - `static/` files (HTML/CSS/JS): instant, just refresh the browser

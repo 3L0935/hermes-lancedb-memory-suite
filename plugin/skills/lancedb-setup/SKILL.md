@@ -76,23 +76,27 @@ Do each step, check it, and report one line per step. Stop at the first failure 
 
 - Plugin, model, provider as proposed. Then the gateway restart: you cannot restart the gateway you run in (it kills this turn). Ask the user to run `hermes gateway restart` from a terminal, or on systemd hosts schedule it outside your process: `systemd-run --user --collect bash -lc 'sleep 3 && hermes gateway restart'`. The `lancedb_*` tools appear in the next session.
 
-**Visualizer (option 1)** needs the repository, since a catalog install ships only the plugin:
+**Visualizer (option 1)** needs the repository, since a catalog install ships only the plugin. Check out the exact commit the plugin was installed from, which a catalog install records in `.hermes-catalog.json`; never a tag, a tag can move:
 
 ```bash
 git clone https://github.com/3L0935/hermes-lancedb-memory-suite ~/hermes-lancedb-memory-suite
 cd ~/hermes-lancedb-memory-suite
-git checkout "v$(grep '^version' "$HERMES_HOME/plugins/lancedb-suite/plugin.yaml" | awk '{print $2}')"   # same version as the plugin
+git checkout "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["sha"])' "$HERMES_HOME/plugins/lancedb-suite/.hermes-catalog.json")"
 ```
+
+- No `.hermes-catalog.json` (plugin installed from GitHub or a checkout, so there is no catalog pin): tell the user, then use the tag of their plugin version, `git checkout "v$(grep '^version' "$HERMES_HOME/plugins/lancedb-suite/plugin.yaml" | awk '{print $2}')"`.
+- Every command below runs with the `HERMES_HOME` of the profile the user wants to browse (the agent's own shell has it): the compose mounts and the systemd units follow it, so a named profile gets its own database, not the default one. One visualizer per host.
+- The deploy always uses `--viz-only`: it installs the visualizer files and units and leaves the catalog-installed plugin untouched.
 
 - Docker on Windows or macOS (Docker Desktop): skip the relay and the systemd units; set `LANCEDB_VIZ_OLLAMA_HOST=http://host.docker.internal:11434` in `.env` (Docker Desktop forwards it to the host), then step 2 and `docker compose up -d --build`. The hourly maintenance timer is systemd-only: offer a scheduled task that runs `python scripts/compact-if-needed.py --base-url http://127.0.0.1:7777` hourly, or skip it.
 - Docker on Linux:
   1. Ollama relay (the container cannot reach `127.0.0.1:11434`), needs `socat`: `install -m 0644 systemd/ollama-container-relay.service ~/.config/systemd/user/ && systemctl --user daemon-reload && systemctl --user enable --now ollama-container-relay.service`. Skip it if Ollama already listens on the docker bridge; then set `LANCEDB_VIZ_OLLAMA_HOST=http://host.docker.internal:11434` in `.env`.
   2. `cp .env.example .env`; for option 2 set `LANCEDB_VIZ_BIND` (`0.0.0.0` for LAN + Tailscale, or the Tailscale IP only) and, if they may edit from there, `LANCEDB_VIZ_TRUSTED_HOSTS` with the exact addresses or names they will open it with.
-  3. `docker compose up -d --build`, then `./scripts/deploy-local.sh` (syncs the plugin copies and viz files, installs the hourly maintenance timer), then `./scripts/verify-setup.sh`.
+  3. `docker compose up -d --build`, then `./scripts/deploy-local.sh --viz-only` (viz files and the hourly maintenance timer; the plugin is not touched), then `./scripts/verify-setup.sh`.
 - systemd (no Docker):
-  1. A venv for the visualizer: `python3 -m venv ~/.hermes/lancedb-viz/venv && ~/.hermes/lancedb-viz/venv/bin/pip install -r requirements.txt`.
-  2. Drop-ins first (the shipped unit points at the old `hermes-agent/venv`), in `~/.config/systemd/user/lancedb-viz.service.d/override.conf`: `[Service]`, `ExecStart=`, then `ExecStart=%h/.hermes/lancedb-viz/venv/bin/python %h/.hermes/lancedb-viz/server.py --host 127.0.0.1 --port 7778` (use `--host 0.0.0.0` for option 2, and add `Environment=LANCEDB_VIZ_TRUSTED_HOSTS=...` if they may edit); and in `~/.config/systemd/user/lancedb-viz-maintenance.service.d/override.conf`: `[Service]`, `Environment=LANCEDB_VIZ_URL=http://127.0.0.1:7778`.
-  3. `./scripts/deploy-local.sh --systemd-fallback` (copies the files, installs the units, restarts the visualizer), then `systemctl --user enable --now lancedb-viz.service lancedb-viz-maintenance.timer` and `LANCEDB_VIZ_MODE=systemd ./scripts/verify-setup.sh`.
+  1. A venv for the visualizer: `python3 -m venv "$HERMES_HOME/lancedb-viz/venv" && "$HERMES_HOME/lancedb-viz/venv/bin/pip" install -r requirements.txt`.
+  2. Drop-ins first (the shipped unit points at the old `hermes-agent/venv`), in `~/.config/systemd/user/lancedb-viz.service.d/override.conf`: `[Service]`, `ExecStart=`, then `ExecStart=<HERMES_HOME>/lancedb-viz/venv/bin/python <HERMES_HOME>/lancedb-viz/server.py --host 127.0.0.1 --port 7778` with `<HERMES_HOME>` written out as the absolute path (use `--host 0.0.0.0` for option 2, and add `Environment=LANCEDB_VIZ_TRUSTED_HOSTS=...` if they may edit); and in `~/.config/systemd/user/lancedb-viz-maintenance.service.d/override.conf`: `[Service]`, `Environment=LANCEDB_VIZ_URL=http://127.0.0.1:7778`.
+  3. `./scripts/deploy-local.sh --viz-only --systemd-fallback` (copies the viz files, installs the units rendered on `$HERMES_HOME`, restarts the visualizer), then `systemctl --user enable --now lancedb-viz.service lancedb-viz-maintenance.timer` and `LANCEDB_VIZ_MODE=systemd ./scripts/verify-setup.sh`.
 - Give the user the URL that answered.
 
 **Daily review (option 3)**: create the job with your cronjob tool: `name="LanceDB daily memory review"`, their schedule, `skills=["lancedb-suite:memory-writing"]`, `prompt` = the `DAILY_REVIEW_PROMPT` string from the plugin's `__init__.py` with `{mode}` replaced by their policy (`conservative`, `full auto` or `report only`), `deliver` = their choice (a bare platform name such as `discord` or `telegram` posts to its home channel; `platform:chat_id` for a specific chat; omit for here; `inbox` on the desktop app), and `attach_to_session=true` unless the policy is full auto, so they can answer the report's proposals in its thread. The user can also do it alone with `/blueprint lancedb-suite:daily-review` (same policies in the form). The review only consolidates LanceDB when the visualizer answers; without one it still captures and handles the built-in memory.

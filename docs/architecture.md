@@ -192,7 +192,7 @@ Hermes discovers memory providers bundled-first, so a development checkout has t
 copies to keep in sync: the user plugin `~/.hermes/plugins/lancedb-suite/` (survives
 Hermes updates, what a catalog install writes) and the runtime copy
 `~/.hermes/hermes-agent/plugins/memory/lancedb-suite/`. `scripts/deploy-local.sh`
-writes both. A changed plugin is live only after the gateway restarts: Python does not
+writes both (over a catalog install, only with `--overwrite-catalog-plugin`). A changed plugin is live only after the gateway restarts: Python does not
 reload an imported module.
 
 ## Known boundaries

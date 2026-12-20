@@ -30,19 +30,25 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
+      # Host side follows HERMES_HOME (as exported for a named profile, e.g.
+      # ~/.hermes/profiles/<name>), default ~/.hermes: the viz reads and maintains
+      # the database of the profile it was started for. Run `docker compose up -d`
+      # with the same HERMES_HOME the agent uses. One visualizer per host (container
+      # lancedb-viz): it serves the profile it was last started for.
       # LanceDB data (rw — viz writes access counts, projections)
-      - ~/.hermes/lancedb:/home/hermes/.hermes/lancedb:rw
+      - ${HERMES_HOME:-~/.hermes}/lancedb:/home/hermes/.hermes/lancedb:rw
       # Manual pre-compaction backups (rw — only lancedb-pre-compact-* is managed)
-      - ~/.hermes/backups:/home/hermes/.hermes/backups:rw
-      # Hermes agent code (ro — imports LanceDBStore)
-      - ~/.hermes/hermes-agent:/home/hermes/.hermes/hermes-agent:ro
+      - ${HERMES_HOME:-~/.hermes}/backups:/home/hermes/.hermes/backups:rw
+      # Hermes agent code (ro — fallback import of LanceDBStore). Shared by every
+      # profile, hence its own variable.
+      - ${HERMES_AGENT_HOME:-~/.hermes/hermes-agent}:/home/hermes/.hermes/hermes-agent:ro
       # Canonical store module (ro). server.py resolves HERMES_HOME/plugins/
       # lancedb-suite/store.py FIRST, then falls back to plugins.memory.
       # lancedb-suite.store. The fallback executes plugins/memory/__init__.py, which
       # imports hermes_cli.config -> hermes_yaml -> ruamel.yaml; ruamel is NOT in this
       # image. Without this mount every API answers "LanceDB store module introuvable"
       # while GET / still returns 200 (see the healthcheck note below).
-      - ~/.hermes/plugins/lancedb-suite:/home/hermes/.hermes/plugins/lancedb-suite:ro
+      - ${HERMES_HOME:-~/.hermes}/plugins/lancedb-suite:/home/hermes/.hermes/plugins/lancedb-suite:ro
       # Static files from repo (ro — HTML/JS/CSS served to browser)
       - ./static:/app/static:ro
       # Server script from repo (ro)

@@ -103,13 +103,22 @@ That is a working install. Everything below is optional.
 
 A web UI over the same store (browse, search, edit, graph, hygiene, health) and the HTTP
 API the maintenance timer uses. It needs a clone of the repository, because a catalog
-install ships only the plugin. Use the tag matching your plugin version.
+install ships only the plugin. Check out the exact commit your plugin was installed
+from: a catalog install records it in `.hermes-catalog.json` (a tag can move, the sha
+cannot).
 
 ```bash
 git clone https://github.com/3L0935/hermes-lancedb-memory-suite
 cd hermes-lancedb-memory-suite
-git checkout "v$(grep '^version' ~/.hermes/plugins/lancedb-suite/plugin.yaml | awk '{print $2}')"
+git checkout "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["sha"])' "${HERMES_HOME:-$HOME/.hermes}/plugins/lancedb-suite/.hermes-catalog.json")"
 ```
+
+Without that file (plugin installed from GitHub or a checkout), use the tag of your
+plugin version: `git checkout "v<version from plugin.yaml>"`.
+
+Named profile: run the commands below with that profile's `HERMES_HOME` exported. The
+compose mounts and the systemd units follow it (default `~/.hermes`), so the visualizer
+reads that profile's database. One visualizer per host.
 
 ### Docker on Linux (canonical)
 
@@ -128,9 +137,8 @@ If your Ollama already listens on the bridge or the LAN, skip the relay and set
 ```bash
 cp .env.example .env               # bind address, trusted hosts, maintenance thresholds
 docker compose up -d --build
-./scripts/deploy-local.sh --dry-run
-./scripts/deploy-local.sh          # syncs plugin copies + viz files, installs the hourly maintenance timer
-hermes gateway restart
+./scripts/deploy-local.sh --viz-only --dry-run
+./scripts/deploy-local.sh --viz-only   # viz files + the hourly maintenance timer; the plugin is left as installed
 ./scripts/verify-setup.sh
 ```
 
@@ -148,7 +156,7 @@ system's scheduler, or skip it.
 ### systemd, no Docker
 
 Port 7778, with its own venv. The steps (venv, unit drop-ins, `deploy-local.sh
---systemd-fallback`, enabling the units) are in the setup skill, section "Visualizer".
+--viz-only --systemd-fallback`, enabling the units) are in the setup skill, section "Visualizer".
 Verify with `LANCEDB_VIZ_MODE=systemd ./scripts/verify-setup.sh`.
 
 ### Reaching it from other devices
@@ -226,7 +234,8 @@ More, from the agent's side: the shipped
 Hermes discovers memory providers bundled-first, so a checkout must be synced to two
 copies: `~/.hermes/plugins/lancedb-suite/` and
 `~/.hermes/hermes-agent/plugins/memory/lancedb-suite/`. `scripts/deploy-local.sh` writes
-both (every module, the skills, the visualizer files). A plugin change is live only
+both (every module, the skills, the visualizer files). Over a catalog install it stops
+unless you pass `--overwrite-catalog-plugin` (or `--viz-only` to leave the plugin alone). A plugin change is live only
 after `hermes gateway restart`; a dependency or Dockerfile change only after
 `docker compose up -d --build`. Tests and conventions: [CONTRIBUTING.md](../CONTRIBUTING.md).
 

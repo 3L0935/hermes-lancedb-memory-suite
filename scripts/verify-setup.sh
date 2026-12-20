@@ -39,7 +39,11 @@ check "visualizer reaches Ollama" sh -c "curl -fsS '$BASE_URL/api/health' | pyth
 check "static app.js served" curl -fsS -o /dev/null "$BASE_URL/static/app.js"
 check "static graph.js served" curl -fsS -o /dev/null "$BASE_URL/static/graph.js"
 check "canonical plugin synced" diff -q "$ROOT/plugin/store.py" "$HERMES_HOME/plugins/lancedb-suite/store.py"
-check "runtime plugin synced" diff -q "$ROOT/plugin/store.py" "$HERMES_HOME/hermes-agent/plugins/memory/lancedb-suite/store.py"
+# A catalog install has no runtime copy under hermes-agent/: check it only when present.
+RUNTIME_STORE="${HERMES_AGENT_HOME:-$HERMES_HOME/hermes-agent}/plugins/memory/lancedb-suite/store.py"
+if [[ -f "$RUNTIME_STORE" ]]; then
+  check "runtime plugin synced" diff -q "$ROOT/plugin/store.py" "$RUNTIME_STORE"
+fi
 
 MEM_COUNT=$(curl -fsS "$BASE_URL/api/stats" | python3 -c "import json,sys; print(json.load(sys.stdin).get('total_memories','?'))" 2>/dev/null || printf '?')
 printf '\n  Memories stored: %s\n' "$MEM_COUNT"

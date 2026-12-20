@@ -613,7 +613,7 @@ class MaintenanceTests(unittest.TestCase):
 
         self.assertEqual("compaction_in_progress", result["code"])
         compose = (ROOT / "docker-compose.yml").read_text()
-        self.assertIn("~/.hermes/backups:/home/hermes/.hermes/backups:rw", compose)
+        self.assertIn("- ${HERMES_HOME:-~/.hermes}/backups:/home/hermes/.hermes/backups:rw", compose)
         source = (ROOT / "server" / "server.py").read_text()
         html = (ROOT / "static" / "index.html").read_text()
         app = (ROOT / "static" / "app.js").read_text()

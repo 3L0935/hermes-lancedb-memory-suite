@@ -304,6 +304,7 @@ never patch a deployed copy, the next deploy overwrites it.
 ```bash
 docker compose up -d --build            # visualizer image and container (port 7777)
 ./scripts/deploy-local.sh --dry-run     # then without --dry-run: sync plugin copies + viz files
+                                        # catalog install: --viz-only (keeps the pinned plugin)
 hermes gateway restart                  # required after any plugin/ change (Python does not reload)
 ./scripts/verify-setup.sh
 ```

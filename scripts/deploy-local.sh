@@ -12,18 +12,39 @@ MAINTENANCE_UNIT="$HOME/.config/systemd/user/lancedb-viz-maintenance.service"
 MAINTENANCE_TIMER="$HOME/.config/systemd/user/lancedb-viz-maintenance.timer"
 DRY_RUN=0
 SYSTEMD_FALLBACK=0
+# --viz-only: deploy the visualizer, its scripts and the systemd units, never the
+# plugin. That is the mode for a catalog install: the plugin there is pinned to an
+# exact commit by the catalog, and a checkout must not replace it.
+VIZ_ONLY=0
+OVERWRITE_CATALOG_PLUGIN=0
+
+usage() {
+  printf 'Usage: %s [--dry-run] [--systemd-fallback] [--viz-only] [--overwrite-catalog-plugin]\n' "$0" >&2
+}
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --dry-run) DRY_RUN=1 ;;
     --systemd-fallback) SYSTEMD_FALLBACK=1 ;;
+    --viz-only) VIZ_ONLY=1 ;;
+    --overwrite-catalog-plugin) OVERWRITE_CATALOG_PLUGIN=1 ;;
     *)
-      printf 'Usage: %s [--dry-run] [--systemd-fallback]\n' "$0" >&2
+      usage
       exit 2
       ;;
   esac
   shift
 done
+
+# A catalog install leaves .hermes-catalog.json (repo + pinned sha) in the plugin
+# directory. Syncing a checkout over it would swap catalog-verified code for
+# whatever is checked out, so a plugin deploy there needs an explicit opt-in.
+if [[ "$VIZ_ONLY" -eq 0 && -f "$CANONICAL/.hermes-catalog.json" && "$OVERWRITE_CATALOG_PLUGIN" -eq 0 ]]; then
+  printf '%s is a catalog install (.hermes-catalog.json).\n' "$CANONICAL" >&2
+  printf 'Use --viz-only to deploy the visualizer alone, or --overwrite-catalog-plugin\n' >&2
+  printf 'to replace the catalog-pinned plugin with this checkout on purpose.\n' >&2
+  exit 3
+fi
 
 run() {
   if [[ "$DRY_RUN" -eq 1 ]]; then
@@ -48,21 +69,24 @@ wait_for_http() {
   return 1
 }
 
-run install -d "$CANONICAL" "$RUNTIME" "$VIZ/static" "$VIZ/scripts" "$(dirname "$UNIT")"
-# Every module of the plugin: a fixed list once left hubs.py behind and the
-# provider failed to import after a gateway restart.
-for file in plugin.yaml $(cd "$ROOT/plugin" && ls *.py); do
-  run install -m 0644 "$ROOT/plugin/$file" "$CANONICAL/$file"
-  run install -m 0644 "$ROOT/plugin/$file" "$RUNTIME/$file"
-done
-# Skills ship inside the plugin (registered as lancedb-suite:<name>).
-for skill_dir in "$ROOT"/plugin/skills/*/; do
-  name="$(basename "$skill_dir")"
-  for target in "$CANONICAL" "$RUNTIME"; do
-    run install -d "$target/skills/$name"
-    run install -m 0644 "$skill_dir/SKILL.md" "$target/skills/$name/SKILL.md"
+run install -d "$VIZ/static" "$VIZ/scripts" "$(dirname "$UNIT")"
+if [[ "$VIZ_ONLY" -eq 0 ]]; then
+  run install -d "$CANONICAL" "$RUNTIME"
+  # Every module of the plugin: a fixed list once left hubs.py behind and the
+  # provider failed to import after a gateway restart.
+  for file in plugin.yaml $(cd "$ROOT/plugin" && ls *.py); do
+    run install -m 0644 "$ROOT/plugin/$file" "$CANONICAL/$file"
+    run install -m 0644 "$ROOT/plugin/$file" "$RUNTIME/$file"
   done
-done
+  # Skills ship inside the plugin (registered as lancedb-suite:<name>).
+  for skill_dir in "$ROOT"/plugin/skills/*/; do
+    name="$(basename "$skill_dir")"
+    for target in "$CANONICAL" "$RUNTIME"; do
+      run install -d "$target/skills/$name"
+      run install -m 0644 "$skill_dir/SKILL.md" "$target/skills/$name/SKILL.md"
+    done
+  done
+fi
 run install -m 0644 "$ROOT/server/server.py" "$VIZ/server.py"
 # server.py imports maintenance.py (health diagnostics + manual compaction);
 # without it the deployed viz fails to import and serves no new routes.
@@ -78,8 +102,22 @@ run install -m 0644 "$ROOT/plugin/memory_contract.py" "$VIZ/scripts/memory_contr
 for file in "$ROOT"/static/*; do
   run install -m 0644 "$file" "$VIZ/static/$(basename "$file")"
 done
-run install -m 0644 "$ROOT/systemd/lancedb-viz.service" "$UNIT"
-run install -m 0644 "$ROOT/systemd/lancedb-viz-maintenance.service" "$MAINTENANCE_UNIT"
+# The units ship with %h/.hermes; render them on the active HERMES_HOME so a named
+# profile's visualizer reads that profile's database, not the default one.
+install_unit() {
+  local src="$1" dest="$2"
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    printf '+ render %q -> %q (%%h/.hermes -> %q)\n' "$src" "$dest" "$HERMES_HOME"
+  else
+    local home_escaped
+    home_escaped="$(printf '%s' "$HERMES_HOME" | sed 's/[&|\\]/\\&/g')"
+    sed "s|%h/\.hermes|$home_escaped|g" "$src" > "$dest.tmp"
+    chmod 0644 "$dest.tmp"
+    mv "$dest.tmp" "$dest"
+  fi
+}
+install_unit "$ROOT/systemd/lancedb-viz.service" "$UNIT"
+install_unit "$ROOT/systemd/lancedb-viz-maintenance.service" "$MAINTENANCE_UNIT"
 run install -m 0644 "$ROOT/systemd/lancedb-viz-maintenance.timer" "$MAINTENANCE_TIMER"
 run systemctl --user daemon-reload
 

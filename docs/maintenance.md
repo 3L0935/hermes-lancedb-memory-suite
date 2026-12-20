@@ -117,7 +117,7 @@ All of them default to read-only or dry-run; back up before any `--apply`.
 
 | Script | Purpose |
 |---|---|
-| `scripts/deploy-local.sh` | sync a checkout into both plugin copies and the visualizer files, install the timer; `--dry-run` first |
+| `scripts/deploy-local.sh` | sync a checkout into both plugin copies and the visualizer files, install the timer; `--dry-run` first, `--viz-only` over a catalog install |
 | `scripts/verify-setup.sh` | post-deploy smoke test against the visualizer |
 | `scripts/docker-run.sh` | shortcut for `docker compose up -d [--build]`, then waits for the API |
 | `scripts/compact-if-needed.py` | the timer's job: run the plan through the API |
