@@ -2,6 +2,7 @@ import importlib.util
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import lancedb
@@ -157,8 +158,12 @@ class RetrievalBenchmarkTests(unittest.TestCase):
                 ["FTS"],
                 [index.index_type for index in copied.list_indices()],
             )
-            with self.assertRaises(ValueError):
-                benchmark.copy_read_only_fixture(source_path, ROOT / "forbidden-fixture")
+            # A path outside every temp root is refused. Patch the roots instead of
+            # relying on where the checkout lives: a clone under $TMPDIR is itself
+            # below a temp root.
+            with patch.object(benchmark, "_temp_roots", return_value=[Path(fixture_parent).resolve()]):
+                with self.assertRaises(ValueError):
+                    benchmark.copy_read_only_fixture(source_path, ROOT / "forbidden-fixture")
 
     def test_promotion_gate_requires_zero_false_results_and_critical_corrections(self):
         benchmark = load_benchmark_module()
