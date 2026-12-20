@@ -634,8 +634,27 @@ def _select_entity_links(signatures: dict[str, set[str]]) -> dict[str, list[str]
 class LanceDBStore:
     """Vector memory store using LanceDB with Ollama embeddings."""
 
-    def __init__(self, db_path: str | Path):
+    def __init__(
+        self,
+        db_path: str | Path,
+        *,
+        embed_model: str | None = None,
+        embed_keep_alive: str | int | None = None,
+    ):
+        """Open (or create) the store at `db_path`.
+
+        `embed_model` / `embed_keep_alive` belong to this store only. The provider
+        passes its profile's config here instead of writing LANCE_EMBED_* into
+        os.environ, which every profile sharing the process would then read.
+        Unset, they fall back to the environment, then to the built-in defaults.
+        """
         import lancedb
+        self._embed_model = str(embed_model).strip() or None if embed_model else None
+        self._embed_keep_alive = (
+            str(embed_keep_alive).strip() or None
+            if embed_keep_alive not in (None, "")
+            else None
+        )
         self._path = Path(db_path)
         self._path.mkdir(parents=True, exist_ok=True)
         self._mutation_lock = _mutation_lock_for(self._path)
@@ -648,6 +667,15 @@ class LanceDBStore:
         self._search_diagnostics = deque(maxlen=SEARCH_DIAGNOSTIC_HISTORY_LIMIT)
 
     SEARCH_DIAGNOSTIC_HISTORY_LIMIT = SEARCH_DIAGNOSTIC_HISTORY_LIMIT
+
+    @property
+    def embed_model(self) -> str:
+        """This store's embedding model: its own setting, else the environment's."""
+        return getattr(self, "_embed_model", None) or current_embed_model()
+
+    @property
+    def embed_keep_alive(self) -> str:
+        return getattr(self, "_embed_keep_alive", None) or current_embed_keep_alive()
 
     @property
     def db_size(self) -> int:
@@ -1424,9 +1452,9 @@ class LanceDBStore:
             resp = _embed_client().post(
                 EMBED_URL,
                 json={
-                    "model": current_embed_model(),
+                    "model": self.embed_model,
                     "input": [text],
-                    "keep_alive": current_embed_keep_alive(),
+                    "keep_alive": self.embed_keep_alive,
                 },
                 timeout=30,
             )

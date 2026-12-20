@@ -732,14 +732,14 @@ class LanceDBMemoryProvider(MemoryProvider):
 
         self._db_path = db_path
 
-        # Set embed model env var if configured
-        import os as _os
-        if embed_model := self._config.get("embed_model"):
-            _os.environ["LANCE_EMBED_MODEL"] = embed_model
-        if keep_alive := self._config.get("embed_keep_alive"):
-            _os.environ["LANCE_EMBED_KEEP_ALIVE"] = str(keep_alive)
-
-        self._store = LanceDBStore(db_path)
+        # Embedding settings go to this store, not to os.environ: the environment is
+        # shared by every profile in the process, so a second profile's config used
+        # to overwrite the first one's model.
+        self._store = LanceDBStore(
+            db_path,
+            embed_model=self._config.get("embed_model"),
+            embed_keep_alive=self._config.get("embed_keep_alive"),
+        )
         logger.info(
             "LanceDB store loaded sha256=%s module=%s",
             STORE_IMPLEMENTATION_SHA256,
