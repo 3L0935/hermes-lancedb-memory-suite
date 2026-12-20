@@ -13,15 +13,16 @@
   <img src="https://img.shields.io/badge/Hermes-memory%20provider-A98BFF" alt="Hermes memory provider">
   <img src="https://img.shields.io/badge/storage-LanceDB%200.34-5BD69B" alt="LanceDB 0.34">
   <img src="https://img.shields.io/badge/embeddings-Ollama%20%C2%B7%20nomic--embed--text-6CB6FF" alt="Ollama nomic-embed-text">
-  <img src="https://img.shields.io/badge/runs-100%25%20local-FFB547" alt="Local">
+  <img src="https://img.shields.io/badge/storage%20%26%20embeddings-local-FFB547" alt="Local storage and embeddings">
   <a href="https://github.com/3L0935/hermes-lancedb-memory-suite/actions/workflows/tests.yml"><img src="https://github.com/3L0935/hermes-lancedb-memory-suite/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
 </p>
 
 ---
 
-Hermes keeps a small core memory (`MEMORY.md`, `USER.md`) in every prompt. That is the
-right place for who you are and how you work, and the wrong place for the port of a
+Hermes puts its persona (`SOUL.md`) and a small core memory (`MEMORY.md`, `USER.md`) in
+every prompt. The core memory is the right place for who you are and how you work, and
+the wrong place for the port of a
 service, the fix for a bug you hit last month, or why a project chose SQLite. This
 plugin gives the agent a second memory for that record: a LanceDB table on your disk
 that it searches when a task calls for it, and writes to when something is settled.
@@ -31,12 +32,14 @@ that it searches when a task calls for it, and writes to when something is settl
 | | Core: `MEMORY.md` / `USER.md` (built into Hermes) | Extended: this plugin |
 |---|---|---|
 | In context | always, every session | only what a search returns |
-| Holds | identity, day-to-day context, conventions that apply everywhere | paths, configs, commands, bug fixes, decisions and their reason, task-specific preferences |
+| Holds | who the user is, day-to-day context, conventions that apply everywhere | paths, configs, commands, bug fixes, decisions and their reason, task-specific preferences |
 | Size | a few kB | hundreds or thousands of small memories |
 | Cost per turn | its whole size | nothing until searched, then a compact result |
 
-The two coexist and are not synchronized. The plugin never touches the core memory;
-an optional daily review can *propose* moving a line from one to the other.
+`SOUL.md` (identity and behaviour) is not memory and stays out of this split. The two
+memories coexist and are not synchronized: the plugin never touches the core memory. The
+one bridge is an optional daily review, which proposes moving a line from one to the
+other (or moves it, if you chose its `full auto` mode).
 
 ## How it works
 
@@ -49,7 +52,8 @@ flowchart LR
     D -- yes --> F[lancedb_search]
     F --> G{Evidence<br/>gate}
     G -- pass --> H[Compact results<br/>used in the answer]
-    G -- nothing passes --> I[Abstains with a hint;<br/>the agent may rephrase]
+    G -- nothing passes --> I[Abstains with a hint]
+    I -. agent rephrases<br/>and searches again .-> F
     E & H --> J{Something durable<br/>settled?}
     J -- yes --> K[lancedb_add / lancedb_update]
 ```
@@ -79,14 +83,18 @@ Full walkthrough, with what is automatic, what the agent decides and what you de
 - **Short structured facts over documents.** The contract keeps memories small (12 facts,
   2,000 characters at most) so results stay cheap to read. The cost: this is not a place
   for long notes or whole documents.
-- **The agent decides when to remember.** No conversation is ingested automatically. The
-  cost: recall depends on the model following its usage rules; a model that never
-  searches never benefits.
+- **The agent decides when to remember.** No conversation is ingested automatically
+  during normal use. The optional daily review is the exception: an agent run that reads
+  the last 24 hours of conversations and stores what is worth keeping, within the mode
+  you picked. The cost: recall depends on the model following its usage rules; a model
+  that never searches never benefits.
 
 ## Numbers
 
 Measured on a public, fictional corpus of 357 memories and 150 labeled questions that
-anyone can rebuild (`audit/public-bench/`), one search call per question:
+anyone can rebuild (`audit/public-bench/`), one search call per question. The questions
+deliberately include vague natural-language ones, not only exact lookups, so the overall
+figure hides a wide spread: read it by query type.
 
 | | |
 |---|---|

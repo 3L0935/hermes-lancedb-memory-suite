@@ -29,7 +29,8 @@ task. Nothing from it enters the conversation unless the agent asks.
 The two are independent. Nothing synchronizes them, and the plugin never reads or writes
 `MEMORY.md` / `USER.md` itself. The one place they meet is the optional daily review
 (see [maintenance.md](maintenance.md#daily-memory-review)), an agent run that can propose
-moving a technical line out of `MEMORY.md` into LanceDB, or a personal fact the other way.
+moving a technical line out of `MEMORY.md` into LanceDB, or a personal fact the other way
+(and makes the move itself only in its `full auto` mode).
 
 On the author's machine in December 2026 the split looked like this: 801 memories in LanceDB (452 tech,
 99 corrections, 74 decisions, 63 project notes, 20 preferences, the rest references,
@@ -98,8 +99,9 @@ sequenceDiagram
 2. **Each turn.** Hermes calls the provider's `prefetch()`. With the default
    `auto_prefetch: false` it does not touch the store: every `write_nudge_every` turns
    (8 at `proactive`) it returns one line reminding the agent to store what was just
-   settled, otherwise nothing. `sync_turn()` is a no-op: conversations are never ingested
-   automatically.
+   settled, otherwise nothing. `sync_turn()` is a no-op: the plugin never ingests a
+   conversation. (The optional daily review does read recent conversations, as a
+   separate scheduled agent run; see the table below.)
 3. **Search.** The model decides to call `lancedb_search`, following the usage rules.
    One call is one retrieval pass (see [retrieval.md](retrieval.md)). There is no
    automatic retry or query rewriting in the plugin. When nothing passes the evidence
