@@ -1,0 +1,1763 @@
+{
+ "world": "agent",
+ "memories": [
+  {
+   "key": "Juno:Hub",
+   "domain": "Juno",
+   "subject": "Hub",
+   "facts": [
+    "Juno=agent perso local-first: gateway python + plugins + skills + cron",
+    "config principale=~/.juno/config.yaml (versionnee git, sans secrets)",
+    "canaux=Discord (principal) + Telegram (mobile)",
+    "LLM principal local via llama.cpp, fallback heberge si local KO"
+   ],
+   "tier": 2,
+   "category": "project",
+   "relations": []
+  },
+  {
+   "key": "LLM:Hub-Local-Inference",
+   "domain": "LLM",
+   "subject": "Hub-Local-Inference",
+   "facts": [
+    "stack inference locale: llama-server (llama.cpp) principal, Ollama pour tests rapides",
+    "GPU=RX 7850 Nova 16 Go (carte fictive), ROCm",
+    "modeles GGUF ranges dans /srv/models/gguf/"
+   ],
+   "tier": 2,
+   "category": "project",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    }
+   ]
+  },
+  {
+   "key": "MCP:Hub",
+   "domain": "MCP",
+   "subject": "Hub",
+   "facts": [
+    "serveurs MCP branches sur Juno: filesystem + calendar",
+    "declares dans config.yaml section mcp.servers",
+    "transport: stdio pour filesystem, http pour calendar"
+   ],
+   "tier": 2,
+   "category": "project",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Projet:Eval-Harness",
+   "domain": "Projet",
+   "subject": "Eval-Harness",
+   "facts": [
+    "juno-eval=harness maison pour comparer modeles locaux avant switch",
+    "repo=~/code/juno-eval",
+    "suites: tools, reasoning-fr, summarization"
+   ],
+   "tier": 2,
+   "category": "project",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "LLM:Hub-Local-Inference"
+    }
+   ]
+  },
+  {
+   "key": "Projet:Morning-Digest",
+   "domain": "Projet",
+   "subject": "Morning-Digest",
+   "facts": [
+    "morning-digest=resume matinal agenda + taches + mails flagges",
+    "job cron morning-digest, sortie dans #juno-digest",
+    "a besoin du serveur MCP calendar pour l'agenda"
+   ],
+   "tier": 2,
+   "category": "project",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    },
+    {
+     "type": "depends",
+     "target_key": "MCP:Calendar-Server"
+    }
+   ]
+  },
+  {
+   "key": "Projet:Mnemo-Plugin",
+   "domain": "Projet",
+   "subject": "Mnemo-Plugin",
+   "facts": [
+    "mnemo=plugin memoire etendue de Juno, recherche a la demande",
+    "backend LanceDB: ~/.juno/memory/mnemo.lance",
+    "complement des fichiers md courts toujours charges"
+   ],
+   "tier": 2,
+   "category": "project",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Juno:Config-Model-Keys",
+   "domain": "Juno",
+   "subject": "Config-Model-Keys",
+   "facts": [
+    "model.provider=llamacpp",
+    "model.base_url=http://127.0.0.1:8081/v1",
+    "model.name=qwen3-14b-instruct-q5_k_m",
+    "model.context_window=32768",
+    "model.fallback=nimbus-large"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    },
+    {
+     "type": "connects_to",
+     "target_key": "LLM:Llama-Server-Port"
+    }
+   ]
+  },
+  {
+   "key": "Juno:Config-Tool-Timeouts",
+   "domain": "Juno",
+   "subject": "Config-Tool-Timeouts",
+   "facts": [
+    "tools.default_timeout_s=60",
+    "tools.shell_timeout_s=180",
+    "tools.mcp_timeout_s=45",
+    "override par outil: tools.overrides.<outil>.timeout_s"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Juno:Tool-Timeout-Web-Fetch",
+   "domain": "Juno",
+   "subject": "Tool-Timeout-Web-Fetch",
+   "facts": [
+    "symptome=web_fetch coupe a 30s sur pages lourdes malgre tools.default_timeout_s=60",
+    "cause=plugin web_fetch avait http_timeout=30 hardcode, ignore la config globale",
+    "fix=patch plugin v0.4.2 lit tools.overrides.web_fetch.timeout_s, mis a 90",
+    "verif=juno tool test web_fetch --url <page lourde>"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    },
+    {
+     "type": "extends",
+     "target_key": "Juno:Config-Tool-Timeouts"
+    }
+   ]
+  },
+  {
+   "key": "Juno:Gateway-Restart",
+   "domain": "Juno",
+   "subject": "Gateway-Restart",
+   "facts": [
+    "cmd=systemctl --user restart juno-gateway",
+    "verif=journalctl --user -u juno-gateway -n 50",
+    "restart obligatoire apres modif config.yaml ou install plugin",
+    "juno reload recharge config+skills mais PAS les plugins"
+   ],
+   "tier": 1,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Juno:Gateway-Port-Old",
+   "domain": "Juno",
+   "subject": "Gateway-Port-Old",
+   "facts": [
+    "gateway.port=8700",
+    "healthcheck=http://127.0.0.1:8700/health"
+   ],
+   "tier": 3,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Juno:Gateway-Port-Migration",
+   "domain": "Juno",
+   "subject": "Gateway-Port-Migration",
+   "facts": [
+    "gateway.port=8742 depuis juno v0.9",
+    "raison=8700 pris par le dashboard grafana local",
+    "healthcheck=http://127.0.0.1:8742/health",
+    "penser a maj le watchdog et les webhooks apres changement de port"
+   ],
+   "tier": 2,
+   "category": "decision",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    },
+    {
+     "type": "supersedes",
+     "target_key": "Juno:Gateway-Port-Old"
+    }
+   ]
+  },
+  {
+   "key": "Juno:Plugin-Deploy-Procedure",
+   "domain": "Juno",
+   "subject": "Plugin-Deploy-Procedure",
+   "facts": [
+    "plugins sources dans ~/.juno/plugins/<nom>/",
+    "build=juno plugin build <nom> -> dist/<nom>.whl",
+    "install=juno plugin install ./dist/<nom>.whl",
+    "puis restart gateway (pas de hot reload plugin)",
+    "verif=juno plugin list --verbose"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    },
+    {
+     "type": "requires",
+     "target_key": "Juno:Gateway-Restart"
+    }
+   ]
+  },
+  {
+   "key": "Juno:Plugin-Release-Checklist",
+   "domain": "Juno",
+   "subject": "Plugin-Release-Checklist",
+   "facts": [
+    "1 bump version dans plugin.toml",
+    "2 pytest -q plugins/<nom> doit passer",
+    "3 build+install (cf procedure deploy)",
+    "4 restart gateway",
+    "5 smoke test: /ping dans #juno-ops, verifier version renvoyee"
+   ],
+   "tier": 2,
+   "category": "pattern",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    },
+    {
+     "type": "uses",
+     "target_key": "Juno:Plugin-Deploy-Procedure"
+    }
+   ]
+  },
+  {
+   "key": "Juno:Skills-Layout",
+   "domain": "Juno",
+   "subject": "Skills-Layout",
+   "facts": [
+    "skills dans ~/.juno/skills/<categorie>/<skill>/SKILL.md",
+    "index regenere au demarrage gateway et par juno reload",
+    "desactiver un skill: skills.disabled=[nom,...] dans config.yaml"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Juno:Skill-Authoring",
+   "domain": "Juno",
+   "subject": "Skill-Authoring",
+   "facts": [
+    "frontmatter requis: name, description (<=60 car), triggers",
+    "lint=juno skill lint <chemin>",
+    "un skill = un workflow, pas de fourre-tout"
+   ],
+   "tier": 3,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    },
+    {
+     "type": "extends",
+     "target_key": "Juno:Skills-Layout"
+    }
+   ]
+  },
+  {
+   "key": "Juno:Discord-Channels",
+   "domain": "Juno",
+   "subject": "Discord-Channels",
+   "facts": [
+    "#juno-chat=conversation principale",
+    "#juno-ops=alertes cron, erreurs, watchdog",
+    "#juno-digest=sortie du digest matinal uniquement",
+    "token bot=DISCORD_TOKEN dans ~/.juno/secrets.env"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Juno:Discord-Message-Limits",
+   "domain": "Juno",
+   "subject": "Discord-Message-Limits",
+   "facts": [
+    "Discord: ~5 messages / 5s par canal avant throttling",
+    "Juno decoupe les reponses >2000 caracteres en plusieurs messages",
+    "discord.chunk_delay_ms=1200"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    },
+    {
+     "type": "extends",
+     "target_key": "Juno:Discord-Channels"
+    }
+   ]
+  },
+  {
+   "key": "Juno:Telegram-Bot",
+   "domain": "Juno",
+   "subject": "Telegram-Bot",
+   "facts": [
+    "choix=Telegram en usage mobile uniquement, bot @juno_perso_bot (fictif)",
+    "whitelist: telegram.allowed_chat_ids",
+    "raison: pas d'alertes cron sur Telegram (trop de bruit sur le tel)"
+   ],
+   "tier": 2,
+   "category": "decision",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Juno:Telegram-Parse-Entities",
+   "domain": "Juno",
+   "subject": "Telegram-Parse-Entities",
+   "facts": [
+    "symptome=envois Telegram rejetes: \"Bad Request: can't parse entities\"",
+    "cause=parse_mode MarkdownV2 exige escape de . - ( ) ! dans le texte",
+    "fix=telegram.parse_mode=HTML + escape html dans l'adapter"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    },
+    {
+     "type": "extends",
+     "target_key": "Juno:Telegram-Bot"
+    }
+   ]
+  },
+  {
+   "key": "Juno:Secrets-Env",
+   "domain": "Juno",
+   "subject": "Secrets-Env",
+   "facts": [
+    "secrets dans ~/.juno/secrets.env chmod 600",
+    "jamais de secret dans config.yaml (repo git)",
+    "charge via EnvironmentFile= du service systemd juno-gateway"
+   ],
+   "tier": 1,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Juno:Logs-Location",
+   "domain": "Juno",
+   "subject": "Logs-Location",
+   "facts": [
+    "log gateway=~/.juno/logs/gateway.log, rotation 10 Mo x5",
+    "logging.level=INFO, DEBUG seulement temporairement",
+    "logs cron separes: ~/.juno/logs/cron/<job>.log"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Juno:Cron-Jobs-File",
+   "domain": "Juno",
+   "subject": "Cron-Jobs-File",
+   "facts": [
+    "jobs definis dans ~/.juno/cron/jobs.yaml",
+    "scheduler interne a la gateway, pas crontab systeme",
+    "cron.timezone=Europe/Paris",
+    "lister: juno cron list ; lancer a la main: juno cron run <job>"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Juno:Cron-Timezone-UTC",
+   "domain": "Juno",
+   "subject": "Cron-Timezone-UTC",
+   "facts": [
+    "symptome=digest arrive a 08:30 heure locale au lieu de 07:30",
+    "cause=cron.timezone absent, scheduler par defaut en UTC",
+    "fix=cron.timezone: Europe/Paris dans config.yaml + restart gateway",
+    "verif=juno cron list affiche next_run en heure locale"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    },
+    {
+     "type": "extends",
+     "target_key": "Juno:Cron-Jobs-File"
+    }
+   ]
+  },
+  {
+   "key": "Juno:Cron-Weekly-Review",
+   "domain": "Juno",
+   "subject": "Cron-Weekly-Review",
+   "facts": [
+    "job weekly-review schedule=\"0 18 * * 0\" (dimanche 18h)",
+    "resume commits + notes de la semaine",
+    "sortie #juno-ops"
+   ],
+   "tier": 3,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    },
+    {
+     "type": "uses",
+     "target_key": "Juno:Cron-Jobs-File"
+    }
+   ]
+  },
+  {
+   "key": "Juno:Cron-Backup-Memory",
+   "domain": "Juno",
+   "subject": "Cron-Backup-Memory",
+   "facts": [
+    "job backup-memory schedule=\"15 3 * * *\"",
+    "snapshot ~/.juno/memory/ vers /mnt/nas/juno-backups/",
+    "retention=14 jours"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    },
+    {
+     "type": "uses",
+     "target_key": "Juno:Cron-Jobs-File"
+    }
+   ]
+  },
+  {
+   "key": "Juno:Healthcheck-Watchdog",
+   "domain": "Juno",
+   "subject": "Healthcheck-Watchdog",
+   "facts": [
+    "job watchdog schedule=\"*/5 * * * *\"",
+    "ping /health de la gateway + /health de llama-server",
+    "alerte #juno-ops apres 2 echecs consecutifs"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    },
+    {
+     "type": "depends",
+     "target_key": "Juno:Gateway-Port-Migration"
+    },
+    {
+     "type": "depends",
+     "target_key": "LLM:Llama-Server-Port"
+    }
+   ]
+  },
+  {
+   "key": "Juno:Docs-Reference",
+   "domain": "Juno",
+   "subject": "Docs-Reference",
+   "facts": [
+    "doc config: ~/.juno/docs/config-reference.md",
+    "schema config: juno config schema --json",
+    "changelog: juno --changelog"
+   ],
+   "tier": 3,
+   "category": "reference",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Projet:Morning-Digest-Schedule",
+   "domain": "Projet",
+   "subject": "Morning-Digest-Schedule",
+   "facts": [
+    "schedule semaine=\"30 7 * * 1-5\"",
+    "schedule week-end=\"0 9 * * 6,0\"",
+    "model override=qwen3-8b-instruct-q6_k pour la vitesse"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Projet:Morning-Digest"
+    },
+    {
+     "type": "uses",
+     "target_key": "Juno:Cron-Jobs-File"
+    }
+   ]
+  },
+  {
+   "key": "Projet:Morning-Digest-Prompt",
+   "domain": "Projet",
+   "subject": "Morning-Digest-Prompt",
+   "facts": [
+    "prompt dans ~/.juno/cron/prompts/morning-digest.md",
+    "consigne: 3 priorites max, <=12 lignes, pas de tableau",
+    "conflits de RDV listes en premier",
+    "suffixe /no_think pour eviter le raisonnement visible"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Projet:Morning-Digest"
+    }
+   ]
+  },
+  {
+   "key": "Projet:Mnemo-Memory-Files",
+   "domain": "Projet",
+   "subject": "Mnemo-Memory-Files",
+   "facts": [
+    "memoire courte=~/.juno/memory/USER.md + NOTES.md, injectes a chaque tour",
+    "limite ~2200 caracteres par fichier",
+    "details longs (configs, debug) -> mnemo"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Projet:Mnemo-Plugin"
+    }
+   ]
+  },
+  {
+   "key": "Projet:Mnemo-Config",
+   "domain": "Projet",
+   "subject": "Mnemo-Config",
+   "facts": [
+    "mnemo.top_k=8",
+    "mnemo.min_score=0.35",
+    "mnemo.hybrid=true (BM25 0.3 + vecteur 0.7)",
+    "mnemo.embed_url=http://127.0.0.1:8082/v1/embeddings"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Projet:Mnemo-Plugin"
+    },
+    {
+     "type": "uses",
+     "target_key": "LLM:Embedding-Server"
+    }
+   ]
+  },
+  {
+   "key": "Projet:Mnemo-Embeddings-Old",
+   "domain": "Projet",
+   "subject": "Mnemo-Embeddings-Old",
+   "facts": [
+    "embedding_model=nomic-embed-text-v1.5 via Ollama",
+    "endpoint=http://127.0.0.1:11434/api/embeddings"
+   ],
+   "tier": 3,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Projet:Mnemo-Plugin"
+    }
+   ]
+  },
+  {
+   "key": "Projet:Mnemo-Embeddings-Choice",
+   "domain": "Projet",
+   "subject": "Mnemo-Embeddings-Choice",
+   "facts": [
+    "choix=multilingual-e5-base pour mnemo",
+    "raison=corpus surtout FR, R@5 0.81 vs 0.72 pour nomic sur 150 requetes test",
+    "dim=768, CPU suffisant (~40 docs/s)",
+    "reindex complet obligatoire au changement de modele"
+   ],
+   "tier": 2,
+   "category": "decision",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Projet:Mnemo-Plugin"
+    },
+    {
+     "type": "supersedes",
+     "target_key": "Projet:Mnemo-Embeddings-Old"
+    },
+    {
+     "type": "runs_on",
+     "target_key": "LLM:Embedding-Server"
+    }
+   ]
+  },
+  {
+   "key": "Projet:Mnemo-Dedup-Quirk",
+   "domain": "Projet",
+   "subject": "Mnemo-Dedup-Quirk",
+   "facts": [
+    "symptome=mnemo_add renvoie \"duplicate\" pour des faits differents",
+    "cause=dedup calcule cosine>0.92 sur le subject seul, pas sur les facts",
+    "fix=mnemo.dedup.scope=facts + seuil 0.95",
+    "workaround avant fix: subject plus specifique"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Projet:Mnemo-Plugin"
+    }
+   ]
+  },
+  {
+   "key": "Projet:Mnemo-Reindex-Lock",
+   "domain": "Projet",
+   "subject": "Mnemo-Reindex-Lock",
+   "facts": [
+    "symptome=reindex bloque: \"LockError: table mnemo is being written\"",
+    "cause=cron backup-memory (03:15) ecrit le snapshot pendant le reindex",
+    "fix=lancer juno mnemo reindex --full hors 03:00-04:00 ou avec --wait-lock"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Projet:Mnemo-Plugin"
+    },
+    {
+     "type": "depends",
+     "target_key": "Juno:Cron-Backup-Memory"
+    }
+   ]
+  },
+  {
+   "key": "LLM:Llama-Server-Port",
+   "domain": "LLM",
+   "subject": "Llama-Server-Port",
+   "facts": [
+    "llama-server ecoute 127.0.0.1:8081",
+    "unit systemd user=llama-server.service",
+    "args: -m /srv/models/gguf/qwen3-14b-instruct-q5_k_m.gguf -c 32768 -ngl 99 --flash-attn --jinja",
+    "health=http://127.0.0.1:8081/health"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "LLM:Hub-Local-Inference"
+    },
+    {
+     "type": "runs_on",
+     "target_key": "LLM:GPU-Card-Specs"
+    }
+   ]
+  },
+  {
+   "key": "LLM:Embedding-Server",
+   "domain": "LLM",
+   "subject": "Embedding-Server",
+   "facts": [
+    "2e instance llama-server --embedding sur 127.0.0.1:8082",
+    "modele=multilingual-e5-base-q8_0.gguf",
+    "CPU only: -ngl 0 -t 4, pour ne pas prendre de VRAM"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "LLM:Hub-Local-Inference"
+    }
+   ]
+  },
+  {
+   "key": "LLM:Main-Model-Old",
+   "domain": "LLM",
+   "subject": "Main-Model-Old",
+   "facts": [
+    "modele principal=mistral-nemo-12b-instruct-q4_k_m.gguf",
+    "ctx=16384",
+    "abandonne: tool calling instable"
+   ],
+   "tier": 3,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "LLM:Hub-Local-Inference"
+    }
+   ]
+  },
+  {
+   "key": "LLM:Main-Model-Qwen3-14B",
+   "domain": "LLM",
+   "subject": "Main-Model-Qwen3-14B",
+   "facts": [
+    "choix=qwen3-14b-instruct-q5_k_m.gguf comme modele principal",
+    "raison=suite tools 94% vs 71% pour mistral-nemo",
+    "VRAM ~12.1 Go a ctx 32k avec KV q8_0"
+   ],
+   "tier": 2,
+   "category": "decision",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "LLM:Hub-Local-Inference"
+    },
+    {
+     "type": "supersedes",
+     "target_key": "LLM:Main-Model-Old"
+    },
+    {
+     "type": "uses",
+     "target_key": "Projet:Eval-Results-2026-11"
+    }
+   ]
+  },
+  {
+   "key": "LLM:Quant-Choice-Q5KM",
+   "domain": "LLM",
+   "subject": "Quant-Choice-Q5KM",
+   "facts": [
+    "choix=q5_k_m par defaut pour modeles <=14B",
+    "raison=q4_k_m perd ~3 pts sur reasoning-fr, q6_k ne laisse pas la place pour ctx 32k",
+    "q4_k_m seulement pour modeles >20B"
+   ],
+   "tier": 2,
+   "category": "decision",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "LLM:Hub-Local-Inference"
+    }
+   ]
+  },
+  {
+   "key": "LLM:VRAM-Budget",
+   "domain": "LLM",
+   "subject": "VRAM-Budget",
+   "facts": [
+    "16 Go total, ~0.9 Go pris par le desktop",
+    "qwen3-14b q5_k_m: poids 10.5 Go + KV 32k q8_0 ~1.6 Go",
+    "qwen3-32b q4_k_m ne tient pas: offload 38/64 couches -> ~6 t/s, inutilisable"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "LLM:Hub-Local-Inference"
+    },
+    {
+     "type": "runs_on",
+     "target_key": "LLM:GPU-Card-Specs"
+    }
+   ]
+  },
+  {
+   "key": "LLM:Bench-Tokens-Per-Sec",
+   "domain": "LLM",
+   "subject": "Bench-Tokens-Per-Sec",
+   "facts": [
+    "qwen3-14b q5_k_m: pp512=1450 t/s, tg128=38.2 t/s",
+    "qwen3-8b q6_k: tg128=61.5 t/s",
+    "mistral-nemo-12b q4_k_m: tg128=44 t/s",
+    "cmd=llama-bench -m <gguf> -p 512 -n 128 -ngl 99"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "LLM:Hub-Local-Inference"
+    },
+    {
+     "type": "runs_on",
+     "target_key": "LLM:GPU-Card-Specs"
+    }
+   ]
+  },
+  {
+   "key": "LLM:KV-Cache-Quant",
+   "domain": "LLM",
+   "subject": "KV-Cache-Quant",
+   "facts": [
+    "--cache-type-k q8_0 --cache-type-v q8_0",
+    "KV quantise exige --flash-attn sinon llama-server refuse de demarrer",
+    "perte qualite <0.5 pt sur juno-eval"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "LLM:Hub-Local-Inference"
+    }
+   ]
+  },
+  {
+   "key": "LLM:Context-Size-Limits",
+   "domain": "LLM",
+   "subject": "Context-Size-Limits",
+   "facts": [
+    "ctx standard=32768",
+    "ctx 65536 possible avec KV q4_0 mais tg tombe a ~29 t/s",
+    "Juno compresse l'historique a 75% du ctx: context.compress_at=0.75"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "LLM:Hub-Local-Inference"
+    },
+    {
+     "type": "depends",
+     "target_key": "LLM:KV-Cache-Quant"
+    }
+   ]
+  },
+  {
+   "key": "LLM:Sampling-Params",
+   "domain": "LLM",
+   "subject": "Sampling-Params",
+   "facts": [
+    "model.sampling: temperature=0.6, top_p=0.95, top_k=20, min_p=0",
+    "repeat_penalty=1.0, toute penalite degrade le tool calling",
+    "cron jobs: temperature=0.3"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "LLM:Hub-Local-Inference"
+    }
+   ]
+  },
+  {
+   "key": "LLM:ROCm-Setup",
+   "domain": "LLM",
+   "subject": "ROCm-Setup",
+   "facts": [
+    "ROCm 6.3.1",
+    "HSA_OVERRIDE_GFX_VERSION=11.0.0 requis (carte non listee officiellement)",
+    "build: cmake -B build -DGGML_HIP=ON -DAMDGPU_TARGETS=gfx1100"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "LLM:Hub-Local-Inference"
+    },
+    {
+     "type": "runs_on",
+     "target_key": "LLM:GPU-Card-Specs"
+    }
+   ]
+  },
+  {
+   "key": "LLM:GPU-Driver-Ring-Timeout",
+   "domain": "LLM",
+   "subject": "GPU-Driver-Ring-Timeout",
+   "facts": [
+    "symptome=llama-server fige apres ~40 min de charge, dmesg: \"amdgpu: ring gfx_0.0.0 timeout\"",
+    "cause=power profile auto + kernel 6.14, clocks instables sous charge compute longue",
+    "fix=echo manual > power_dpm_force_performance_level + profil COMPUTE",
+    "prevention=kernel 6.12-lts epingle, pas de maj kernel sans test 1h"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "LLM:Hub-Local-Inference"
+    },
+    {
+     "type": "runs_on",
+     "target_key": "LLM:GPU-Card-Specs"
+    }
+   ]
+  },
+  {
+   "key": "LLM:Vulkan-vs-ROCm",
+   "domain": "LLM",
+   "subject": "Vulkan-vs-ROCm",
+   "facts": [
+    "backend Vulkan ~15% plus lent en generation que ROCm sur la RX 7850 Nova",
+    "mais Vulkan marche sans HSA_OVERRIDE",
+    "build Vulkan garde en secours dans /opt/llama.cpp-vulkan/"
+   ],
+   "tier": 3,
+   "category": "insight",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "LLM:Hub-Local-Inference"
+    },
+    {
+     "type": "contradicts",
+     "target_key": "LLM:ROCm-Setup"
+    }
+   ]
+  },
+  {
+   "key": "LLM:Chat-Template-Jinja",
+   "domain": "LLM",
+   "subject": "Chat-Template-Jinja",
+   "facts": [
+    "symptome=le modele continue seul et invente \"<|im_start|>user\" + une fausse reponse utilisateur",
+    "cause=llama-server lance sans --jinja, template chat generique incorrect pour qwen3",
+    "fix=ajouter --jinja (template embarque dans le GGUF)"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "LLM:Hub-Local-Inference"
+    },
+    {
+     "type": "extends",
+     "target_key": "LLM:Llama-Server-Port"
+    }
+   ]
+  },
+  {
+   "key": "LLM:Think-Tags-Leak",
+   "domain": "LLM",
+   "subject": "Think-Tags-Leak",
+   "facts": [
+    "symptome=balises <think>...</think> postees telles quelles sur Discord",
+    "cause=qwen3 a le mode thinking actif par defaut",
+    "fix=strip des blocs think dans l'adapter Juno + /no_think pour les crons"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "LLM:Hub-Local-Inference"
+    },
+    {
+     "type": "uses",
+     "target_key": "Juno:Discord-Channels"
+    }
+   ]
+  },
+  {
+   "key": "LLM:Ollama-Setup",
+   "domain": "LLM",
+   "subject": "Ollama-Setup",
+   "facts": [
+    "Ollama sur 127.0.0.1:11434",
+    "usage=tests rapides de modeles, plus utilise par mnemo",
+    "OLLAMA_MODELS=/srv/models/ollama",
+    "OLLAMA_KEEP_ALIVE=5m pour liberer la VRAM vite"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "LLM:Hub-Local-Inference"
+    }
+   ]
+  },
+  {
+   "key": "LLM:Ollama-Coexistence",
+   "domain": "LLM",
+   "subject": "Ollama-Coexistence",
+   "facts": [
+    "pas de modele Ollama >4 Go charge pendant que llama-server tourne (OOM VRAM)",
+    "arreter llama-server.service avant gros tests Ollama"
+   ],
+   "tier": 1,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "LLM:Hub-Local-Inference"
+    },
+    {
+     "type": "depends",
+     "target_key": "LLM:VRAM-Budget"
+    }
+   ]
+  },
+  {
+   "key": "LLM:Hosted-Fallback",
+   "domain": "LLM",
+   "subject": "Hosted-Fallback",
+   "facts": [
+    "fallback heberge=Nimbus API (fictif), modele nimbus-large",
+    "bascule si healthcheck llama-server KO 3x de suite",
+    "cle=NIMBUS_API_KEY dans secrets.env"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "LLM:Hub-Local-Inference"
+    },
+    {
+     "type": "depends",
+     "target_key": "Juno:Secrets-Env"
+    }
+   ]
+  },
+  {
+   "key": "LLM:Hosted-Fallback-Rate-Limits",
+   "domain": "LLM",
+   "subject": "Hosted-Fallback-Rate-Limits",
+   "facts": [
+    "Nimbus plan gratuit: 20 req/min, 200k tokens/jour",
+    "depassement=HTTP 429 avec header retry-after",
+    "Juno: fallback.retry_max=3, backoff base 4s",
+    "pas de cron sur le fallback (bouffe le quota jour)"
+   ],
+   "tier": 1,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "LLM:Hub-Local-Inference"
+    },
+    {
+     "type": "extends",
+     "target_key": "LLM:Hosted-Fallback"
+    }
+   ]
+  },
+  {
+   "key": "LLM:Local-First-Decision",
+   "domain": "LLM",
+   "subject": "Local-First-Decision",
+   "facts": [
+    "choix=local-first, heberge seulement en fallback ou juge d'eval",
+    "raison=agenda et mails restent sur la machine + cout nul + latence stable",
+    "accepte: qualite en dessous des gros modeles heberges"
+   ],
+   "tier": 2,
+   "category": "decision",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Juno:Hub"
+    }
+   ]
+  },
+  {
+   "key": "LLM:GPU-Card-Specs",
+   "domain": "LLM",
+   "subject": "GPU-Card-Specs",
+   "facts": [
+    "RX 7850 Nova (fictive): 16 Go GDDR6, ~620 Go/s",
+    "TDP 263W",
+    "achetee pour l'inference, remplace une carte 8 Go"
+   ],
+   "tier": 3,
+   "category": "fact",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "LLM:Hub-Local-Inference"
+    }
+   ]
+  },
+  {
+   "key": "LLM:Llama-Cpp-Reference",
+   "domain": "LLM",
+   "subject": "Llama-Cpp-Reference",
+   "facts": [
+    "flags cles: --jinja, --flash-attn, -ngl, -c, -np, --cache-type-k/v",
+    "doc serveur: /opt/llama.cpp/tools/server/README.md",
+    "mesures perf: llama-bench"
+   ],
+   "tier": 3,
+   "category": "reference",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "LLM:Hub-Local-Inference"
+    }
+   ]
+  },
+  {
+   "key": "Projet:Eval-Harness-Run-Cmd",
+   "domain": "Projet",
+   "subject": "Eval-Harness-Run-Cmd",
+   "facts": [
+    "run=python -m juno_eval run --suite tools --model qwen3-14b-q5 --n 200",
+    "resultats=~/code/juno-eval/results/<date>/<model>.jsonl",
+    "rapport=python -m juno_eval report --last"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Projet:Eval-Harness"
+    }
+   ]
+  },
+  {
+   "key": "Projet:Eval-Harness-Scoring",
+   "domain": "Projet",
+   "subject": "Eval-Harness-Scoring",
+   "facts": [
+    "suite tools: nom d'outil exact + args JSON valides",
+    "reasoning-fr: juge=nimbus-large (seul usage heberge hors fallback)",
+    "summarization: ROUGE-L + controle longueur"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Projet:Eval-Harness"
+    },
+    {
+     "type": "uses",
+     "target_key": "LLM:Hosted-Fallback"
+    }
+   ]
+  },
+  {
+   "key": "Projet:Eval-Results-2026-11",
+   "domain": "Projet",
+   "subject": "Eval-Results-2026-11",
+   "facts": [
+    "qwen3-14b q5_k_m: tools 94%, reasoning-fr 71%",
+    "qwen3-8b q6_k: tools 89%, reasoning-fr 62%",
+    "mistral-nemo-12b q4_k_m: tools 71%, reasoning-fr 64%"
+   ],
+   "tier": 3,
+   "category": "fact",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Projet:Eval-Harness"
+    }
+   ]
+  },
+  {
+   "key": "Projet:Eval-Seed-Determinism",
+   "domain": "Projet",
+   "subject": "Eval-Seed-Determinism",
+   "facts": [
+    "resultats non reproductibles a seed egale si llama-server -np >1",
+    "pour les evals: -np 1 --seed 42"
+   ],
+   "tier": 3,
+   "category": "insight",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Projet:Eval-Harness"
+    }
+   ]
+  },
+  {
+   "key": "MCP:Filesystem-Roots-Old",
+   "domain": "MCP",
+   "subject": "Filesystem-Roots-Old",
+   "facts": [
+    "mcp-fs-server racine unique=~ (home entier en lecture-ecriture)"
+   ],
+   "tier": 3,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "MCP:Hub"
+    }
+   ]
+  },
+  {
+   "key": "MCP:Filesystem-Server",
+   "domain": "MCP",
+   "subject": "Filesystem-Server",
+   "facts": [
+    "mcp-fs-server (fictif) en stdio",
+    "racines rw: ~/notes, ~/code",
+    "racine ro: ~/Documents",
+    "~/.juno et ~/.ssh exclus volontairement"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "MCP:Hub"
+    },
+    {
+     "type": "supersedes",
+     "target_key": "MCP:Filesystem-Roots-Old"
+    }
+   ]
+  },
+  {
+   "key": "MCP:Calendar-Server",
+   "domain": "MCP",
+   "subject": "Calendar-Server",
+   "facts": [
+    "mcp-caldav-bridge (fictif) en http sur 127.0.0.1:9310/mcp",
+    "backend CalDAV: https://cal.example.invalid/dav/",
+    "outils: list_events, create_event, find_free_slot",
+    "events renvoyes en UTC ISO8601, conversion locale cote Juno"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "MCP:Hub"
+    }
+   ]
+  },
+  {
+   "key": "MCP:Calendar-Auth-401",
+   "domain": "MCP",
+   "subject": "Calendar-Auth-401",
+   "facts": [
+    "symptome=list_events -> \"401 Unauthorized: token expired\" tous les matins",
+    "cause=token OAuth 1h, refresh_token garde en memoire du process seulement",
+    "fix=MCP_CAL_TOKEN_STORE=~/.juno/mcp/cal-token.json + restart du serveur",
+    "le digest 07:30 etait le 1er appel du jour, donc toujours en echec"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "MCP:Hub"
+    },
+    {
+     "type": "extends",
+     "target_key": "MCP:Calendar-Server"
+    }
+   ]
+  },
+  {
+   "key": "MCP:Calendar-Free-Slot-Timeout",
+   "domain": "MCP",
+   "subject": "Calendar-Free-Slot-Timeout",
+   "facts": [
+    "find_free_slot lent: ~30s sur 2 semaines d'agenda",
+    "tools.overrides.mcp_calendar_find_free_slot.timeout_s=90",
+    "tools.mcp_timeout_s=45 suffit pour les autres outils"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "MCP:Hub"
+    },
+    {
+     "type": "depends",
+     "target_key": "Juno:Config-Tool-Timeouts"
+    }
+   ]
+  },
+  {
+   "key": "MCP:Token-Per-Server-Decision",
+   "domain": "MCP",
+   "subject": "Token-Per-Server-Decision",
+   "facts": [
+    "choix=un token par serveur MCP, jamais de token partage",
+    "raison=revocation isolee en cas de fuite",
+    "fichiers ~/.juno/mcp/*.json en chmod 600"
+   ],
+   "tier": 1,
+   "category": "decision",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "MCP:Hub"
+    }
+   ]
+  },
+  {
+   "key": "MCP:Server-Debug",
+   "domain": "MCP",
+   "subject": "Server-Debug",
+   "facts": [
+    "lister outils + schemas: juno mcp inspect <serveur>",
+    "stderr des serveurs stdio: ~/.juno/logs/mcp/<serveur>.log",
+    "MCP_LOG_LEVEL=debug pour le detail"
+   ],
+   "tier": 2,
+   "category": "reference",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "MCP:Hub"
+    }
+   ]
+  },
+  {
+   "key": "User:Report-Style",
+   "domain": "User",
+   "subject": "Report-Style",
+   "facts": [
+    "rapports courts, 10 lignes max",
+    "pas de tableaux markdown dans le chat (rendu casse sur Discord)",
+    "listes a puces ok"
+   ],
+   "tier": 2,
+   "category": "user_pref",
+   "relations": []
+  },
+  {
+   "key": "User:Language-Prefs",
+   "domain": "User",
+   "subject": "Language-Prefs",
+   "facts": [
+    "reponses en francais",
+    "code, commits et cles de config en anglais",
+    "pas d'emojis dans les alertes cron"
+   ],
+   "tier": 3,
+   "category": "user_pref",
+   "relations": []
+  }
+ ],
+ "questions": [
+  {
+   "id": "agent-q01",
+   "language": "fr",
+   "category": "project_name",
+   "query": "C'est quoi le projet mnemo et ou est stocke son backend ?",
+   "expected_keys": [
+    "Projet:Mnemo-Plugin"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q02",
+   "language": "en",
+   "category": "project_name",
+   "query": "juno-eval harness overview",
+   "expected_keys": [
+    "Projet:Eval-Harness"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q03",
+   "language": "fr",
+   "category": "project_name",
+   "query": "morning-digest projet vue d'ensemble",
+   "expected_keys": [
+    "Projet:Morning-Digest"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q04",
+   "language": "en",
+   "category": "project_name",
+   "query": "Give me the overview of the local inference stack",
+   "expected_keys": [
+    "LLM:Hub-Local-Inference"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q05",
+   "language": "en",
+   "category": "exact_identifier",
+   "query": "Bad Request: can't parse entities",
+   "expected_keys": [
+    "Juno:Telegram-Parse-Entities"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q06",
+   "language": "fr",
+   "category": "exact_identifier",
+   "query": "pourquoi qwen3-14b-instruct-q5_k_m.gguf est le modele principal ?",
+   "expected_keys": [
+    "LLM:Main-Model-Qwen3-14B"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q07",
+   "language": "fr",
+   "category": "exact_identifier",
+   "query": "mnemo.min_score",
+   "expected_keys": [
+    "Projet:Mnemo-Config"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q08",
+   "language": "en",
+   "category": "exact_identifier",
+   "query": "LockError: table mnemo is being written",
+   "expected_keys": [
+    "Projet:Mnemo-Reindex-Lock"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q09",
+   "language": "fr",
+   "category": "exact_path",
+   "query": "~/.juno/cron/jobs.yaml",
+   "expected_keys": [
+    "Juno:Cron-Jobs-File"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q10",
+   "language": "en",
+   "category": "exact_path",
+   "query": "What is in \"~/.juno/cron/prompts/morning-digest.md\"?",
+   "expected_keys": [
+    "Projet:Morning-Digest-Prompt"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q11",
+   "language": "fr",
+   "category": "exact_path",
+   "query": "a quoi sert ~/.juno/mcp/cal-token.json ?",
+   "expected_keys": [
+    "MCP:Calendar-Auth-401"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q12",
+   "language": "fr",
+   "category": "config_value",
+   "query": "Quel est le timeout par defaut des outils dans Juno ?",
+   "expected_keys": [
+    "Juno:Config-Tool-Timeouts"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q13",
+   "language": "en",
+   "category": "config_value",
+   "query": "context window configured for the main model",
+   "expected_keys": [
+    "Juno:Config-Model-Keys",
+    "LLM:Context-Size-Limits"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q14",
+   "language": "fr",
+   "category": "config_value",
+   "query": "A quelle heure part le digest en semaine ?",
+   "expected_keys": [
+    "Projet:Morning-Digest-Schedule"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q15",
+   "language": "en",
+   "category": "config_value",
+   "query": "sampling temperature top_p main model",
+   "expected_keys": [
+    "LLM:Sampling-Params"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q16",
+   "language": "fr",
+   "category": "paraphrase",
+   "query": "Pourquoi le bot montrait-il sa reflexion interne dans le salon ?",
+   "expected_keys": [
+    "LLM:Think-Tags-Leak"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q17",
+   "language": "en",
+   "category": "paraphrase",
+   "query": "Why did we pick that particular vector encoder for the long-term store?",
+   "expected_keys": [
+    "Projet:Mnemo-Embeddings-Choice"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q18",
+   "language": "fr",
+   "category": "paraphrase",
+   "query": "la carte graphique se bloque apres un long moment a pleine charge, on avait trouve quoi ?",
+   "expected_keys": [
+    "LLM:GPU-Driver-Ring-Timeout"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q19",
+   "language": "en",
+   "category": "paraphrase",
+   "query": "the assistant keeps writing the human's next turn on its own, what fixed it",
+   "expected_keys": [
+    "LLM:Chat-Template-Jinja"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q20",
+   "language": "fr",
+   "category": "paraphrase",
+   "query": "pourquoi tout tourne sur la machine plutot que chez un fournisseur cloud",
+   "expected_keys": [
+    "LLM:Local-First-Decision"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q21",
+   "language": "fr",
+   "category": "paraphrase",
+   "query": "vitesse de generation mesuree des differents modeles",
+   "expected_keys": [
+    "LLM:Bench-Tokens-Per-Sec"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q22",
+   "language": "fr",
+   "category": "relation",
+   "query": "De quoi depend le digest matinal pour lire l'agenda ?",
+   "expected_keys": [
+    "MCP:Calendar-Server"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q23",
+   "language": "en",
+   "category": "relation",
+   "query": "mnemo embeddings server used",
+   "expected_keys": [
+    "LLM:Embedding-Server"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q24",
+   "language": "fr",
+   "category": "correction",
+   "query": "port gateway juno healthcheck",
+   "expected_keys": [
+    "Juno:Gateway-Port-Migration"
+   ],
+   "avoid_keys": [
+    "Juno:Gateway-Port-Old"
+   ],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q25",
+   "language": "en",
+   "category": "correction",
+   "query": "Which directories can the MCP filesystem server access?",
+   "expected_keys": [
+    "MCP:Filesystem-Server"
+   ],
+   "avoid_keys": [
+    "MCP:Filesystem-Roots-Old"
+   ],
+   "expect_abstain": false
+  },
+  {
+   "id": "agent-q26",
+   "language": "fr",
+   "category": "no_answer_near",
+   "query": "Quelle version de Node est requise pour mcp-caldav-bridge ?",
+   "expected_keys": [],
+   "avoid_keys": [],
+   "expect_abstain": true
+  },
+  {
+   "id": "agent-q27",
+   "language": "en",
+   "category": "no_answer_near",
+   "query": "Matrix homeserver URL configured for Juno",
+   "expected_keys": [],
+   "avoid_keys": [],
+   "expect_abstain": true
+  },
+  {
+   "id": "agent-q28",
+   "language": "fr",
+   "category": "no_answer_near",
+   "query": "procedure de mise a jour du BIOS/firmware de la RX 7850 Nova",
+   "expected_keys": [],
+   "avoid_keys": [],
+   "expect_abstain": true
+  },
+  {
+   "id": "agent-q29",
+   "language": "en",
+   "category": "no_answer_near",
+   "query": "monthly spending cap on the Nimbus API account",
+   "expected_keys": [],
+   "avoid_keys": [],
+   "expect_abstain": true
+  },
+  {
+   "id": "agent-q30",
+   "language": "fr",
+   "category": "no_answer_far",
+   "query": "recette de la tarte tatin aux pommes",
+   "expected_keys": [],
+   "avoid_keys": [],
+   "expect_abstain": true
+  }
+ ]
+}

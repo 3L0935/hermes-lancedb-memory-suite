@@ -1,0 +1,7170 @@
+{
+ "environment": {
+  "engine": "lancedb==0.34.0",
+  "embedding_model": "nomic-embed-text",
+  "python": "3.14.9",
+  "machine": "x86_64",
+  "processor": "x86_64",
+  "store_rows": 357,
+  "store_bytes_as_written": 30148717,
+  "store_bytes": 1602692,
+  "compacted": true,
+  "build_seconds": 92.0,
+  "process_max_rss_mb": 510.6,
+  "ollama_model_memory": {
+   "size_bytes": 335743549,
+   "size_vram_bytes": 335743549
+  },
+  "cold_embedding_ms": 543.6,
+  "top_k": 6
+ },
+ "variants": {
+  "auto": {
+   "metrics": {
+    "all": {
+     "questions": 150,
+     "answerable": 125,
+     "no_answer": 25,
+     "hit_at_1": 0.536,
+     "hit_at_6": 0.592,
+     "mrr": 0.559,
+     "no_answer_false_result_rate": 0.24,
+     "newer_ranked_first": 0.273,
+     "median_total_ms": 14.7,
+     "p95_total_ms": 41.2,
+     "median_embedding_ms": 7.9,
+     "mean_response_chars": 994
+    },
+    "config_value": {
+     "questions": 20,
+     "answerable": 20,
+     "no_answer": 0,
+     "hit_at_1": 0.75,
+     "hit_at_6": 0.8,
+     "mrr": 0.775,
+     "median_total_ms": 15.3,
+     "p95_total_ms": 16.8,
+     "median_embedding_ms": 8.0,
+     "mean_response_chars": 812
+    },
+    "correction": {
+     "questions": 10,
+     "answerable": 10,
+     "no_answer": 0,
+     "hit_at_1": 0.2,
+     "hit_at_6": 0.4,
+     "mrr": 0.283,
+     "newer_ranked_first": 0.2,
+     "median_total_ms": 14.0,
+     "p95_total_ms": 84.5,
+     "median_embedding_ms": 7.9,
+     "mean_response_chars": 1004
+    },
+    "exact_identifier": {
+     "questions": 20,
+     "answerable": 20,
+     "no_answer": 0,
+     "hit_at_1": 0.9,
+     "hit_at_6": 0.9,
+     "mrr": 0.9,
+     "median_total_ms": 15.3,
+     "p95_total_ms": 66.9,
+     "median_embedding_ms": 7.9,
+     "mean_response_chars": 870
+    },
+    "exact_path": {
+     "questions": 15,
+     "answerable": 15,
+     "no_answer": 0,
+     "hit_at_1": 0.933,
+     "hit_at_6": 1.0,
+     "mrr": 0.967,
+     "median_total_ms": 6.5,
+     "p95_total_ms": 22.0,
+     "median_embedding_ms": 0.0,
+     "mean_response_chars": 840
+    },
+    "lang:en": {
+     "questions": 64,
+     "answerable": 57,
+     "no_answer": 7,
+     "hit_at_1": 0.561,
+     "hit_at_6": 0.614,
+     "mrr": 0.576,
+     "no_answer_false_result_rate": 0.0,
+     "newer_ranked_first": 0.333,
+     "median_total_ms": 14.6,
+     "p95_total_ms": 35.3,
+     "median_embedding_ms": 7.9,
+     "mean_response_chars": 907
+    },
+    "lang:fr": {
+     "questions": 86,
+     "answerable": 68,
+     "no_answer": 18,
+     "hit_at_1": 0.515,
+     "hit_at_6": 0.574,
+     "mrr": 0.544,
+     "no_answer_false_result_rate": 0.333,
+     "newer_ranked_first": 0.2,
+     "median_total_ms": 14.9,
+     "p95_total_ms": 66.9,
+     "median_embedding_ms": 8.0,
+     "mean_response_chars": 1059
+    },
+    "no_answer_far": {
+     "questions": 5,
+     "answerable": 0,
+     "no_answer": 5,
+     "no_answer_false_result_rate": 0.0,
+     "median_total_ms": 13.2,
+     "p95_total_ms": 13.7,
+     "median_embedding_ms": 7.9,
+     "mean_response_chars": 374
+    },
+    "no_answer_near": {
+     "questions": 20,
+     "answerable": 0,
+     "no_answer": 20,
+     "no_answer_false_result_rate": 0.3,
+     "median_total_ms": 13.4,
+     "p95_total_ms": 67.1,
+     "median_embedding_ms": 7.9,
+     "mean_response_chars": 757
+    },
+    "paraphrase": {
+     "questions": 30,
+     "answerable": 30,
+     "no_answer": 0,
+     "hit_at_1": 0.033,
+     "hit_at_6": 0.033,
+     "mrr": 0.033,
+     "median_total_ms": 13.7,
+     "p95_total_ms": 32.0,
+     "median_embedding_ms": 8.0,
+     "mean_response_chars": 659
+    },
+    "project_name": {
+     "questions": 20,
+     "answerable": 20,
+     "no_answer": 0,
+     "hit_at_1": 0.75,
+     "hit_at_6": 0.75,
+     "mrr": 0.75,
+     "median_total_ms": 28.2,
+     "p95_total_ms": 113.7,
+     "median_embedding_ms": 7.9,
+     "mean_response_chars": 2002
+    },
+    "relation": {
+     "questions": 10,
+     "answerable": 10,
+     "no_answer": 0,
+     "hit_at_1": 0.2,
+     "hit_at_6": 0.5,
+     "mrr": 0.3,
+     "newer_ranked_first": 1.0,
+     "median_total_ms": 16.7,
+     "p95_total_ms": 31.4,
+     "median_embedding_ms": 7.9,
+     "mean_response_chars": 1602
+    }
+   },
+   "observations": [
+    {
+     "question_id": "agent-q01",
+     "result_ids": [
+      "94241981-35e",
+      "e110adf9-c9b",
+      "4a902796-a8c",
+      "86f7daa3-d7f",
+      "973cdc53-0f9",
+      "cb4806cb-f88"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2548,
+     "embedding_calls": 1,
+     "embedding_ms": 7.995,
+     "total_ms": 35.324,
+     "error": null
+    },
+    {
+     "question_id": "agent-q02",
+     "result_ids": [
+      "c67b6c06-786",
+      "b0a5b339-7f9",
+      "3c9cc8fe-256",
+      "bb23dcbf-bf7",
+      "c66b767c-5d7"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2081,
+     "embedding_calls": 1,
+     "embedding_ms": 6.5,
+     "total_ms": 26.15,
+     "error": null
+    },
+    {
+     "question_id": "agent-q03",
+     "result_ids": [
+      "4a613c95-6a2",
+      "bbdcfbfd-e06",
+      "c1d867e6-39b",
+      "4cd162be-2b3"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1830,
+     "embedding_calls": 1,
+     "embedding_ms": 7.608,
+     "total_ms": 15.315,
+     "error": null
+    },
+    {
+     "question_id": "agent-q04",
+     "result_ids": [
+      "c66b767c-5d7",
+      "0b6325e1-7ee",
+      "1278d094-c65",
+      "2e7880dc-c9b",
+      "40cbdb77-110",
+      "4afc1384-f27"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2700,
+     "embedding_calls": 1,
+     "embedding_ms": 7.804,
+     "total_ms": 59.45,
+     "error": null
+    },
+    {
+     "question_id": "agent-q05",
+     "result_ids": [
+      "f8bccbc9-b2b"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 629,
+     "embedding_calls": 1,
+     "embedding_ms": 9.312,
+     "total_ms": 17.188,
+     "error": null
+    },
+    {
+     "question_id": "agent-q06",
+     "result_ids": [
+      "e9618fb6-e60",
+      "8dbc1d58-ebe",
+      "40cbdb77-110",
+      "c1d867e6-39b",
+      "b6717a8a-b33",
+      "08903b88-bad"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2571,
+     "embedding_calls": 1,
+     "embedding_ms": 8.132,
+     "total_ms": 13.767,
+     "error": null
+    },
+    {
+     "question_id": "agent-q07",
+     "result_ids": [
+      "4a902796-a8c"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 560,
+     "embedding_calls": 1,
+     "embedding_ms": 7.704,
+     "total_ms": 15.188,
+     "error": null
+    },
+    {
+     "question_id": "agent-q08",
+     "result_ids": [
+      "e110adf9-c9b"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 658,
+     "embedding_calls": 1,
+     "embedding_ms": 7.749,
+     "total_ms": 15.23,
+     "error": null
+    },
+    {
+     "question_id": "agent-q09",
+     "result_ids": [
+      "7df34d25-3bf"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 563,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.505,
+     "error": null
+    },
+    {
+     "question_id": "agent-q10",
+     "result_ids": [
+      "bbdcfbfd-e06"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 596,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.004,
+     "error": null
+    },
+    {
+     "question_id": "agent-q11",
+     "result_ids": [
+      "19bc3e48-ecd"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 725,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.118,
+     "error": null
+    },
+    {
+     "question_id": "agent-q12",
+     "result_ids": [
+      "c3398126-6d7",
+      "597e184d-a8a",
+      "bcdd74e3-530",
+      "a0652c4a-c48"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2005,
+     "embedding_calls": 1,
+     "embedding_ms": 8.097,
+     "total_ms": 16.407,
+     "error": null
+    },
+    {
+     "question_id": "agent-q13",
+     "result_ids": [
+      "08903b88-bad"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 575,
+     "embedding_calls": 1,
+     "embedding_ms": 7.96,
+     "total_ms": 15.824,
+     "error": null
+    },
+    {
+     "question_id": "agent-q14",
+     "result_ids": [
+      "4a613c95-6a2"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 582,
+     "embedding_calls": 1,
+     "embedding_ms": 7.744,
+     "total_ms": 15.526,
+     "error": null
+    },
+    {
+     "question_id": "agent-q15",
+     "result_ids": [
+      "5a9e7c76-8f5"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 533,
+     "embedding_calls": 1,
+     "embedding_ms": 7.903,
+     "total_ms": 15.559,
+     "error": null
+    },
+    {
+     "question_id": "agent-q16",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.037,
+     "total_ms": 13.61,
+     "error": null
+    },
+    {
+     "question_id": "agent-q17",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.368,
+     "total_ms": 14.517,
+     "error": null
+    },
+    {
+     "question_id": "agent-q18",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.223,
+     "total_ms": 13.735,
+     "error": null
+    },
+    {
+     "question_id": "agent-q19",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.055,
+     "total_ms": 14.424,
+     "error": null
+    },
+    {
+     "question_id": "agent-q20",
+     "result_ids": [
+      "e6cc5024-77f"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 628,
+     "embedding_calls": 1,
+     "embedding_ms": 8.257,
+     "total_ms": 16.57,
+     "error": null
+    },
+    {
+     "question_id": "agent-q21",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.905,
+     "total_ms": 14.07,
+     "error": null
+    },
+    {
+     "question_id": "agent-q22",
+     "result_ids": [
+      "4a613c95-6a2",
+      "148b0a11-020",
+      "973cdc53-0f9",
+      "bbdcfbfd-e06",
+      "c1d867e6-39b"
+     ],
+     "abstained": false,
+     "route": "graph",
+     "response_chars": 2280,
+     "embedding_calls": 1,
+     "embedding_ms": 8.082,
+     "total_ms": 24.105,
+     "error": null
+    },
+    {
+     "question_id": "agent-q23",
+     "result_ids": [
+      "cb4806cb-f88",
+      "4a902796-a8c"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 865,
+     "embedding_calls": 1,
+     "embedding_ms": 7.744,
+     "total_ms": 15.317,
+     "error": null
+    },
+    {
+     "question_id": "agent-q24",
+     "result_ids": [
+      "3da93424-108",
+      "78f1fe6e-7e8"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 879,
+     "embedding_calls": 1,
+     "embedding_ms": 6.572,
+     "total_ms": 14.229,
+     "error": null
+    },
+    {
+     "question_id": "agent-q25",
+     "result_ids": [
+      "d9858690-b4b",
+      "12054c96-20f",
+      "4b1b34d0-28a",
+      "973cdc53-0f9",
+      "148b0a11-020",
+      "19bc3e48-ecd"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2562,
+     "embedding_calls": 1,
+     "embedding_ms": 7.968,
+     "total_ms": 33.315,
+     "error": null
+    },
+    {
+     "question_id": "agent-q26",
+     "result_ids": [
+      "12054c96-20f",
+      "148b0a11-020",
+      "409fb299-801",
+      "973cdc53-0f9",
+      "19bc3e48-ecd"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2248,
+     "embedding_calls": 1,
+     "embedding_ms": 7.774,
+     "total_ms": 32.305,
+     "error": null
+    },
+    {
+     "question_id": "agent-q27",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.443,
+     "total_ms": 13.565,
+     "error": null
+    },
+    {
+     "question_id": "agent-q28",
+     "result_ids": [
+      "1278d094-c65",
+      "aa99fca9-748",
+      "c66b767c-5d7",
+      "0b6325e1-7ee",
+      "2e7880dc-c9b"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2245,
+     "embedding_calls": 1,
+     "embedding_ms": 8.346,
+     "total_ms": 67.147,
+     "error": null
+    },
+    {
+     "question_id": "agent-q29",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.94,
+     "total_ms": 13.094,
+     "error": null
+    },
+    {
+     "question_id": "agent-q30",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.722,
+     "total_ms": 13.08,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q01",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.188,
+     "total_ms": 13.553,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q02",
+     "result_ids": [
+      "f2c85249-50f",
+      "1379bc7d-48c",
+      "1b4ae957-30c",
+      "1bb61e7c-3d0",
+      "84719e63-f05",
+      "b209ab60-744"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2464,
+     "embedding_calls": 1,
+     "embedding_ms": 7.689,
+     "total_ms": 39.018,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q03",
+     "result_ids": [
+      "5c702a2e-dfa",
+      "7b650c23-212",
+      "0f27f940-68e",
+      "2435df60-e8a",
+      "2b3b4e3a-1d8",
+      "331d50b8-843"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2626,
+     "embedding_calls": 1,
+     "embedding_ms": 8.048,
+     "total_ms": 41.23,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q04",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.843,
+     "total_ms": 13.271,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q05",
+     "result_ids": [
+      "2601dee8-f85",
+      "fd963002-fe0"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1111,
+     "embedding_calls": 1,
+     "embedding_ms": 8.409,
+     "total_ms": 16.073,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q06",
+     "result_ids": [
+      "ebbb2e43-1ad"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 737,
+     "embedding_calls": 1,
+     "embedding_ms": 7.916,
+     "total_ms": 15.159,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q07",
+     "result_ids": [
+      "84c7b9c1-bb1"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 717,
+     "embedding_calls": 1,
+     "embedding_ms": 7.799,
+     "total_ms": 15.302,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q08",
+     "result_ids": [
+      "331d50b8-843"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 699,
+     "embedding_calls": 1,
+     "embedding_ms": 8.008,
+     "total_ms": 15.609,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q09",
+     "result_ids": [
+      "720023b2-6a2",
+      "64ecdd21-12d"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 1162,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.603,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q10",
+     "result_ids": [
+      "4ea7fdbe-571"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 647,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 5.968,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q11",
+     "result_ids": [
+      "438a18f1-ccc"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 619,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.099,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q12",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.058,
+     "total_ms": 13.845,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q13",
+     "result_ids": [
+      "498b02eb-10a"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 587,
+     "embedding_calls": 1,
+     "embedding_ms": 7.83,
+     "total_ms": 14.846,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q14",
+     "result_ids": [
+      "3d874346-4f8",
+      "cd117c58-a3d",
+      "b97fcec6-50e"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1318,
+     "embedding_calls": 1,
+     "embedding_ms": 7.831,
+     "total_ms": 15.961,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q15",
+     "result_ids": [
+      "b088e37e-007"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 508,
+     "embedding_calls": 1,
+     "embedding_ms": 8.059,
+     "total_ms": 15.541,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q16",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.762,
+     "total_ms": 13.387,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q17",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.271,
+     "total_ms": 13.623,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q18",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.468,
+     "total_ms": 13.953,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q19",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.874,
+     "total_ms": 13.091,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q20",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 9.538,
+     "total_ms": 15.07,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q21",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.111,
+     "total_ms": 13.688,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q22",
+     "result_ids": [
+      "1ad5cd4d-072"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 744,
+     "embedding_calls": 1,
+     "embedding_ms": 7.882,
+     "total_ms": 15.685,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q23",
+     "result_ids": [],
+     "abstained": true,
+     "route": "graph",
+     "response_chars": 373,
+     "embedding_calls": 1,
+     "embedding_ms": 7.765,
+     "total_ms": 15.006,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q24",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.228,
+     "total_ms": 13.644,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q25",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.127,
+     "total_ms": 13.445,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q26",
+     "result_ids": [
+      "2449084e-724"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 550,
+     "embedding_calls": 1,
+     "embedding_ms": 8.084,
+     "total_ms": 16.015,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q27",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.01,
+     "total_ms": 13.415,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q28",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.928,
+     "total_ms": 13.185,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q29",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.765,
+     "total_ms": 12.901,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q30",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.041,
+     "total_ms": 13.68,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q01",
+     "result_ids": [
+      "1572f866-ffa",
+      "f369ef76-aac",
+      "f426f869-84b",
+      "4c4e9edb-e14",
+      "0e589d7f-16f",
+      "24ba24aa-eca"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 3104,
+     "embedding_calls": 1,
+     "embedding_ms": 8.209,
+     "total_ms": 98.743,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q02",
+     "result_ids": [
+      "455b799e-2e4",
+      "09473284-15f",
+      "1addd6f5-5a7",
+      "3bc76db9-ac3",
+      "442c5aaa-acc",
+      "1572f866-ffa"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2753,
+     "embedding_calls": 1,
+     "embedding_ms": 7.843,
+     "total_ms": 35.323,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q03",
+     "result_ids": [
+      "2619dcf2-f9c",
+      "1572f866-ffa",
+      "1a19f8cd-839",
+      "3b93e60e-7d5",
+      "13d9b145-c5c",
+      "146f2df5-3d7"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2719,
+     "embedding_calls": 1,
+     "embedding_ms": 7.693,
+     "total_ms": 113.739,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q04",
+     "result_ids": [
+      "2cf6a9e1-e8c"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 696,
+     "embedding_calls": 1,
+     "embedding_ms": 8.491,
+     "total_ms": 15.868,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q05",
+     "result_ids": [
+      "82bf7929-9b3"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 569,
+     "embedding_calls": 1,
+     "embedding_ms": 7.772,
+     "total_ms": 15.002,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q06",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.993,
+     "total_ms": 13.322,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q07",
+     "result_ids": [
+      "4ae5e626-7ea"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 725,
+     "embedding_calls": 1,
+     "embedding_ms": 7.963,
+     "total_ms": 15.161,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q08",
+     "result_ids": [
+      "7dfa6060-15b"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 670,
+     "embedding_calls": 1,
+     "embedding_ms": 6.457,
+     "total_ms": 13.531,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q09",
+     "result_ids": [
+      "4a3707d2-df4"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 681,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 8.129,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q10",
+     "result_ids": [
+      "85bf4dcc-3f9"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 660,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.012,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q11",
+     "result_ids": [
+      "534ead41-18e",
+      "40463796-050",
+      "82bf7929-9b3"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1563,
+     "embedding_calls": 1,
+     "embedding_ms": 7.98,
+     "total_ms": 21.251,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q12",
+     "result_ids": [
+      "3b0ebecf-8bc"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 666,
+     "embedding_calls": 1,
+     "embedding_ms": 7.992,
+     "total_ms": 15.042,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q13",
+     "result_ids": [
+      "1a19f8cd-839"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 654,
+     "embedding_calls": 1,
+     "embedding_ms": 7.922,
+     "total_ms": 15.038,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q14",
+     "result_ids": [
+      "26010285-02e"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 562,
+     "embedding_calls": 1,
+     "embedding_ms": 7.807,
+     "total_ms": 15.089,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q15",
+     "result_ids": [
+      "0e589d7f-16f"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 667,
+     "embedding_calls": 1,
+     "embedding_ms": 9.483,
+     "total_ms": 16.841,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q16",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.63,
+     "total_ms": 15.212,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q17",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.873,
+     "total_ms": 13.297,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q18",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.968,
+     "total_ms": 13.477,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q19",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.791,
+     "total_ms": 12.996,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q20",
+     "result_ids": [
+      "f84e475b-f31",
+      "0c348b51-867"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1137,
+     "embedding_calls": 1,
+     "embedding_ms": 8.078,
+     "total_ms": 15.658,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q21",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.857,
+     "total_ms": 13.087,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q22",
+     "result_ids": [
+      "7e319034-84b"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 698,
+     "embedding_calls": 1,
+     "embedding_ms": 7.691,
+     "total_ms": 14.961,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q23",
+     "result_ids": [
+      "ac02b49f-15a",
+      "f84e475b-f31",
+      "1572f866-ffa",
+      "7dfa6060-15b",
+      "8344f5e8-808",
+      "847da498-6a7"
+     ],
+     "abstained": false,
+     "route": "graph",
+     "response_chars": 3082,
+     "embedding_calls": 1,
+     "embedding_ms": 8.067,
+     "total_ms": 23.293,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q24",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.007,
+     "total_ms": 13.418,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q25",
+     "result_ids": [
+      "13d9b145-c5c",
+      "c0fa6cd9-fe4"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 987,
+     "embedding_calls": 1,
+     "embedding_ms": 6.457,
+     "total_ms": 14.18,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q26",
+     "result_ids": [
+      "1572f866-ffa",
+      "2619dcf2-f9c",
+      "2cf6a9e1-e8c",
+      "f369ef76-aac",
+      "26010285-02e",
+      "bd5d6df5-560"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2999,
+     "embedding_calls": 1,
+     "embedding_ms": 7.98,
+     "total_ms": 13.739,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q27",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.642,
+     "total_ms": 12.619,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q28",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 9.099,
+     "total_ms": 14.329,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q29",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 6.282,
+     "total_ms": 11.187,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q30",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.872,
+     "total_ms": 13.161,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q01",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.3,
+     "total_ms": 13.758,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q02",
+     "result_ids": [
+      "800b7719-f9a",
+      "9e1d3349-ee3",
+      "12c0b440-a1a",
+      "16bd93de-44c",
+      "2c5c5303-b7d",
+      "385dd37e-ca4"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 3022,
+     "embedding_calls": 1,
+     "embedding_ms": 7.878,
+     "total_ms": 75.736,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q03",
+     "result_ids": [
+      "03cbe550-025",
+      "9e1d3349-ee3",
+      "c7e2a941-62f",
+      "129304d8-cd4",
+      "1676840f-20a",
+      "29cc50ac-ed8"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 3202,
+     "embedding_calls": 1,
+     "embedding_ms": 7.783,
+     "total_ms": 35.372,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q04",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 9.255,
+     "total_ms": 14.628,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q05",
+     "result_ids": [
+      "357536ce-bf5"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 723,
+     "embedding_calls": 1,
+     "embedding_ms": 7.773,
+     "total_ms": 14.81,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q06",
+     "result_ids": [
+      "74976b3a-846"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 694,
+     "embedding_calls": 1,
+     "embedding_ms": 8.022,
+     "total_ms": 15.437,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q07",
+     "result_ids": [
+      "7bf17522-87f"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 660,
+     "embedding_calls": 1,
+     "embedding_ms": 7.792,
+     "total_ms": 14.963,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q08",
+     "result_ids": [
+      "482ea942-772"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 596,
+     "embedding_calls": 1,
+     "embedding_ms": 8.052,
+     "total_ms": 15.768,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q09",
+     "result_ids": [
+      "5791a32a-a19"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 622,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.486,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q10",
+     "result_ids": [
+      "129304d8-cd4"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 786,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.008,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q11",
+     "result_ids": [
+      "7d779614-fb8"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 737,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.184,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q12",
+     "result_ids": [
+      "92a53943-ee7",
+      "74976b3a-846"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1075,
+     "embedding_calls": 1,
+     "embedding_ms": 8.02,
+     "total_ms": 15.492,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q13",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.946,
+     "total_ms": 12.933,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q14",
+     "result_ids": [
+      "2159e618-0cc",
+      "fead8d74-c72"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1121,
+     "embedding_calls": 1,
+     "embedding_ms": 8.145,
+     "total_ms": 15.295,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q15",
+     "result_ids": [
+      "6643c27d-ec8"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 635,
+     "embedding_calls": 1,
+     "embedding_ms": 6.337,
+     "total_ms": 13.528,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q16",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.055,
+     "total_ms": 13.397,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q17",
+     "result_ids": [
+      "409fb299-801",
+      "19bc3e48-ecd",
+      "a8e0bc71-aa7"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1699,
+     "embedding_calls": 1,
+     "embedding_ms": 8.818,
+     "total_ms": 16.57,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q18",
+     "result_ids": [
+      "16bd93de-44c",
+      "64f25d24-c56",
+      "800b7719-f9a"
+     ],
+     "abstained": false,
+     "route": "graph",
+     "response_chars": 1746,
+     "embedding_calls": 1,
+     "embedding_ms": 8.545,
+     "total_ms": 20.602,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q19",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.788,
+     "total_ms": 13.143,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q20",
+     "result_ids": [
+      "e6cc5024-77f",
+      "91baa064-7e5",
+      "17df68a0-96b",
+      "7bf17522-87f",
+      "43c0691e-3bd",
+      "1ad5cd4d-072"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 3128,
+     "embedding_calls": 1,
+     "embedding_ms": 8.494,
+     "total_ms": 32.001,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q21",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.179,
+     "total_ms": 14.055,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q22",
+     "result_ids": [
+      "5cc7be82-7be",
+      "800b7719-f9a"
+     ],
+     "abstained": false,
+     "route": "graph",
+     "response_chars": 1045,
+     "embedding_calls": 1,
+     "embedding_ms": 8.108,
+     "total_ms": 17.64,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q23",
+     "result_ids": [
+      "91baa064-7e5",
+      "5791a32a-a19",
+      "7bf17522-87f",
+      "bb9d484e-e4e",
+      "c2d71bb1-490",
+      "e9576abe-34c"
+     ],
+     "abstained": false,
+     "route": "graph",
+     "response_chars": 3236,
+     "embedding_calls": 1,
+     "embedding_ms": 7.604,
+     "total_ms": 27.835,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q24",
+     "result_ids": [
+      "2c5c5303-b7d",
+      "385dd37e-ca4"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1132,
+     "embedding_calls": 1,
+     "embedding_ms": 6.386,
+     "total_ms": 14.228,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q25",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.717,
+     "total_ms": 13.115,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q26",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.0,
+     "total_ms": 13.483,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q27",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.718,
+     "total_ms": 13.149,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q28",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.067,
+     "total_ms": 13.424,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q29",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 6.593,
+     "total_ms": 11.813,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q30",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.989,
+     "total_ms": 13.523,
+     "error": null
+    },
+    {
+     "question_id": "saas-q01",
+     "result_ids": [
+      "8344f5e8-808",
+      "268ff982-039",
+      "50c4eea8-4c5",
+      "bae5a167-9c7",
+      "f84e475b-f31",
+      "8e465967-ff3"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2983,
+     "embedding_calls": 1,
+     "embedding_ms": 8.04,
+     "total_ms": 13.727,
+     "error": null
+    },
+    {
+     "question_id": "saas-q02",
+     "result_ids": [
+      "32beaefb-9b5",
+      "58a026b2-f29",
+      "0f8b0b5a-a91",
+      "7342ec8b-ae2",
+      "00f0ee42-0af"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2439,
+     "embedding_calls": 1,
+     "embedding_ms": 6.479,
+     "total_ms": 29.955,
+     "error": null
+    },
+    {
+     "question_id": "saas-q03",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.89,
+     "total_ms": 13.695,
+     "error": null
+    },
+    {
+     "question_id": "saas-q04",
+     "result_ids": [
+      "8e465967-ff3",
+      "bae5a167-9c7",
+      "0a3b5cf4-fc0",
+      "28403127-72f",
+      "37c235cb-18c",
+      "8344f5e8-808"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 3013,
+     "embedding_calls": 1,
+     "embedding_ms": 7.712,
+     "total_ms": 26.457,
+     "error": null
+    },
+    {
+     "question_id": "saas-q05",
+     "result_ids": [
+      "7a416e61-c86"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 679,
+     "embedding_calls": 1,
+     "embedding_ms": 7.901,
+     "total_ms": 15.472,
+     "error": null
+    },
+    {
+     "question_id": "saas-q06",
+     "result_ids": [
+      "984d6c3e-eb7",
+      "8344f5e8-808",
+      "8c47a48e-673",
+      "06c4df86-164",
+      "0c348b51-867",
+      "0ebc5eb5-9e0"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2581,
+     "embedding_calls": 1,
+     "embedding_ms": 7.679,
+     "total_ms": 66.91,
+     "error": null
+    },
+    {
+     "question_id": "saas-q07",
+     "result_ids": [
+      "9ae6af5a-474"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 762,
+     "embedding_calls": 1,
+     "embedding_ms": 7.979,
+     "total_ms": 15.505,
+     "error": null
+    },
+    {
+     "question_id": "saas-q08",
+     "result_ids": [
+      "c0cd5488-05a"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 685,
+     "embedding_calls": 1,
+     "embedding_ms": 8.344,
+     "total_ms": 15.625,
+     "error": null
+    },
+    {
+     "question_id": "saas-q09",
+     "result_ids": [
+      "ad5e6878-882"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 659,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.476,
+     "error": null
+    },
+    {
+     "question_id": "saas-q10",
+     "result_ids": [
+      "bae5a167-9c7",
+      "0a3b5cf4-fc0"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1127,
+     "embedding_calls": 1,
+     "embedding_ms": 8.042,
+     "total_ms": 21.45,
+     "error": null
+    },
+    {
+     "question_id": "saas-q11",
+     "result_ids": [
+      "847da498-6a7",
+      "06c4df86-164",
+      "58a026b2-f29"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1446,
+     "embedding_calls": 1,
+     "embedding_ms": 7.601,
+     "total_ms": 21.977,
+     "error": null
+    },
+    {
+     "question_id": "saas-q12",
+     "result_ids": [
+      "409fb299-801",
+      "b211f5f3-bb7",
+      "19bc3e48-ecd"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1682,
+     "embedding_calls": 1,
+     "embedding_ms": 7.954,
+     "total_ms": 15.383,
+     "error": null
+    },
+    {
+     "question_id": "saas-q13",
+     "result_ids": [
+      "da3dc561-447"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 558,
+     "embedding_calls": 1,
+     "embedding_ms": 7.916,
+     "total_ms": 15.226,
+     "error": null
+    },
+    {
+     "question_id": "saas-q14",
+     "result_ids": [
+      "afbcdfe0-4da"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 632,
+     "embedding_calls": 1,
+     "embedding_ms": 8.079,
+     "total_ms": 15.285,
+     "error": null
+    },
+    {
+     "question_id": "saas-q15",
+     "result_ids": [
+      "942f17bd-929",
+      "0f8b0b5a-a91"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1126,
+     "embedding_calls": 1,
+     "embedding_ms": 8.061,
+     "total_ms": 15.334,
+     "error": null
+    },
+    {
+     "question_id": "saas-q16",
+     "result_ids": [
+      "533cb8b6-9a3",
+      "60b0861d-474",
+      "538a2f15-91a",
+      "28ff988d-dea",
+      "463dbba0-c30",
+      "8344f5e8-808"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2448,
+     "embedding_calls": 1,
+     "embedding_ms": 7.903,
+     "total_ms": 35.674,
+     "error": null
+    },
+    {
+     "question_id": "saas-q17",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.949,
+     "total_ms": 13.017,
+     "error": null
+    },
+    {
+     "question_id": "saas-q18",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.905,
+     "total_ms": 13.141,
+     "error": null
+    },
+    {
+     "question_id": "saas-q19",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.851,
+     "total_ms": 13.186,
+     "error": null
+    },
+    {
+     "question_id": "saas-q20",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.034,
+     "total_ms": 13.407,
+     "error": null
+    },
+    {
+     "question_id": "saas-q21",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.508,
+     "total_ms": 12.885,
+     "error": null
+    },
+    {
+     "question_id": "saas-q22",
+     "result_ids": [
+      "dd87d775-652",
+      "10658958-8e9",
+      "c0cd5488-05a",
+      "0a13e98e-05a",
+      "a5c18530-caa",
+      "268ff982-039"
+     ],
+     "abstained": false,
+     "route": "graph",
+     "response_chars": 3325,
+     "embedding_calls": 1,
+     "embedding_ms": 8.016,
+     "total_ms": 31.434,
+     "error": null
+    },
+    {
+     "question_id": "saas-q23",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.914,
+     "total_ms": 13.284,
+     "error": null
+    },
+    {
+     "question_id": "saas-q24",
+     "result_ids": [
+      "28ff988d-dea",
+      "8344f5e8-808",
+      "4cd162be-2b3",
+      "50ce46ca-d29",
+      "533cb8b6-9a3",
+      "538a2f15-91a"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2612,
+     "embedding_calls": 1,
+     "embedding_ms": 7.776,
+     "total_ms": 84.482,
+     "error": null
+    },
+    {
+     "question_id": "saas-q25",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.212,
+     "total_ms": 13.789,
+     "error": null
+    },
+    {
+     "question_id": "saas-q26",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.826,
+     "total_ms": 13.157,
+     "error": null
+    },
+    {
+     "question_id": "saas-q27",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.757,
+     "total_ms": 12.842,
+     "error": null
+    },
+    {
+     "question_id": "saas-q28",
+     "result_ids": [
+      "f84e475b-f31"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 696,
+     "embedding_calls": 1,
+     "embedding_ms": 7.954,
+     "total_ms": 15.884,
+     "error": null
+    },
+    {
+     "question_id": "saas-q29",
+     "result_ids": [
+      "bae5a167-9c7",
+      "f84e475b-f31"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1160,
+     "embedding_calls": 1,
+     "embedding_ms": 7.836,
+     "total_ms": 15.361,
+     "error": null
+    },
+    {
+     "question_id": "saas-q30",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.646,
+     "total_ms": 12.935,
+     "error": null
+    }
+   ]
+  },
+  "hybrid_no_expansion": {
+   "metrics": {
+    "all": {
+     "questions": 150,
+     "answerable": 125,
+     "no_answer": 25,
+     "hit_at_1": 0.536,
+     "hit_at_6": 0.568,
+     "mrr": 0.551,
+     "no_answer_false_result_rate": 0.24,
+     "newer_ranked_first": 0.273,
+     "median_total_ms": 13.3,
+     "p95_total_ms": 14.6,
+     "median_embedding_ms": 7.8,
+     "mean_response_chars": 755
+    },
+    "config_value": {
+     "questions": 20,
+     "answerable": 20,
+     "no_answer": 0,
+     "hit_at_1": 0.75,
+     "hit_at_6": 0.8,
+     "mrr": 0.775,
+     "median_total_ms": 13.3,
+     "p95_total_ms": 14.6,
+     "median_embedding_ms": 7.9,
+     "mean_response_chars": 812
+    },
+    "correction": {
+     "questions": 10,
+     "answerable": 10,
+     "no_answer": 0,
+     "hit_at_1": 0.2,
+     "hit_at_6": 0.4,
+     "mrr": 0.283,
+     "newer_ranked_first": 0.2,
+     "median_total_ms": 13.0,
+     "p95_total_ms": 13.8,
+     "median_embedding_ms": 7.8,
+     "mean_response_chars": 692
+    },
+    "exact_identifier": {
+     "questions": 20,
+     "answerable": 20,
+     "no_answer": 0,
+     "hit_at_1": 0.9,
+     "hit_at_6": 0.9,
+     "mrr": 0.9,
+     "median_total_ms": 13.2,
+     "p95_total_ms": 14.3,
+     "median_embedding_ms": 7.8,
+     "mean_response_chars": 804
+    },
+    "exact_path": {
+     "questions": 15,
+     "answerable": 15,
+     "no_answer": 0,
+     "hit_at_1": 0.933,
+     "hit_at_6": 1.0,
+     "mrr": 0.967,
+     "median_total_ms": 6.4,
+     "p95_total_ms": 20.1,
+     "median_embedding_ms": 0.0,
+     "mean_response_chars": 840
+    },
+    "lang:en": {
+     "questions": 64,
+     "answerable": 57,
+     "no_answer": 7,
+     "hit_at_1": 0.561,
+     "hit_at_6": 0.579,
+     "mrr": 0.567,
+     "no_answer_false_result_rate": 0.0,
+     "newer_ranked_first": 0.333,
+     "median_total_ms": 13.2,
+     "p95_total_ms": 14.3,
+     "median_embedding_ms": 7.8,
+     "mean_response_chars": 645
+    },
+    "lang:fr": {
+     "questions": 86,
+     "answerable": 68,
+     "no_answer": 18,
+     "hit_at_1": 0.515,
+     "hit_at_6": 0.559,
+     "mrr": 0.537,
+     "no_answer_false_result_rate": 0.333,
+     "newer_ranked_first": 0.2,
+     "median_total_ms": 13.3,
+     "p95_total_ms": 14.6,
+     "median_embedding_ms": 7.9,
+     "mean_response_chars": 837
+    },
+    "no_answer_far": {
+     "questions": 5,
+     "answerable": 0,
+     "no_answer": 5,
+     "no_answer_false_result_rate": 0.0,
+     "median_total_ms": 13.0,
+     "p95_total_ms": 13.4,
+     "median_embedding_ms": 7.7,
+     "mean_response_chars": 374
+    },
+    "no_answer_near": {
+     "questions": 20,
+     "answerable": 0,
+     "no_answer": 20,
+     "no_answer_false_result_rate": 0.3,
+     "median_total_ms": 13.3,
+     "p95_total_ms": 19.7,
+     "median_embedding_ms": 7.8,
+     "mean_response_chars": 660
+    },
+    "paraphrase": {
+     "questions": 30,
+     "answerable": 30,
+     "no_answer": 0,
+     "hit_at_1": 0.033,
+     "hit_at_6": 0.033,
+     "mrr": 0.033,
+     "median_total_ms": 13.4,
+     "p95_total_ms": 14.6,
+     "median_embedding_ms": 8.0,
+     "mean_response_chars": 579
+    },
+    "project_name": {
+     "questions": 20,
+     "answerable": 20,
+     "no_answer": 0,
+     "hit_at_1": 0.75,
+     "hit_at_6": 0.75,
+     "mrr": 0.75,
+     "median_total_ms": 13.3,
+     "p95_total_ms": 14.3,
+     "median_embedding_ms": 7.8,
+     "mean_response_chars": 1039
+    },
+    "relation": {
+     "questions": 10,
+     "answerable": 10,
+     "no_answer": 0,
+     "hit_at_1": 0.2,
+     "hit_at_6": 0.2,
+     "mrr": 0.2,
+     "newer_ranked_first": 1.0,
+     "median_total_ms": 13.2,
+     "p95_total_ms": 13.7,
+     "median_embedding_ms": 7.8,
+     "mean_response_chars": 822
+    }
+   },
+   "observations": [
+    {
+     "question_id": "agent-q01",
+     "result_ids": [
+      "94241981-35e",
+      "e110adf9-c9b"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1010,
+     "embedding_calls": 1,
+     "embedding_ms": 8.134,
+     "total_ms": 13.536,
+     "error": null
+    },
+    {
+     "question_id": "agent-q02",
+     "result_ids": [
+      "c67b6c06-786",
+      "b0a5b339-7f9"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 900,
+     "embedding_calls": 1,
+     "embedding_ms": 6.559,
+     "total_ms": 11.742,
+     "error": null
+    },
+    {
+     "question_id": "agent-q03",
+     "result_ids": [
+      "4a613c95-6a2",
+      "bbdcfbfd-e06",
+      "c1d867e6-39b",
+      "4cd162be-2b3"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1830,
+     "embedding_calls": 1,
+     "embedding_ms": 7.747,
+     "total_ms": 13.498,
+     "error": null
+    },
+    {
+     "question_id": "agent-q04",
+     "result_ids": [
+      "c66b767c-5d7"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 550,
+     "embedding_calls": 1,
+     "embedding_ms": 7.848,
+     "total_ms": 13.362,
+     "error": null
+    },
+    {
+     "question_id": "agent-q05",
+     "result_ids": [
+      "f8bccbc9-b2b"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 629,
+     "embedding_calls": 1,
+     "embedding_ms": 9.052,
+     "total_ms": 14.285,
+     "error": null
+    },
+    {
+     "question_id": "agent-q06",
+     "result_ids": [
+      "e9618fb6-e60",
+      "8dbc1d58-ebe",
+      "40cbdb77-110",
+      "c1d867e6-39b",
+      "b6717a8a-b33",
+      "08903b88-bad"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2571,
+     "embedding_calls": 1,
+     "embedding_ms": 8.085,
+     "total_ms": 13.717,
+     "error": null
+    },
+    {
+     "question_id": "agent-q07",
+     "result_ids": [
+      "4a902796-a8c"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 560,
+     "embedding_calls": 1,
+     "embedding_ms": 7.799,
+     "total_ms": 13.3,
+     "error": null
+    },
+    {
+     "question_id": "agent-q08",
+     "result_ids": [
+      "e110adf9-c9b"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 658,
+     "embedding_calls": 1,
+     "embedding_ms": 8.077,
+     "total_ms": 13.237,
+     "error": null
+    },
+    {
+     "question_id": "agent-q09",
+     "result_ids": [
+      "7df34d25-3bf"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 563,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.406,
+     "error": null
+    },
+    {
+     "question_id": "agent-q10",
+     "result_ids": [
+      "bbdcfbfd-e06"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 596,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 5.774,
+     "error": null
+    },
+    {
+     "question_id": "agent-q11",
+     "result_ids": [
+      "19bc3e48-ecd"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 725,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 7.479,
+     "error": null
+    },
+    {
+     "question_id": "agent-q12",
+     "result_ids": [
+      "c3398126-6d7",
+      "597e184d-a8a",
+      "bcdd74e3-530",
+      "a0652c4a-c48"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2005,
+     "embedding_calls": 1,
+     "embedding_ms": 8.106,
+     "total_ms": 13.717,
+     "error": null
+    },
+    {
+     "question_id": "agent-q13",
+     "result_ids": [
+      "08903b88-bad"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 575,
+     "embedding_calls": 1,
+     "embedding_ms": 7.939,
+     "total_ms": 13.245,
+     "error": null
+    },
+    {
+     "question_id": "agent-q14",
+     "result_ids": [
+      "4a613c95-6a2"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 582,
+     "embedding_calls": 1,
+     "embedding_ms": 8.058,
+     "total_ms": 13.477,
+     "error": null
+    },
+    {
+     "question_id": "agent-q15",
+     "result_ids": [
+      "5a9e7c76-8f5"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 533,
+     "embedding_calls": 1,
+     "embedding_ms": 7.664,
+     "total_ms": 13.174,
+     "error": null
+    },
+    {
+     "question_id": "agent-q16",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.94,
+     "total_ms": 13.29,
+     "error": null
+    },
+    {
+     "question_id": "agent-q17",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.916,
+     "total_ms": 13.156,
+     "error": null
+    },
+    {
+     "question_id": "agent-q18",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.973,
+     "total_ms": 13.264,
+     "error": null
+    },
+    {
+     "question_id": "agent-q19",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.005,
+     "total_ms": 13.546,
+     "error": null
+    },
+    {
+     "question_id": "agent-q20",
+     "result_ids": [
+      "e6cc5024-77f"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 628,
+     "embedding_calls": 1,
+     "embedding_ms": 7.921,
+     "total_ms": 13.5,
+     "error": null
+    },
+    {
+     "question_id": "agent-q21",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.89,
+     "total_ms": 13.358,
+     "error": null
+    },
+    {
+     "question_id": "agent-q22",
+     "result_ids": [
+      "4a613c95-6a2"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 582,
+     "embedding_calls": 1,
+     "embedding_ms": 7.736,
+     "total_ms": 13.262,
+     "error": null
+    },
+    {
+     "question_id": "agent-q23",
+     "result_ids": [
+      "cb4806cb-f88",
+      "4a902796-a8c"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 865,
+     "embedding_calls": 1,
+     "embedding_ms": 7.8,
+     "total_ms": 13.213,
+     "error": null
+    },
+    {
+     "question_id": "agent-q24",
+     "result_ids": [
+      "3da93424-108",
+      "78f1fe6e-7e8"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 879,
+     "embedding_calls": 1,
+     "embedding_ms": 6.389,
+     "total_ms": 11.794,
+     "error": null
+    },
+    {
+     "question_id": "agent-q25",
+     "result_ids": [
+      "d9858690-b4b",
+      "12054c96-20f",
+      "4b1b34d0-28a"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1145,
+     "embedding_calls": 1,
+     "embedding_ms": 8.182,
+     "total_ms": 13.78,
+     "error": null
+    },
+    {
+     "question_id": "agent-q26",
+     "result_ids": [
+      "12054c96-20f",
+      "148b0a11-020",
+      "409fb299-801"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1269,
+     "embedding_calls": 1,
+     "embedding_ms": 8.341,
+     "total_ms": 14.251,
+     "error": null
+    },
+    {
+     "question_id": "agent-q27",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.687,
+     "total_ms": 12.716,
+     "error": null
+    },
+    {
+     "question_id": "agent-q28",
+     "result_ids": [
+      "1278d094-c65",
+      "aa99fca9-748",
+      "c66b767c-5d7"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1287,
+     "embedding_calls": 1,
+     "embedding_ms": 7.794,
+     "total_ms": 19.699,
+     "error": null
+    },
+    {
+     "question_id": "agent-q29",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.671,
+     "total_ms": 13.059,
+     "error": null
+    },
+    {
+     "question_id": "agent-q30",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.743,
+     "total_ms": 12.988,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q01",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.841,
+     "total_ms": 12.973,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q02",
+     "result_ids": [
+      "f2c85249-50f"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 497,
+     "embedding_calls": 1,
+     "embedding_ms": 7.683,
+     "total_ms": 13.385,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q03",
+     "result_ids": [
+      "5c702a2e-dfa",
+      "7b650c23-212"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 857,
+     "embedding_calls": 1,
+     "embedding_ms": 7.551,
+     "total_ms": 12.836,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q04",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.051,
+     "total_ms": 13.248,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q05",
+     "result_ids": [
+      "2601dee8-f85",
+      "fd963002-fe0"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1111,
+     "embedding_calls": 1,
+     "embedding_ms": 7.922,
+     "total_ms": 13.314,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q06",
+     "result_ids": [
+      "ebbb2e43-1ad"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 737,
+     "embedding_calls": 1,
+     "embedding_ms": 7.758,
+     "total_ms": 13.22,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q07",
+     "result_ids": [
+      "84c7b9c1-bb1"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 717,
+     "embedding_calls": 1,
+     "embedding_ms": 7.851,
+     "total_ms": 13.219,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q08",
+     "result_ids": [
+      "331d50b8-843"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 699,
+     "embedding_calls": 1,
+     "embedding_ms": 7.769,
+     "total_ms": 13.16,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q09",
+     "result_ids": [
+      "720023b2-6a2",
+      "64ecdd21-12d"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 1162,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 5.973,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q10",
+     "result_ids": [
+      "4ea7fdbe-571"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 647,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 5.858,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q11",
+     "result_ids": [
+      "438a18f1-ccc"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 619,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 5.849,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q12",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.989,
+     "total_ms": 13.513,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q13",
+     "result_ids": [
+      "498b02eb-10a"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 587,
+     "embedding_calls": 1,
+     "embedding_ms": 7.66,
+     "total_ms": 12.797,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q14",
+     "result_ids": [
+      "3d874346-4f8",
+      "cd117c58-a3d",
+      "b97fcec6-50e"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1318,
+     "embedding_calls": 1,
+     "embedding_ms": 7.806,
+     "total_ms": 13.157,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q15",
+     "result_ids": [
+      "b088e37e-007"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 508,
+     "embedding_calls": 1,
+     "embedding_ms": 8.207,
+     "total_ms": 13.599,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q16",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.969,
+     "total_ms": 13.542,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q17",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.81,
+     "total_ms": 12.869,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q18",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.7,
+     "total_ms": 14.573,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q19",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.983,
+     "total_ms": 13.275,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q20",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 9.247,
+     "total_ms": 14.471,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q21",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.089,
+     "total_ms": 13.411,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q22",
+     "result_ids": [
+      "1ad5cd4d-072"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 744,
+     "embedding_calls": 1,
+     "embedding_ms": 8.235,
+     "total_ms": 13.635,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q23",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.618,
+     "total_ms": 12.897,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q24",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.347,
+     "total_ms": 13.79,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q25",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.717,
+     "total_ms": 12.937,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q26",
+     "result_ids": [
+      "2449084e-724"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 550,
+     "embedding_calls": 1,
+     "embedding_ms": 7.961,
+     "total_ms": 13.159,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q27",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.78,
+     "total_ms": 13.364,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q28",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.024,
+     "total_ms": 13.685,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q29",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.956,
+     "total_ms": 13.225,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q30",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.548,
+     "total_ms": 12.668,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q01",
+     "result_ids": [
+      "1572f866-ffa",
+      "f369ef76-aac",
+      "f426f869-84b",
+      "4c4e9edb-e14"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2145,
+     "embedding_calls": 1,
+     "embedding_ms": 7.865,
+     "total_ms": 13.877,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q02",
+     "result_ids": [
+      "455b799e-2e4"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 538,
+     "embedding_calls": 1,
+     "embedding_ms": 8.435,
+     "total_ms": 13.626,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q03",
+     "result_ids": [
+      "2619dcf2-f9c",
+      "1572f866-ffa",
+      "1a19f8cd-839",
+      "3b93e60e-7d5"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1828,
+     "embedding_calls": 1,
+     "embedding_ms": 7.603,
+     "total_ms": 13.314,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q04",
+     "result_ids": [
+      "2cf6a9e1-e8c"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 696,
+     "embedding_calls": 1,
+     "embedding_ms": 7.968,
+     "total_ms": 13.772,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q05",
+     "result_ids": [
+      "82bf7929-9b3"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 569,
+     "embedding_calls": 1,
+     "embedding_ms": 7.726,
+     "total_ms": 13.023,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q06",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.725,
+     "total_ms": 12.893,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q07",
+     "result_ids": [
+      "4ae5e626-7ea"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 725,
+     "embedding_calls": 1,
+     "embedding_ms": 7.624,
+     "total_ms": 13.277,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q08",
+     "result_ids": [
+      "7dfa6060-15b"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 670,
+     "embedding_calls": 1,
+     "embedding_ms": 6.265,
+     "total_ms": 11.427,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q09",
+     "result_ids": [
+      "4a3707d2-df4"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 681,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.263,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q10",
+     "result_ids": [
+      "85bf4dcc-3f9"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 660,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 5.956,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q11",
+     "result_ids": [
+      "534ead41-18e",
+      "40463796-050",
+      "82bf7929-9b3"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1563,
+     "embedding_calls": 1,
+     "embedding_ms": 8.279,
+     "total_ms": 20.09,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q12",
+     "result_ids": [
+      "3b0ebecf-8bc"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 666,
+     "embedding_calls": 1,
+     "embedding_ms": 7.902,
+     "total_ms": 13.294,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q13",
+     "result_ids": [
+      "1a19f8cd-839"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 654,
+     "embedding_calls": 1,
+     "embedding_ms": 7.593,
+     "total_ms": 12.971,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q14",
+     "result_ids": [
+      "26010285-02e"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 562,
+     "embedding_calls": 1,
+     "embedding_ms": 7.901,
+     "total_ms": 13.159,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q15",
+     "result_ids": [
+      "0e589d7f-16f"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 667,
+     "embedding_calls": 1,
+     "embedding_ms": 9.205,
+     "total_ms": 14.612,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q16",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.635,
+     "total_ms": 14.155,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q17",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.633,
+     "total_ms": 13.713,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q18",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.955,
+     "total_ms": 13.581,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q19",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.006,
+     "total_ms": 13.458,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q20",
+     "result_ids": [
+      "f84e475b-f31",
+      "0c348b51-867"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1137,
+     "embedding_calls": 1,
+     "embedding_ms": 7.854,
+     "total_ms": 13.62,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q21",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.255,
+     "total_ms": 13.489,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q22",
+     "result_ids": [
+      "7e319034-84b"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 698,
+     "embedding_calls": 1,
+     "embedding_ms": 7.692,
+     "total_ms": 12.828,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q23",
+     "result_ids": [
+      "ac02b49f-15a",
+      "f84e475b-f31"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1252,
+     "embedding_calls": 1,
+     "embedding_ms": 7.778,
+     "total_ms": 13.312,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q24",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.986,
+     "total_ms": 13.132,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q25",
+     "result_ids": [
+      "13d9b145-c5c",
+      "c0fa6cd9-fe4"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 987,
+     "embedding_calls": 1,
+     "embedding_ms": 6.318,
+     "total_ms": 11.595,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q26",
+     "result_ids": [
+      "1572f866-ffa",
+      "2619dcf2-f9c",
+      "2cf6a9e1-e8c",
+      "f369ef76-aac",
+      "26010285-02e",
+      "bd5d6df5-560"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2999,
+     "embedding_calls": 1,
+     "embedding_ms": 7.775,
+     "total_ms": 13.436,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q27",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.576,
+     "total_ms": 12.596,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q28",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 9.546,
+     "total_ms": 14.593,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q29",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 6.292,
+     "total_ms": 11.593,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q30",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.689,
+     "total_ms": 13.05,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q01",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.782,
+     "total_ms": 13.715,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q02",
+     "result_ids": [
+      "800b7719-f9a",
+      "9e1d3349-ee3"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 992,
+     "embedding_calls": 1,
+     "embedding_ms": 7.486,
+     "total_ms": 12.733,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q03",
+     "result_ids": [
+      "03cbe550-025"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 614,
+     "embedding_calls": 1,
+     "embedding_ms": 7.686,
+     "total_ms": 12.966,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q04",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 9.104,
+     "total_ms": 14.297,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q05",
+     "result_ids": [
+      "357536ce-bf5"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 723,
+     "embedding_calls": 1,
+     "embedding_ms": 7.579,
+     "total_ms": 13.049,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q06",
+     "result_ids": [
+      "74976b3a-846"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 694,
+     "embedding_calls": 1,
+     "embedding_ms": 7.716,
+     "total_ms": 13.005,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q07",
+     "result_ids": [
+      "7bf17522-87f"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 660,
+     "embedding_calls": 1,
+     "embedding_ms": 7.782,
+     "total_ms": 13.169,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q08",
+     "result_ids": [
+      "482ea942-772"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 596,
+     "embedding_calls": 1,
+     "embedding_ms": 8.208,
+     "total_ms": 13.77,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q09",
+     "result_ids": [
+      "5791a32a-a19"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 622,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.408,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q10",
+     "result_ids": [
+      "129304d8-cd4"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 786,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.989,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q11",
+     "result_ids": [
+      "7d779614-fb8"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 737,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 7.287,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q12",
+     "result_ids": [
+      "92a53943-ee7",
+      "74976b3a-846"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1075,
+     "embedding_calls": 1,
+     "embedding_ms": 8.167,
+     "total_ms": 13.611,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q13",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.72,
+     "total_ms": 13.171,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q14",
+     "result_ids": [
+      "2159e618-0cc",
+      "fead8d74-c72"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1121,
+     "embedding_calls": 1,
+     "embedding_ms": 7.897,
+     "total_ms": 13.451,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q15",
+     "result_ids": [
+      "6643c27d-ec8"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 635,
+     "embedding_calls": 1,
+     "embedding_ms": 6.405,
+     "total_ms": 11.609,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q16",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.037,
+     "total_ms": 13.382,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q17",
+     "result_ids": [
+      "409fb299-801",
+      "19bc3e48-ecd",
+      "a8e0bc71-aa7"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1699,
+     "embedding_calls": 1,
+     "embedding_ms": 9.233,
+     "total_ms": 14.92,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q18",
+     "result_ids": [
+      "16bd93de-44c"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 786,
+     "embedding_calls": 1,
+     "embedding_ms": 8.549,
+     "total_ms": 14.187,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q19",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.102,
+     "total_ms": 13.288,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q20",
+     "result_ids": [
+      "e6cc5024-77f",
+      "91baa064-7e5",
+      "17df68a0-96b",
+      "7bf17522-87f"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2094,
+     "embedding_calls": 1,
+     "embedding_ms": 8.682,
+     "total_ms": 14.507,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q21",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.047,
+     "total_ms": 13.115,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q22",
+     "result_ids": [
+      "5cc7be82-7be"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 606,
+     "embedding_calls": 1,
+     "embedding_ms": 7.601,
+     "total_ms": 12.996,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q23",
+     "result_ids": [
+      "91baa064-7e5"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 786,
+     "embedding_calls": 1,
+     "embedding_ms": 7.673,
+     "total_ms": 13.425,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q24",
+     "result_ids": [
+      "2c5c5303-b7d",
+      "385dd37e-ca4"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1132,
+     "embedding_calls": 1,
+     "embedding_ms": 6.389,
+     "total_ms": 12.217,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q25",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.951,
+     "total_ms": 13.099,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q26",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.043,
+     "total_ms": 13.512,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q27",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.589,
+     "total_ms": 12.624,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q28",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.994,
+     "total_ms": 13.426,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q29",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 6.534,
+     "total_ms": 11.745,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q30",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.98,
+     "total_ms": 13.383,
+     "error": null
+    },
+    {
+     "question_id": "saas-q01",
+     "result_ids": [
+      "8344f5e8-808",
+      "268ff982-039",
+      "50c4eea8-4c5",
+      "bae5a167-9c7",
+      "f84e475b-f31",
+      "8e465967-ff3"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2983,
+     "embedding_calls": 1,
+     "embedding_ms": 7.791,
+     "total_ms": 13.334,
+     "error": null
+    },
+    {
+     "question_id": "saas-q02",
+     "result_ids": [
+      "32beaefb-9b5",
+      "58a026b2-f29",
+      "0f8b0b5a-a91",
+      "7342ec8b-ae2",
+      "00f0ee42-0af"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2439,
+     "embedding_calls": 1,
+     "embedding_ms": 6.218,
+     "total_ms": 12.18,
+     "error": null
+    },
+    {
+     "question_id": "saas-q03",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.766,
+     "total_ms": 12.785,
+     "error": null
+    },
+    {
+     "question_id": "saas-q04",
+     "result_ids": [
+      "8e465967-ff3",
+      "bae5a167-9c7"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1029,
+     "embedding_calls": 1,
+     "embedding_ms": 7.953,
+     "total_ms": 13.248,
+     "error": null
+    },
+    {
+     "question_id": "saas-q05",
+     "result_ids": [
+      "7a416e61-c86"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 679,
+     "embedding_calls": 1,
+     "embedding_ms": 7.733,
+     "total_ms": 12.899,
+     "error": null
+    },
+    {
+     "question_id": "saas-q06",
+     "result_ids": [
+      "984d6c3e-eb7",
+      "8344f5e8-808",
+      "8c47a48e-673"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1270,
+     "embedding_calls": 1,
+     "embedding_ms": 7.67,
+     "total_ms": 13.199,
+     "error": null
+    },
+    {
+     "question_id": "saas-q07",
+     "result_ids": [
+      "9ae6af5a-474"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 762,
+     "embedding_calls": 1,
+     "embedding_ms": 7.932,
+     "total_ms": 13.305,
+     "error": null
+    },
+    {
+     "question_id": "saas-q08",
+     "result_ids": [
+      "c0cd5488-05a"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 685,
+     "embedding_calls": 1,
+     "embedding_ms": 7.856,
+     "total_ms": 13.292,
+     "error": null
+    },
+    {
+     "question_id": "saas-q09",
+     "result_ids": [
+      "ad5e6878-882"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 659,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.583,
+     "error": null
+    },
+    {
+     "question_id": "saas-q10",
+     "result_ids": [
+      "bae5a167-9c7",
+      "0a3b5cf4-fc0"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1127,
+     "embedding_calls": 1,
+     "embedding_ms": 7.91,
+     "total_ms": 19.409,
+     "error": null
+    },
+    {
+     "question_id": "saas-q11",
+     "result_ids": [
+      "847da498-6a7",
+      "06c4df86-164",
+      "58a026b2-f29"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1446,
+     "embedding_calls": 1,
+     "embedding_ms": 7.824,
+     "total_ms": 19.961,
+     "error": null
+    },
+    {
+     "question_id": "saas-q12",
+     "result_ids": [
+      "409fb299-801",
+      "b211f5f3-bb7",
+      "19bc3e48-ecd"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1682,
+     "embedding_calls": 1,
+     "embedding_ms": 7.808,
+     "total_ms": 13.439,
+     "error": null
+    },
+    {
+     "question_id": "saas-q13",
+     "result_ids": [
+      "da3dc561-447"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 558,
+     "embedding_calls": 1,
+     "embedding_ms": 7.772,
+     "total_ms": 13.278,
+     "error": null
+    },
+    {
+     "question_id": "saas-q14",
+     "result_ids": [
+      "afbcdfe0-4da"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 632,
+     "embedding_calls": 1,
+     "embedding_ms": 7.967,
+     "total_ms": 13.255,
+     "error": null
+    },
+    {
+     "question_id": "saas-q15",
+     "result_ids": [
+      "942f17bd-929",
+      "0f8b0b5a-a91"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1126,
+     "embedding_calls": 1,
+     "embedding_ms": 7.91,
+     "total_ms": 13.147,
+     "error": null
+    },
+    {
+     "question_id": "saas-q16",
+     "result_ids": [
+      "533cb8b6-9a3",
+      "60b0861d-474",
+      "538a2f15-91a",
+      "28ff988d-dea",
+      "463dbba0-c30"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 2060,
+     "embedding_calls": 1,
+     "embedding_ms": 8.091,
+     "total_ms": 13.506,
+     "error": null
+    },
+    {
+     "question_id": "saas-q17",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.855,
+     "total_ms": 13.122,
+     "error": null
+    },
+    {
+     "question_id": "saas-q18",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.168,
+     "total_ms": 13.411,
+     "error": null
+    },
+    {
+     "question_id": "saas-q19",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.697,
+     "total_ms": 13.3,
+     "error": null
+    },
+    {
+     "question_id": "saas-q20",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.946,
+     "total_ms": 13.167,
+     "error": null
+    },
+    {
+     "question_id": "saas-q21",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.734,
+     "total_ms": 13.395,
+     "error": null
+    },
+    {
+     "question_id": "saas-q22",
+     "result_ids": [
+      "dd87d775-652",
+      "10658958-8e9",
+      "c0cd5488-05a",
+      "b25c3ede-787"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1943,
+     "embedding_calls": 1,
+     "embedding_ms": 7.765,
+     "total_ms": 13.69,
+     "error": null
+    },
+    {
+     "question_id": "saas-q23",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.871,
+     "total_ms": 13.22,
+     "error": null
+    },
+    {
+     "question_id": "saas-q24",
+     "result_ids": [
+      "28ff988d-dea",
+      "8344f5e8-808"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 910,
+     "embedding_calls": 1,
+     "embedding_ms": 7.596,
+     "total_ms": 12.911,
+     "error": null
+    },
+    {
+     "question_id": "saas-q25",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 8.006,
+     "total_ms": 13.378,
+     "error": null
+    },
+    {
+     "question_id": "saas-q26",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.92,
+     "total_ms": 13.152,
+     "error": null
+    },
+    {
+     "question_id": "saas-q27",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.889,
+     "total_ms": 13.244,
+     "error": null
+    },
+    {
+     "question_id": "saas-q28",
+     "result_ids": [
+      "f84e475b-f31"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 696,
+     "embedding_calls": 1,
+     "embedding_ms": 7.829,
+     "total_ms": 13.298,
+     "error": null
+    },
+    {
+     "question_id": "saas-q29",
+     "result_ids": [
+      "bae5a167-9c7",
+      "f84e475b-f31"
+     ],
+     "abstained": false,
+     "route": "hybrid",
+     "response_chars": 1160,
+     "embedding_calls": 1,
+     "embedding_ms": 7.777,
+     "total_ms": 13.53,
+     "error": null
+    },
+    {
+     "question_id": "saas-q30",
+     "result_ids": [],
+     "abstained": true,
+     "route": "hybrid",
+     "response_chars": 374,
+     "embedding_calls": 1,
+     "embedding_ms": 7.66,
+     "total_ms": 12.739,
+     "error": null
+    }
+   ]
+  },
+  "lexical": {
+   "metrics": {
+    "all": {
+     "questions": 150,
+     "answerable": 125,
+     "no_answer": 25,
+     "hit_at_1": 0.528,
+     "hit_at_6": 0.752,
+     "mrr": 0.608,
+     "no_answer_false_result_rate": 1.0,
+     "newer_ranked_first": 0.182,
+     "median_total_ms": 2.5,
+     "p95_total_ms": 6.3,
+     "median_embedding_ms": 0.0,
+     "mean_response_chars": 2605
+    },
+    "config_value": {
+     "questions": 20,
+     "answerable": 20,
+     "no_answer": 0,
+     "hit_at_1": 0.8,
+     "hit_at_6": 0.95,
+     "mrr": 0.85,
+     "median_total_ms": 2.5,
+     "p95_total_ms": 2.8,
+     "median_embedding_ms": 0.0,
+     "mean_response_chars": 2793
+    },
+    "correction": {
+     "questions": 10,
+     "answerable": 10,
+     "no_answer": 0,
+     "hit_at_1": 0.0,
+     "hit_at_6": 0.8,
+     "mrr": 0.303,
+     "newer_ranked_first": 0.1,
+     "median_total_ms": 2.4,
+     "p95_total_ms": 2.6,
+     "median_embedding_ms": 0.0,
+     "mean_response_chars": 2590
+    },
+    "exact_identifier": {
+     "questions": 20,
+     "answerable": 20,
+     "no_answer": 0,
+     "hit_at_1": 0.95,
+     "hit_at_6": 1.0,
+     "mrr": 0.975,
+     "median_total_ms": 2.5,
+     "p95_total_ms": 4.0,
+     "median_embedding_ms": 0.0,
+     "mean_response_chars": 2841
+    },
+    "exact_path": {
+     "questions": 15,
+     "answerable": 15,
+     "no_answer": 0,
+     "hit_at_1": 0.867,
+     "hit_at_6": 1.0,
+     "mrr": 0.933,
+     "median_total_ms": 6.1,
+     "p95_total_ms": 8.6,
+     "median_embedding_ms": 0.0,
+     "mean_response_chars": 1138
+    },
+    "lang:en": {
+     "questions": 64,
+     "answerable": 57,
+     "no_answer": 7,
+     "hit_at_1": 0.579,
+     "hit_at_6": 0.737,
+     "mrr": 0.634,
+     "no_answer_false_result_rate": 1.0,
+     "newer_ranked_first": 0.333,
+     "median_total_ms": 2.4,
+     "p95_total_ms": 6.1,
+     "median_embedding_ms": 0.0,
+     "mean_response_chars": 2581
+    },
+    "lang:fr": {
+     "questions": 86,
+     "answerable": 68,
+     "no_answer": 18,
+     "hit_at_1": 0.485,
+     "hit_at_6": 0.765,
+     "mrr": 0.587,
+     "no_answer_false_result_rate": 1.0,
+     "newer_ranked_first": 0.0,
+     "median_total_ms": 2.5,
+     "p95_total_ms": 6.3,
+     "median_embedding_ms": 0.0,
+     "mean_response_chars": 2623
+    },
+    "no_answer_far": {
+     "questions": 5,
+     "answerable": 0,
+     "no_answer": 5,
+     "no_answer_false_result_rate": 1.0,
+     "median_total_ms": 2.4,
+     "p95_total_ms": 2.6,
+     "median_embedding_ms": 0.0,
+     "mean_response_chars": 2940
+    },
+    "no_answer_near": {
+     "questions": 20,
+     "answerable": 0,
+     "no_answer": 20,
+     "no_answer_false_result_rate": 1.0,
+     "median_total_ms": 2.5,
+     "p95_total_ms": 15.3,
+     "median_embedding_ms": 0.0,
+     "mean_response_chars": 2620
+    },
+    "paraphrase": {
+     "questions": 30,
+     "answerable": 30,
+     "no_answer": 0,
+     "hit_at_1": 0.033,
+     "hit_at_6": 0.2,
+     "mrr": 0.089,
+     "median_total_ms": 2.5,
+     "p95_total_ms": 4.1,
+     "median_embedding_ms": 0.0,
+     "mean_response_chars": 2824
+    },
+    "project_name": {
+     "questions": 20,
+     "answerable": 20,
+     "no_answer": 0,
+     "hit_at_1": 0.8,
+     "hit_at_6": 1.0,
+     "mrr": 0.868,
+     "median_total_ms": 2.4,
+     "p95_total_ms": 45.4,
+     "median_embedding_ms": 0.0,
+     "mean_response_chars": 2712
+    },
+    "relation": {
+     "questions": 10,
+     "answerable": 10,
+     "no_answer": 0,
+     "hit_at_1": 0.1,
+     "hit_at_6": 0.6,
+     "mrr": 0.245,
+     "newer_ranked_first": 1.0,
+     "median_total_ms": 2.4,
+     "p95_total_ms": 2.7,
+     "median_embedding_ms": 0.0,
+     "mean_response_chars": 2902
+    }
+   },
+   "observations": [
+    {
+     "question_id": "agent-q01",
+     "result_ids": [
+      "e110adf9-c9b",
+      "94241981-35e",
+      "e65db3bc-7cf",
+      "4a902796-a8c",
+      "86f7daa3-d7f",
+      "cb4806cb-f88"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2490,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.526,
+     "error": null
+    },
+    {
+     "question_id": "agent-q02",
+     "result_ids": [
+      "c67b6c06-786",
+      "b0a5b339-7f9",
+      "3c9cc8fe-256",
+      "65a0d3f6-202",
+      "bb23dcbf-bf7",
+      "8e465967-ff3"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2359,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.32,
+     "error": null
+    },
+    {
+     "question_id": "agent-q03",
+     "result_ids": [
+      "4a613c95-6a2",
+      "bbdcfbfd-e06",
+      "c1d867e6-39b",
+      "6cc04dc9-15d",
+      "3c9cc8fe-256",
+      "bb23dcbf-bf7"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2470,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.359,
+     "error": null
+    },
+    {
+     "question_id": "agent-q04",
+     "result_ids": [
+      "c66b767c-5d7",
+      "83a10baa-1e2",
+      "1278d094-c65",
+      "7c9a7ed2-ab0",
+      "8e465967-ff3",
+      "32beaefb-9b5"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2834,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.355,
+     "error": null
+    },
+    {
+     "question_id": "agent-q05",
+     "result_ids": [
+      "f8bccbc9-b2b",
+      "357536ce-bf5",
+      "a864931e-c4c",
+      "c7f60656-ebc",
+      "36e9daa4-13e",
+      "b97fcec6-50e"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2933,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.447,
+     "error": null
+    },
+    {
+     "question_id": "agent-q06",
+     "result_ids": [
+      "e9618fb6-e60",
+      "b6717a8a-b33",
+      "08903b88-bad",
+      "8dbc1d58-ebe",
+      "a864931e-c4c",
+      "e5b76ec7-0f4"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2585,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.458,
+     "error": null
+    },
+    {
+     "question_id": "agent-q07",
+     "result_ids": [
+      "4a902796-a8c",
+      "94241981-35e",
+      "e110adf9-c9b",
+      "e65db3bc-7cf",
+      "86f7daa3-d7f",
+      "3c9cc8fe-256"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2604,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.288,
+     "error": null
+    },
+    {
+     "question_id": "agent-q08",
+     "result_ids": [
+      "e110adf9-c9b",
+      "4a902796-a8c",
+      "94241981-35e",
+      "e65db3bc-7cf",
+      "86f7daa3-d7f",
+      "d53be1ba-2f1"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2719,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.291,
+     "error": null
+    },
+    {
+     "question_id": "agent-q09",
+     "result_ids": [
+      "7df34d25-3bf"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 563,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.055,
+     "error": null
+    },
+    {
+     "question_id": "agent-q10",
+     "result_ids": [
+      "bbdcfbfd-e06"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 596,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 5.841,
+     "error": null
+    },
+    {
+     "question_id": "agent-q11",
+     "result_ids": [
+      "19bc3e48-ecd"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 725,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 5.853,
+     "error": null
+    },
+    {
+     "question_id": "agent-q12",
+     "result_ids": [
+      "c3398126-6d7",
+      "a0652c4a-c48",
+      "36de650e-1df",
+      "9214f13b-f8b",
+      "597e184d-a8a",
+      "521f487d-382"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2631,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.501,
+     "error": null
+    },
+    {
+     "question_id": "agent-q13",
+     "result_ids": [
+      "08903b88-bad",
+      "8dbc1d58-ebe",
+      "e9618fb6-e60",
+      "2e7880dc-c9b",
+      "1572f866-ffa",
+      "4ec8256c-9e2"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2649,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.557,
+     "error": null
+    },
+    {
+     "question_id": "agent-q14",
+     "result_ids": [
+      "597e184d-a8a",
+      "4cd162be-2b3",
+      "ab531fab-3f6",
+      "c1d867e6-39b",
+      "bbdcfbfd-e06",
+      "a0652c4a-c48"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2788,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.351,
+     "error": null
+    },
+    {
+     "question_id": "agent-q15",
+     "result_ids": [
+      "5a9e7c76-8f5",
+      "eeaa3037-f32",
+      "8dbc1d58-ebe",
+      "e9618fb6-e60",
+      "08903b88-bad",
+      "3c5bb8d6-423"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2468,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.465,
+     "error": null
+    },
+    {
+     "question_id": "agent-q16",
+     "result_ids": [
+      "01d57da4-107",
+      "c0fa6cd9-fe4",
+      "6cc04dc9-15d",
+      "4a563a69-c1d",
+      "13d9b145-c5c",
+      "3d874346-4f8"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2471,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.445,
+     "error": null
+    },
+    {
+     "question_id": "agent-q17",
+     "result_ids": [
+      "c40932a6-d4d",
+      "86f7daa3-d7f",
+      "50ce46ca-d29",
+      "3c5bb8d6-423",
+      "1379bc7d-48c",
+      "964b0e3e-1c6"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2460,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.385,
+     "error": null
+    },
+    {
+     "question_id": "agent-q18",
+     "result_ids": [
+      "2b6bfc01-529",
+      "bd553474-59f",
+      "d7991401-290",
+      "357536ce-bf5",
+      "822e4dc8-603",
+      "94241981-35e"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2951,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.625,
+     "error": null
+    },
+    {
+     "question_id": "agent-q19",
+     "result_ids": [
+      "e9576abe-34c",
+      "597e184d-a8a",
+      "69717be7-d6f",
+      "c3398126-6d7",
+      "f369ef76-aac",
+      "e54c02e6-532"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3128,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.632,
+     "error": null
+    },
+    {
+     "question_id": "agent-q20",
+     "result_ids": [
+      "e6cc5024-77f",
+      "5c377ba4-06f",
+      "50c4eea8-4c5",
+      "4ee6cf10-036",
+      "800b7719-f9a",
+      "964b0e3e-1c6"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2692,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.653,
+     "error": null
+    },
+    {
+     "question_id": "agent-q21",
+     "result_ids": [
+      "c1d867e6-39b",
+      "e65db3bc-7cf",
+      "24ba24aa-eca",
+      "8467acdf-c80",
+      "75099e5a-0b6",
+      "84719e63-f05"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2538,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.448,
+     "error": null
+    },
+    {
+     "question_id": "agent-q22",
+     "result_ids": [
+      "4a613c95-6a2",
+      "6cc04dc9-15d",
+      "bbdcfbfd-e06",
+      "ce0ff427-44a",
+      "19bc3e48-ecd",
+      "d8c0d869-32e"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2774,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.671,
+     "error": null
+    },
+    {
+     "question_id": "agent-q23",
+     "result_ids": [
+      "cb4806cb-f88",
+      "4a902796-a8c",
+      "c7054333-10f",
+      "d53be1ba-2f1",
+      "94241981-35e",
+      "e110adf9-c9b"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2576,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.362,
+     "error": null
+    },
+    {
+     "question_id": "agent-q24",
+     "result_ids": [
+      "3da93424-108",
+      "78f1fe6e-7e8",
+      "39cb96bb-600",
+      "6ba635b7-b0f",
+      "1e224827-3e3",
+      "9a04fcd9-739"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2396,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.581,
+     "error": null
+    },
+    {
+     "question_id": "agent-q25",
+     "result_ids": [
+      "12054c96-20f",
+      "d9858690-b4b",
+      "4b1b34d0-28a",
+      "36de650e-1df",
+      "409fb299-801",
+      "148b0a11-020"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2229,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.428,
+     "error": null
+    },
+    {
+     "question_id": "agent-q26",
+     "result_ids": [
+      "148b0a11-020",
+      "12054c96-20f",
+      "36de650e-1df",
+      "a0652c4a-c48",
+      "294edc4d-71e",
+      "9214f13b-f8b"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2537,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.491,
+     "error": null
+    },
+    {
+     "question_id": "agent-q27",
+     "result_ids": [
+      "08903b88-bad",
+      "bcdd74e3-530",
+      "0c348b51-867",
+      "58a026b2-f29",
+      "cd117c58-a3d",
+      "06c4df86-164"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2753,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.471,
+     "error": null
+    },
+    {
+     "question_id": "agent-q28",
+     "result_ids": [
+      "aa99fca9-748",
+      "1278d094-c65",
+      "c66b767c-5d7",
+      "cd117c58-a3d",
+      "84c7b9c1-bb1",
+      "e1e9edbc-361"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2674,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 10.458,
+     "error": null
+    },
+    {
+     "question_id": "agent-q29",
+     "result_ids": [
+      "a54de112-98b",
+      "3c9cc8fe-256",
+      "4ea7fdbe-571",
+      "e1e9edbc-361",
+      "08903b88-bad",
+      "e9576abe-34c"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2834,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.414,
+     "error": null
+    },
+    {
+     "question_id": "agent-q30",
+     "result_ids": [
+      "13d9b145-c5c",
+      "a9c5e5cc-aeb",
+      "c40932a6-d4d",
+      "50c4eea8-4c5",
+      "58aeeb8d-bb8",
+      "f84e475b-f31"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3195,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.597,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q01",
+     "result_ids": [
+      "e110adf9-c9b",
+      "aa7d4723-896",
+      "b5a7a3e7-255",
+      "de705610-33c",
+      "438a18f1-ccc",
+      "35982f48-ebe"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3156,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.49,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q02",
+     "result_ids": [
+      "f2c85249-50f",
+      "c2c34787-487",
+      "1b4ae957-30c",
+      "1379bc7d-48c",
+      "1bb61e7c-3d0",
+      "d20e05ed-320"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2492,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.413,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q03",
+     "result_ids": [
+      "5c702a2e-dfa",
+      "7b650c23-212",
+      "3d874346-4f8",
+      "cd117c58-a3d",
+      "84c7b9c1-bb1",
+      "9e1d3349-ee3"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2555,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.394,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q04",
+     "result_ids": [
+      "43c0691e-3bd",
+      "17df68a0-96b",
+      "c4e46527-45c",
+      "08d0bece-d96",
+      "8467acdf-c80",
+      "aa48d239-86e"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2493,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.339,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q05",
+     "result_ids": [
+      "2601dee8-f85",
+      "fd963002-fe0",
+      "c1f66392-bc4",
+      "44499698-399",
+      "877c0cb1-2d9",
+      "40463796-050"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3239,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.71,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q06",
+     "result_ids": [
+      "ebbb2e43-1ad",
+      "4ae5e626-7ea",
+      "b211f5f3-bb7",
+      "bc1c6d1c-8bb",
+      "a8e0bc71-aa7",
+      "c7f60656-ebc"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3453,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.603,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q07",
+     "result_ids": [
+      "84c7b9c1-bb1",
+      "69dcb106-90a",
+      "b97fcec6-50e",
+      "cd117c58-a3d",
+      "a864931e-c4c",
+      "5c702a2e-dfa"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2690,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.376,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q08",
+     "result_ids": [
+      "331d50b8-843",
+      "db1b62fb-b46",
+      "16bd93de-44c",
+      "f2c85249-50f",
+      "08ae184d-0f2",
+      "bbdcfbfd-e06"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2803,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.496,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q09",
+     "result_ids": [
+      "720023b2-6a2",
+      "64ecdd21-12d"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 1162,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.009,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q10",
+     "result_ids": [
+      "4ea7fdbe-571"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 647,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.055,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q11",
+     "result_ids": [
+      "438a18f1-ccc"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 619,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.145,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q12",
+     "result_ids": [
+      "c0fa6cd9-fe4",
+      "a0652c4a-c48",
+      "5cc7be82-7be",
+      "40cbdb77-110",
+      "c80b9704-f30",
+      "f84e475b-f31"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2722,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.514,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q13",
+     "result_ids": [
+      "498b02eb-10a",
+      "ef934518-aa6",
+      "08d0bece-d96",
+      "713921bd-3a2",
+      "38b6c258-b8f",
+      "b25c3ede-787"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2308,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.412,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q14",
+     "result_ids": [
+      "3d874346-4f8",
+      "b97fcec6-50e",
+      "7b650c23-212",
+      "cd117c58-a3d",
+      "84c7b9c1-bb1",
+      "b0a5b339-7f9"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2607,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.33,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q15",
+     "result_ids": [
+      "b088e37e-007",
+      "f5dbd732-abe",
+      "7dfa6060-15b",
+      "75dd2704-534",
+      "1ad5cd4d-072",
+      "966977e5-7c9"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3014,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.492,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q16",
+     "result_ids": [
+      "58aeeb8d-bb8",
+      "8467acdf-c80",
+      "64ecdd21-12d",
+      "4c00e67a-d2e",
+      "37c235cb-18c",
+      "4ee6cf10-036"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3190,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.405,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q17",
+     "result_ids": [
+      "877c0cb1-2d9",
+      "d7991401-290",
+      "791fb651-d58",
+      "0a3b5cf4-fc0",
+      "f2d5f4bc-04d",
+      "e3507759-616"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3139,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.42,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q18",
+     "result_ids": [
+      "db1b62fb-b46",
+      "4a563a69-c1d",
+      "2b6bfc01-529",
+      "822e4dc8-603",
+      "75dd2704-534",
+      "de705610-33c"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2967,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.595,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q19",
+     "result_ids": [
+      "ce0ff427-44a",
+      "c98ae084-db9",
+      "e5eb2e43-9d2",
+      "85bf4dcc-3f9",
+      "a5c18530-caa",
+      "5d6fd7ca-392"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2776,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.366,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q20",
+     "result_ids": [
+      "9aca4881-565",
+      "f2d5f4bc-04d",
+      "ef1cfd81-ee0",
+      "fab4e758-b83",
+      "de705610-33c",
+      "e0cbb86d-4fc"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2950,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.577,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q21",
+     "result_ids": [
+      "9214f13b-f8b",
+      "2449084e-724",
+      "7df34d25-3bf",
+      "148b0a11-020",
+      "1572f866-ffa",
+      "f0b4a40a-a91"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2626,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.311,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q22",
+     "result_ids": [
+      "4ea7fdbe-571",
+      "eeaa3037-f32",
+      "498b02eb-10a",
+      "5791a32a-a19",
+      "1ad5cd4d-072",
+      "56f72b73-e9d"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2797,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.493,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q23",
+     "result_ids": [
+      "b6d2bf4f-ddb",
+      "ed89fe38-c89",
+      "2b3b4e3a-1d8",
+      "2435df60-e8a",
+      "995f7934-a4f",
+      "7e319034-84b"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2849,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.24,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q24",
+     "result_ids": [
+      "3bc76db9-ac3",
+      "482ea942-772",
+      "0c3c31c2-0a3",
+      "fd963002-fe0",
+      "ea3a64c8-58f",
+      "c1f66392-bc4"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2748,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.649,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q25",
+     "result_ids": [
+      "294edc4d-71e",
+      "fead8d74-c72",
+      "0a3b5cf4-fc0",
+      "9e1d3349-ee3",
+      "f2d5f4bc-04d",
+      "f2c85249-50f"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2740,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.381,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q26",
+     "result_ids": [
+      "2449084e-724",
+      "538a2f15-91a",
+      "61e11d5d-5fb",
+      "a0652c4a-c48",
+      "b5a7a3e7-255",
+      "c2c34787-487"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2788,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.443,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q27",
+     "result_ids": [
+      "08d0bece-d96",
+      "35982f48-ebe",
+      "d20e05ed-320",
+      "331d50b8-843",
+      "5791a32a-a19",
+      "69dcb106-90a"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2848,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.612,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q28",
+     "result_ids": [
+      "7b650c23-212",
+      "b93e988f-36c",
+      "5c702a2e-dfa",
+      "4b4763d6-6d8",
+      "35982f48-ebe",
+      "268ff982-039"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2831,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.55,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q29",
+     "result_ids": [
+      "34f4782a-7af",
+      "41b4dba8-9d1",
+      "bd5d6df5-560",
+      "877c0cb1-2d9",
+      "cd117c58-a3d",
+      "9ae6af5a-474"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3033,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.432,
+     "error": null
+    },
+    {
+     "question_id": "desktop-q30",
+     "result_ids": [
+      "c3398126-6d7",
+      "a864931e-c4c",
+      "9121a915-fc9",
+      "9214f13b-f8b",
+      "bcdd74e3-530",
+      "1278d094-c65"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2537,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.275,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q01",
+     "result_ids": [
+      "1572f866-ffa",
+      "455b799e-2e4",
+      "5791a32a-a19",
+      "3b93e60e-7d5",
+      "e110adf9-c9b",
+      "1a19f8cd-839"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2727,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.49,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q02",
+     "result_ids": [
+      "455b799e-2e4",
+      "1572f866-ffa",
+      "f2015280-ea6",
+      "8e465967-ff3",
+      "32beaefb-9b5",
+      "9aca4881-565"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2494,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.354,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q03",
+     "result_ids": [
+      "2619dcf2-f9c",
+      "1a19f8cd-839",
+      "1572f866-ffa",
+      "3b93e60e-7d5",
+      "2352a9b8-b35",
+      "c0fa6cd9-fe4"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2582,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.45,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q04",
+     "result_ids": [
+      "2cf6a9e1-e8c",
+      "2619dcf2-f9c",
+      "146f2df5-3d7",
+      "3b93e60e-7d5",
+      "1572f866-ffa",
+      "1a19f8cd-839"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2687,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.315,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q05",
+     "result_ids": [
+      "82bf7929-9b3",
+      "534ead41-18e",
+      "2619dcf2-f9c",
+      "5791a32a-a19",
+      "69717be7-d6f",
+      "1a19f8cd-839"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2819,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.369,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q06",
+     "result_ids": [
+      "b8f533d2-1be",
+      "713921bd-3a2",
+      "f57cea07-4b3",
+      "b63c845c-aec",
+      "1379bc7d-48c",
+      "c80b9704-f30"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2498,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.533,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q07",
+     "result_ids": [
+      "4ae5e626-7ea",
+      "ebbb2e43-1ad",
+      "bd5d6df5-560",
+      "729aa65b-b25",
+      "c7f60656-ebc",
+      "331d50b8-843"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3539,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.529,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q08",
+     "result_ids": [
+      "7dfa6060-15b",
+      "34c4d470-33d",
+      "06c4df86-164",
+      "0c348b51-867",
+      "fd963002-fe0",
+      "e3507759-616"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2815,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.339,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q09",
+     "result_ids": [
+      "4a3707d2-df4"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 681,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 5.816,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q10",
+     "result_ids": [
+      "85bf4dcc-3f9"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 660,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.263,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q11",
+     "result_ids": [
+      "534ead41-18e",
+      "40463796-050",
+      "82bf7929-9b3",
+      "2619dcf2-f9c",
+      "4ced1f99-5ba",
+      "2352a9b8-b35"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2824,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 8.573,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q12",
+     "result_ids": [
+      "3b0ebecf-8bc",
+      "a0652c4a-c48",
+      "75099e5a-0b6",
+      "521f487d-382",
+      "6f1f7491-dd3",
+      "498b02eb-10a"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2663,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.429,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q13",
+     "result_ids": [
+      "1a19f8cd-839",
+      "f369ef76-aac",
+      "fbd035bb-6b8",
+      "c3398126-6d7",
+      "1572f866-ffa",
+      "3bc76db9-ac3"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2809,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.342,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q14",
+     "result_ids": [
+      "26010285-02e",
+      "1572f866-ffa",
+      "6f1f7491-dd3",
+      "bd5d6df5-560",
+      "afbcdfe0-4da",
+      "357536ce-bf5"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2884,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.505,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q15",
+     "result_ids": [
+      "0e589d7f-16f",
+      "f426f869-84b",
+      "e3ecc551-47b",
+      "44499698-399",
+      "7ed9b00f-007",
+      "3b0ebecf-8bc"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3243,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.472,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q16",
+     "result_ids": [
+      "bcdd74e3-530",
+      "847da498-6a7",
+      "c2c34787-487",
+      "2cf6a9e1-e8c",
+      "bd553474-59f",
+      "bd5d6df5-560"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3272,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.584,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q17",
+     "result_ids": [
+      "3bc76db9-ac3",
+      "d7991401-290",
+      "77314582-dec",
+      "791fb651-d58",
+      "4cd162be-2b3",
+      "2b6bfc01-529"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2835,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.436,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q18",
+     "result_ids": [
+      "995f7934-a4f",
+      "bd5d6df5-560",
+      "ef1cfd81-ee0",
+      "964b0e3e-1c6",
+      "01d57da4-107",
+      "597e184d-a8a"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2977,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.465,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q19",
+     "result_ids": [
+      "c40932a6-d4d",
+      "f2015280-ea6",
+      "3b0ebecf-8bc",
+      "bd5d6df5-560"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 1995,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 4.118,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q20",
+     "result_ids": [
+      "f84e475b-f31",
+      "0c348b51-867",
+      "35982f48-ebe",
+      "bd430e4d-a3f",
+      "146f2df5-3d7",
+      "75dd2704-534"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3008,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.527,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q21",
+     "result_ids": [
+      "b63c845c-aec",
+      "c40932a6-d4d",
+      "36e9daa4-13e",
+      "2b3b4e3a-1d8",
+      "73c29442-5d4"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2183,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 4.365,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q22",
+     "result_ids": [
+      "7e319034-84b",
+      "4ced1f99-5ba",
+      "f426f869-84b",
+      "a8bc70cd-5f7",
+      "40463796-050",
+      "1572f866-ffa"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3234,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.402,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q23",
+     "result_ids": [
+      "d8c0d869-32e",
+      "ce0ff427-44a",
+      "afbcdfe0-4da",
+      "ac02b49f-15a",
+      "77314582-dec",
+      "17df68a0-96b"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2778,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.358,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q24",
+     "result_ids": [
+      "c6fb2b4e-76d",
+      "ef934518-aa6",
+      "a0652c4a-c48",
+      "3b93e60e-7d5",
+      "7ed9b00f-007",
+      "0f8b0b5a-a91"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2605,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.405,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q25",
+     "result_ids": [
+      "c0fa6cd9-fe4",
+      "13d9b145-c5c",
+      "2619dcf2-f9c",
+      "1572f866-ffa",
+      "2cf6a9e1-e8c",
+      "e0cbb86d-4fc"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2638,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.4,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q26",
+     "result_ids": [
+      "1572f866-ffa",
+      "b8788d5c-855",
+      "1a19f8cd-839",
+      "2619dcf2-f9c",
+      "455b799e-2e4",
+      "2352a9b8-b35"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2603,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.688,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q27",
+     "result_ids": [
+      "9121a915-fc9",
+      "2b6bfc01-529"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 927,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 4.212,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q28",
+     "result_ids": [
+      "36de650e-1df",
+      "25e6f64b-602",
+      "e5eb2e43-9d2",
+      "3da93424-108",
+      "78f1fe6e-7e8",
+      "12054c96-20f"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2362,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.306,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q29",
+     "result_ids": [
+      "f84e475b-f31",
+      "c67b6c06-786",
+      "34f4782a-7af",
+      "3c9cc8fe-256",
+      "b0a5b339-7f9",
+      "bb23dcbf-bf7"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2567,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 15.35,
+     "error": null
+    },
+    {
+     "question_id": "gamedev-q30",
+     "result_ids": [
+      "d20e05ed-320",
+      "35982f48-ebe",
+      "5791a32a-a19",
+      "a0652c4a-c48",
+      "e6cc5024-77f",
+      "50c4eea8-4c5"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2934,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.443,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q01",
+     "result_ids": [
+      "9e1d3349-ee3",
+      "fab4e758-b83",
+      "5791a32a-a19",
+      "0c348b51-867",
+      "bb9d484e-e4e",
+      "e1e9edbc-361"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2906,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.596,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q02",
+     "result_ids": [
+      "800b7719-f9a",
+      "9e1d3349-ee3",
+      "cba3483f-1c2",
+      "64f25d24-c56",
+      "ad5e6878-882",
+      "8c631d14-0b3"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2828,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.362,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q03",
+     "result_ids": [
+      "03cbe550-025",
+      "129304d8-cd4",
+      "7c9a7ed2-ab0",
+      "9e1d3349-ee3",
+      "294edc4d-71e",
+      "2159e618-0cc"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3025,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.475,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q04",
+     "result_ids": [
+      "6cd4fd65-ec1",
+      "9e1d3349-ee3",
+      "24ba24aa-eca",
+      "ef934518-aa6",
+      "3b0ebecf-8bc",
+      "35982f48-ebe"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2868,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 45.375,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q05",
+     "result_ids": [
+      "357536ce-bf5",
+      "afbcdfe0-4da",
+      "e54c02e6-532",
+      "791fb651-d58",
+      "c3398126-6d7",
+      "fab4e758-b83"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3007,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.581,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q06",
+     "result_ids": [
+      "fab4e758-b83",
+      "83a10baa-1e2",
+      "146f2df5-3d7",
+      "aa7d4723-896",
+      "357536ce-bf5",
+      "74976b3a-846"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3338,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.582,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q07",
+     "result_ids": [
+      "7bf17522-87f",
+      "f2015280-ea6",
+      "c3f9f174-9e1"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 1545,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 3.996,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q08",
+     "result_ids": [
+      "482ea942-772",
+      "6d0a3ad9-921",
+      "56f72b73-e9d",
+      "1b4ae957-30c",
+      "e722e2e1-733",
+      "0b6325e1-7ee"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2787,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.466,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q09",
+     "result_ids": [
+      "5791a32a-a19"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 622,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.14,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q10",
+     "result_ids": [
+      "129304d8-cd4"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 786,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.045,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q11",
+     "result_ids": [
+      "7d779614-fb8"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 737,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.316,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q12",
+     "result_ids": [
+      "92a53943-ee7",
+      "76adcecc-0b2",
+      "398c15ef-a1e",
+      "78f1fe6e-7e8",
+      "6cd4fd65-ec1",
+      "f84e475b-f31"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2705,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.778,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q13",
+     "result_ids": [
+      "e9b734ba-9d3",
+      "538a2f15-91a",
+      "6cc04dc9-15d",
+      "6cd4fd65-ec1",
+      "35982f48-ebe",
+      "705fbbc3-136"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3039,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.372,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q14",
+     "result_ids": [
+      "2159e618-0cc",
+      "fead8d74-c72",
+      "294edc4d-71e",
+      "2a6e9596-8d5",
+      "c2d71bb1-490",
+      "d02c87c7-a88"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2858,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.452,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q15",
+     "result_ids": [
+      "6643c27d-ec8",
+      "bbeab30f-3f1",
+      "294edc4d-71e",
+      "fead8d74-c72",
+      "54c8193b-a35",
+      "50ce09d5-c67"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2492,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.426,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q16",
+     "result_ids": [
+      "9121a915-fc9",
+      "c3398126-6d7",
+      "ad5e6878-882",
+      "a864931e-c4c",
+      "ef1cfd81-ee0",
+      "b8f533d2-1be"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2656,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.578,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q17",
+     "result_ids": [
+      "409fb299-801",
+      "19bc3e48-ecd",
+      "a8e0bc71-aa7",
+      "75dd2704-534",
+      "e6cc5024-77f",
+      "bd430e4d-a3f"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3129,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.918,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q18",
+     "result_ids": [
+      "16bd93de-44c",
+      "bd5d6df5-560",
+      "847da498-6a7",
+      "800b7719-f9a",
+      "a8e0bc71-aa7",
+      "f84e475b-f31"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3417,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.671,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q19",
+     "result_ids": [
+      "7bf17522-87f",
+      "f2015280-ea6",
+      "9933af65-c06",
+      "0ebc5eb5-9e0",
+      "4ee6cf10-036",
+      "0c348b51-867"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2587,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.345,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q20",
+     "result_ids": [
+      "91baa064-7e5",
+      "e6cc5024-77f",
+      "17df68a0-96b",
+      "7bf17522-87f",
+      "9933af65-c06",
+      "bd553474-59f"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2904,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.599,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q21",
+     "result_ids": [
+      "5791a32a-a19",
+      "17df68a0-96b",
+      "eeaa3037-f32",
+      "08ae184d-0f2",
+      "1ad5cd4d-072",
+      "12054c96-20f"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2675,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.418,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q22",
+     "result_ids": [
+      "5cc7be82-7be",
+      "ce0ff427-44a",
+      "f84e475b-f31",
+      "385dd37e-ca4",
+      "3684b756-b85",
+      "76adcecc-0b2"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2674,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.506,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q23",
+     "result_ids": [
+      "91baa064-7e5",
+      "5791a32a-a19",
+      "bb9d484e-e4e",
+      "fab4e758-b83",
+      "7bf17522-87f",
+      "e9576abe-34c"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3232,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.413,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q24",
+     "result_ids": [
+      "385dd37e-ca4",
+      "2c5c5303-b7d",
+      "bec607b7-18b",
+      "5cc7be82-7be",
+      "4e5eb56c-143",
+      "3da93424-108"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2586,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.32,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q25",
+     "result_ids": [
+      "aa7d4723-896",
+      "e1e9edbc-361",
+      "1216bd29-2e7",
+      "bb9d484e-e4e",
+      "08ae184d-0f2",
+      "3684b756-b85"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2666,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.325,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q26",
+     "result_ids": [
+      "409fb299-801",
+      "3c5bb8d6-423",
+      "5791a32a-a19",
+      "a0652c4a-c48",
+      "4a563a69-c1d",
+      "e6cc5024-77f"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2624,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.522,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q27",
+     "result_ids": [
+      "50ce46ca-d29",
+      "2a6e9596-8d5",
+      "38b6c258-b8f",
+      "8378f669-6aa",
+      "eeaa3037-f32",
+      "b087ac9f-d76"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2561,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.433,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q28",
+     "result_ids": [
+      "f84e475b-f31",
+      "4c00e67a-d2e",
+      "d20e05ed-320",
+      "c67b6c06-786",
+      "bd553474-59f",
+      "d7991401-290"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2804,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.433,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q29",
+     "result_ids": [
+      "521f487d-382",
+      "32beaefb-9b5",
+      "3b0ebecf-8bc",
+      "85bf4dcc-3f9",
+      "cd117c58-a3d",
+      "69dcb106-90a"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2891,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.5,
+     "error": null
+    },
+    {
+     "question_id": "homelab-q30",
+     "result_ids": [
+      "93eafbdf-ced",
+      "aa99fca9-748",
+      "0a13e98e-05a",
+      "5c377ba4-06f",
+      "50c4eea8-4c5",
+      "5791a32a-a19"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3016,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.435,
+     "error": null
+    },
+    {
+     "question_id": "saas-q01",
+     "result_ids": [
+      "35982f48-ebe",
+      "268ff982-039",
+      "8344f5e8-808",
+      "a0652c4a-c48",
+      "7c9a7ed2-ab0",
+      "bbeab30f-3f1"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2965,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.607,
+     "error": null
+    },
+    {
+     "question_id": "saas-q02",
+     "result_ids": [
+      "32beaefb-9b5",
+      "942f17bd-929",
+      "0f8b0b5a-a91",
+      "58a026b2-f29",
+      "7342ec8b-ae2",
+      "8e465967-ff3"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2987,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.51,
+     "error": null
+    },
+    {
+     "question_id": "saas-q03",
+     "result_ids": [
+      "bb52c3f5-c09",
+      "ad5e6878-882",
+      "4ede78dc-a14",
+      "8c47a48e-673",
+      "8344f5e8-808",
+      "984d6c3e-eb7"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2392,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.264,
+     "error": null
+    },
+    {
+     "question_id": "saas-q04",
+     "result_ids": [
+      "8e465967-ff3",
+      "bae5a167-9c7",
+      "28403127-72f",
+      "0a3b5cf4-fc0",
+      "37c235cb-18c",
+      "0ebc5eb5-9e0"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2938,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.415,
+     "error": null
+    },
+    {
+     "question_id": "saas-q05",
+     "result_ids": [
+      "7a416e61-c86",
+      "19bc3e48-ecd",
+      "da3dc561-447",
+      "409fb299-801",
+      "e3507759-616",
+      "b211f5f3-bb7"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3016,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.418,
+     "error": null
+    },
+    {
+     "question_id": "saas-q06",
+     "result_ids": [
+      "984d6c3e-eb7",
+      "8c47a48e-673",
+      "8344f5e8-808",
+      "a8bc70cd-5f7",
+      "4ede78dc-a14",
+      "0ebc5eb5-9e0"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2473,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.379,
+     "error": null
+    },
+    {
+     "question_id": "saas-q07",
+     "result_ids": [
+      "9ae6af5a-474",
+      "a79cf4af-0c1",
+      "f0b4a40a-a91",
+      "c2c34787-487",
+      "fab4e758-b83",
+      "c7f60656-ebc"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3118,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.46,
+     "error": null
+    },
+    {
+     "question_id": "saas-q08",
+     "result_ids": [
+      "c0cd5488-05a",
+      "c7f60656-ebc",
+      "34c4d470-33d",
+      "d02c87c7-a88",
+      "0c348b51-867",
+      "00f0ee42-0af"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2832,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.604,
+     "error": null
+    },
+    {
+     "question_id": "saas-q09",
+     "result_ids": [
+      "ad5e6878-882"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 659,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 6.097,
+     "error": null
+    },
+    {
+     "question_id": "saas-q10",
+     "result_ids": [
+      "0a3b5cf4-fc0",
+      "bae5a167-9c7",
+      "4ede78dc-a14",
+      "984d6c3e-eb7",
+      "37c235cb-18c",
+      "58a026b2-f29"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2854,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 8.607,
+     "error": null
+    },
+    {
+     "question_id": "saas-q11",
+     "result_ids": [
+      "847da498-6a7",
+      "06c4df86-164",
+      "a8bc70cd-5f7",
+      "ac02b49f-15a",
+      "c40932a6-d4d",
+      "afbcdfe0-4da"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2937,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 8.478,
+     "error": null
+    },
+    {
+     "question_id": "saas-q12",
+     "result_ids": [
+      "409fb299-801",
+      "b211f5f3-bb7",
+      "40463796-050",
+      "e3507759-616",
+      "ef1cfd81-ee0",
+      "1379bc7d-48c"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2982,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.622,
+     "error": null
+    },
+    {
+     "question_id": "saas-q13",
+     "result_ids": [
+      "da3dc561-447",
+      "e82ef346-96a",
+      "19bc3e48-ecd",
+      "95f678ce-248",
+      "7a416e61-c86",
+      "409fb299-801"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2870,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.444,
+     "error": null
+    },
+    {
+     "question_id": "saas-q14",
+     "result_ids": [
+      "afbcdfe0-4da",
+      "ac02b49f-15a",
+      "93eafbdf-ced",
+      "ea3a64c8-58f",
+      "a8bc70cd-5f7",
+      "847da498-6a7"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3071,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.428,
+     "error": null
+    },
+    {
+     "question_id": "saas-q15",
+     "result_ids": [
+      "942f17bd-929",
+      "0f8b0b5a-a91",
+      "32beaefb-9b5",
+      "58a026b2-f29",
+      "7342ec8b-ae2",
+      "c7f60656-ebc"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3053,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.487,
+     "error": null
+    },
+    {
+     "question_id": "saas-q16",
+     "result_ids": [
+      "bae5a167-9c7",
+      "bd553474-59f",
+      "7342ec8b-ae2",
+      "533cb8b6-9a3",
+      "f84e475b-f31",
+      "8378f669-6aa"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3036,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.576,
+     "error": null
+    },
+    {
+     "question_id": "saas-q17",
+     "result_ids": [
+      "4b1b34d0-28a",
+      "e95009dd-630",
+      "60b0861d-474",
+      "aa99fca9-748",
+      "9121a915-fc9",
+      "24ba24aa-eca"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2316,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.357,
+     "error": null
+    },
+    {
+     "question_id": "saas-q18",
+     "result_ids": [
+      "76adcecc-0b2",
+      "a4d9ef24-e99",
+      "92a53943-ee7",
+      "bd430e4d-a3f",
+      "268ff982-039",
+      "964b0e3e-1c6"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2779,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.468,
+     "error": null
+    },
+    {
+     "question_id": "saas-q19",
+     "result_ids": [
+      "b0a5b339-7f9",
+      "a5278eb4-caa",
+      "a8bc70cd-5f7",
+      "16bd93de-44c",
+      "01d57da4-107",
+      "705fbbc3-136"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2983,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.413,
+     "error": null
+    },
+    {
+     "question_id": "saas-q20",
+     "result_ids": [
+      "498b02eb-10a",
+      "58aeeb8d-bb8",
+      "94241981-35e",
+      "9ee552d4-a0c",
+      "17df68a0-96b",
+      "2cf6a9e1-e8c"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3051,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.465,
+     "error": null
+    },
+    {
+     "question_id": "saas-q21",
+     "result_ids": [
+      "5117b1fd-90a",
+      "aa7d4723-896",
+      "2159e618-0cc",
+      "c2d71bb1-490",
+      "be872570-0a5",
+      "c7f60656-ebc"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3030,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.53,
+     "error": null
+    },
+    {
+     "question_id": "saas-q22",
+     "result_ids": [
+      "dd87d775-652",
+      "c0cd5488-05a",
+      "10658958-8e9",
+      "b25c3ede-787",
+      "ce0ff427-44a",
+      "268ff982-039"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2960,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.423,
+     "error": null
+    },
+    {
+     "question_id": "saas-q23",
+     "result_ids": [
+      "268ff982-039",
+      "76adcecc-0b2",
+      "398c15ef-a1e",
+      "ad5e6878-882",
+      "7c9a7ed2-ab0",
+      "a8e0bc71-aa7"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3148,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.368,
+     "error": null
+    },
+    {
+     "question_id": "saas-q24",
+     "result_ids": [
+      "28ff988d-dea",
+      "d91e0998-08f",
+      "533cb8b6-9a3",
+      "0ebc5eb5-9e0",
+      "ab531fab-3f6",
+      "8344f5e8-808"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2385,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.48,
+     "error": null
+    },
+    {
+     "question_id": "saas-q25",
+     "result_ids": [
+      "a0e24036-ad3",
+      "29cc50ac-ed8",
+      "f0b4a40a-a91",
+      "37c235cb-18c",
+      "08ae184d-0f2",
+      "438a18f1-ccc"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2905,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.338,
+     "error": null
+    },
+    {
+     "question_id": "saas-q26",
+     "result_ids": [
+      "32beaefb-9b5",
+      "7342ec8b-ae2",
+      "409fb299-801",
+      "942f17bd-929",
+      "0f8b0b5a-a91",
+      "7018efd4-79c"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2981,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.422,
+     "error": null
+    },
+    {
+     "question_id": "saas-q27",
+     "result_ids": [
+      "1bb61e7c-3d0",
+      "5117b1fd-90a",
+      "ea3a64c8-58f",
+      "24ba24aa-eca",
+      "afbcdfe0-4da",
+      "a79cf4af-0c1"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2553,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.302,
+     "error": null
+    },
+    {
+     "question_id": "saas-q28",
+     "result_ids": [
+      "afbcdfe0-4da",
+      "8344f5e8-808",
+      "a8bc70cd-5f7",
+      "4ede78dc-a14",
+      "538a2f15-91a",
+      "7a416e61-c86"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2659,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.297,
+     "error": null
+    },
+    {
+     "question_id": "saas-q29",
+     "result_ids": [
+      "bae5a167-9c7",
+      "294edc4d-71e",
+      "463dbba0-c30",
+      "95f678ce-248",
+      "0a3b5cf4-fc0",
+      "4ede78dc-a14"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 2577,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.43,
+     "error": null
+    },
+    {
+     "question_id": "saas-q30",
+     "result_ids": [
+      "93eafbdf-ced",
+      "aa99fca9-748",
+      "0a13e98e-05a",
+      "5c377ba4-06f",
+      "50c4eea8-4c5",
+      "5791a32a-a19"
+     ],
+     "abstained": false,
+     "route": "lexical",
+     "response_chars": 3016,
+     "embedding_calls": 0,
+     "embedding_ms": 0.0,
+     "total_ms": 2.456,
+     "error": null
+    }
+   ]
+  }
+ },
+ "question_ids": {
+  "agent-q01": "agent",
+  "agent-q02": "agent",
+  "agent-q03": "agent",
+  "agent-q04": "agent",
+  "agent-q05": "agent",
+  "agent-q06": "agent",
+  "agent-q07": "agent",
+  "agent-q08": "agent",
+  "agent-q09": "agent",
+  "agent-q10": "agent",
+  "agent-q11": "agent",
+  "agent-q12": "agent",
+  "agent-q13": "agent",
+  "agent-q14": "agent",
+  "agent-q15": "agent",
+  "agent-q16": "agent",
+  "agent-q17": "agent",
+  "agent-q18": "agent",
+  "agent-q19": "agent",
+  "agent-q20": "agent",
+  "agent-q21": "agent",
+  "agent-q22": "agent",
+  "agent-q23": "agent",
+  "agent-q24": "agent",
+  "agent-q25": "agent",
+  "agent-q26": "agent",
+  "agent-q27": "agent",
+  "agent-q28": "agent",
+  "agent-q29": "agent",
+  "agent-q30": "agent",
+  "desktop-q01": "desktop",
+  "desktop-q02": "desktop",
+  "desktop-q03": "desktop",
+  "desktop-q04": "desktop",
+  "desktop-q05": "desktop",
+  "desktop-q06": "desktop",
+  "desktop-q07": "desktop",
+  "desktop-q08": "desktop",
+  "desktop-q09": "desktop",
+  "desktop-q10": "desktop",
+  "desktop-q11": "desktop",
+  "desktop-q12": "desktop",
+  "desktop-q13": "desktop",
+  "desktop-q14": "desktop",
+  "desktop-q15": "desktop",
+  "desktop-q16": "desktop",
+  "desktop-q17": "desktop",
+  "desktop-q18": "desktop",
+  "desktop-q19": "desktop",
+  "desktop-q20": "desktop",
+  "desktop-q21": "desktop",
+  "desktop-q22": "desktop",
+  "desktop-q23": "desktop",
+  "desktop-q24": "desktop",
+  "desktop-q25": "desktop",
+  "desktop-q26": "desktop",
+  "desktop-q27": "desktop",
+  "desktop-q28": "desktop",
+  "desktop-q29": "desktop",
+  "desktop-q30": "desktop",
+  "gamedev-q01": "gamedev",
+  "gamedev-q02": "gamedev",
+  "gamedev-q03": "gamedev",
+  "gamedev-q04": "gamedev",
+  "gamedev-q05": "gamedev",
+  "gamedev-q06": "gamedev",
+  "gamedev-q07": "gamedev",
+  "gamedev-q08": "gamedev",
+  "gamedev-q09": "gamedev",
+  "gamedev-q10": "gamedev",
+  "gamedev-q11": "gamedev",
+  "gamedev-q12": "gamedev",
+  "gamedev-q13": "gamedev",
+  "gamedev-q14": "gamedev",
+  "gamedev-q15": "gamedev",
+  "gamedev-q16": "gamedev",
+  "gamedev-q17": "gamedev",
+  "gamedev-q18": "gamedev",
+  "gamedev-q19": "gamedev",
+  "gamedev-q20": "gamedev",
+  "gamedev-q21": "gamedev",
+  "gamedev-q22": "gamedev",
+  "gamedev-q23": "gamedev",
+  "gamedev-q24": "gamedev",
+  "gamedev-q25": "gamedev",
+  "gamedev-q26": "gamedev",
+  "gamedev-q27": "gamedev",
+  "gamedev-q28": "gamedev",
+  "gamedev-q29": "gamedev",
+  "gamedev-q30": "gamedev",
+  "homelab-q01": "homelab",
+  "homelab-q02": "homelab",
+  "homelab-q03": "homelab",
+  "homelab-q04": "homelab",
+  "homelab-q05": "homelab",
+  "homelab-q06": "homelab",
+  "homelab-q07": "homelab",
+  "homelab-q08": "homelab",
+  "homelab-q09": "homelab",
+  "homelab-q10": "homelab",
+  "homelab-q11": "homelab",
+  "homelab-q12": "homelab",
+  "homelab-q13": "homelab",
+  "homelab-q14": "homelab",
+  "homelab-q15": "homelab",
+  "homelab-q16": "homelab",
+  "homelab-q17": "homelab",
+  "homelab-q18": "homelab",
+  "homelab-q19": "homelab",
+  "homelab-q20": "homelab",
+  "homelab-q21": "homelab",
+  "homelab-q22": "homelab",
+  "homelab-q23": "homelab",
+  "homelab-q24": "homelab",
+  "homelab-q25": "homelab",
+  "homelab-q26": "homelab",
+  "homelab-q27": "homelab",
+  "homelab-q28": "homelab",
+  "homelab-q29": "homelab",
+  "homelab-q30": "homelab",
+  "saas-q01": "saas",
+  "saas-q02": "saas",
+  "saas-q03": "saas",
+  "saas-q04": "saas",
+  "saas-q05": "saas",
+  "saas-q06": "saas",
+  "saas-q07": "saas",
+  "saas-q08": "saas",
+  "saas-q09": "saas",
+  "saas-q10": "saas",
+  "saas-q11": "saas",
+  "saas-q12": "saas",
+  "saas-q13": "saas",
+  "saas-q14": "saas",
+  "saas-q15": "saas",
+  "saas-q16": "saas",
+  "saas-q17": "saas",
+  "saas-q18": "saas",
+  "saas-q19": "saas",
+  "saas-q20": "saas",
+  "saas-q21": "saas",
+  "saas-q22": "saas",
+  "saas-q23": "saas",
+  "saas-q24": "saas",
+  "saas-q25": "saas",
+  "saas-q26": "saas",
+  "saas-q27": "saas",
+  "saas-q28": "saas",
+  "saas-q29": "saas",
+  "saas-q30": "saas"
+ }
+}

@@ -1,0 +1,1729 @@
+{
+ "world": "desktop",
+ "memories": [
+  {
+   "key": "Desktop:Hub",
+   "domain": "Desktop",
+   "subject": "Hub",
+   "facts": [
+    "machine=tour fixe 'orme', EndeavourOS (base Arch), KDE Plasma 6 session Wayland",
+    "hw=Ryzen 7 7700 + 32Go DDR5 + Radeon RX 7700 XT (amdgpu, mesa)",
+    "ecrans=2 (principal 1440p 165Hz DP-1 + secondaire 1080p vertical HDMI-A-1)",
+    "boot=systemd-boot, FS=btrfs, audio=PipeWire + WirePlumber"
+   ],
+   "tier": 2,
+   "category": "project",
+   "relations": []
+  },
+  {
+   "key": "Backup:Hub",
+   "domain": "Backup",
+   "subject": "Hub",
+   "facts": [
+    "zone=snapshots + sauvegardes de orme",
+    "stack=btrfs subvols + snapper (timeline + snap-pac) + btrbk vers disque USB externe",
+    "objectif=rollback rapide apres maj ratee, copie hors machine hebdo"
+   ],
+   "tier": 2,
+   "category": "project",
+   "relations": [
+    {
+     "type": "runs_on",
+     "target_key": "Desktop:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Gaming:Hub",
+   "domain": "Gaming",
+   "subject": "Hub",
+   "facts": [
+    "zone=jeux sur orme, Steam natif (pas flatpak)",
+    "outils=Proton-GE via ProtonUp-Qt, gamemode, MangoHud",
+    "driver Vulkan=RADV uniquement"
+   ],
+   "tier": 2,
+   "category": "project",
+   "relations": [
+    {
+     "type": "runs_on",
+     "target_key": "Desktop:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Dotfiles:Hub",
+   "domain": "Dotfiles",
+   "subject": "Hub",
+   "facts": [
+    "repo=~/dotfiles gere avec GNU stow, remote git prive sur NAS maison (git.lan fictif)",
+    "paquets stow=zsh nvim kitty kde scripts",
+    "regle=un paquet stow par appli, rien de secret dans le repo"
+   ],
+   "tier": 2,
+   "category": "project",
+   "relations": []
+  },
+  {
+   "key": "FPV:Hub",
+   "domain": "FPV",
+   "subject": "Hub",
+   "facts": [
+    "hobby=FPV freestyle, quad principal Kestrel5 (5 pouces)",
+    "radio=Kite TX16 sous EdgeTX, lien ExpressLRS 2.4GHz",
+    "FC sous Betaflight, analyse via blackbox, entrainement sur simu"
+   ],
+   "tier": 2,
+   "category": "project",
+   "relations": []
+  },
+  {
+   "key": "FPV:Kestrel5-Build",
+   "domain": "FPV",
+   "subject": "Kestrel5-Build",
+   "facts": [
+    "frame=Corvid 5 (5 pouces, fictif), stack FC Talon F722 + ESC 4in1 45A AM32",
+    "moteurs=2207 1950KV, helices 5.1x3 tripale, lipo 6S",
+    "rx=ELRS nano 2.4GHz antenne T, VTX analogique",
+    "poids tout compris ~ 640g avec pack 1100mAh"
+   ],
+   "tier": 2,
+   "category": "project",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "FPV:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:Kernel-Freeze-6.13.4",
+   "domain": "Desktop",
+   "subject": "Kernel-Freeze-6.13.4",
+   "facts": [
+    "symptome=freeze complet 2-10 min apres login sur 6.13.4-arch1-1, curseur fige, ssh depuis portable OK",
+    "cause=regression amdgpu, dmesg: 'amdgpu: ring gfx_0.0.0 timeout' puis GPU reset echoue",
+    "fix=boot sur linux-lts + IgnorePkg=linux linux-headers temporaire",
+    "verif=3 jours sans freeze sur lts"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:Kernel-Pin-LTS-6.6",
+   "domain": "Desktop",
+   "subject": "Kernel-Pin-LTS-6.6",
+   "facts": [
+    "kernel par defaut=linux-lts 6.6.x via entree /boot/loader/entries/endeavouros-lts.conf",
+    "IgnorePkg = linux linux-headers dans /etc/pacman.conf",
+    "raison=freeze amdgpu sur 6.13.4"
+   ],
+   "tier": 3,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    },
+    {
+     "type": "depends",
+     "target_key": "Desktop:Kernel-Freeze-6.13.4"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:Kernel-Mainline-6.14",
+   "domain": "Desktop",
+   "subject": "Kernel-Mainline-6.14",
+   "facts": [
+    "kernel par defaut=linux 6.14.2-arch1-1 depuis correctif amdgpu upstream",
+    "IgnorePkg retire de /etc/pacman.conf",
+    "default endeavouros.conf dans /boot/loader/loader.conf, linux-lts garde en entree de secours"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    },
+    {
+     "type": "supersedes",
+     "target_key": "Desktop:Kernel-Pin-LTS-6.6"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:Bootloader-systemd-boot",
+   "domain": "Desktop",
+   "subject": "Bootloader-systemd-boot",
+   "facts": [
+    "entries=/boot/loader/entries/ (endeavouros.conf, endeavouros-lts.conf)",
+    "loader.conf: timeout 3, editor no",
+    "options kernel: rootflags=subvol=@ quiet nowatchdog mem_sleep_default=deep",
+    "apres maj systemd: bootctl update"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:Boot-Entry-LTS-Missing",
+   "domain": "Desktop",
+   "subject": "Boot-Entry-LTS-Missing",
+   "facts": [
+    "symptome=apres reinstall linux-lts, entree LTS absente du menu de boot",
+    "cause=vmlinuz-linux-lts + initramfs bien dans /boot mais aucun fichier .conf genere",
+    "fix=copier endeavouros.conf vers endeavouros-lts.conf, adapter lignes linux/initrd",
+    "prevention=verifier ls /boot/loader/entries apres toute maj kernel"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    },
+    {
+     "type": "uses",
+     "target_key": "Desktop:Bootloader-systemd-boot"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:Audio-PipeWire-Setup",
+   "domain": "Desktop",
+   "subject": "Audio-PipeWire-Setup",
+   "facts": [
+    "pipewire 1.2 + wireplumber, pas de pulseaudio (pipewire-pulse)",
+    "sortie principale=DAC USB Sable D1 (fictif), 48000 Hz fixe",
+    "overrides user=~/.config/pipewire/pipewire.conf.d/",
+    "diag=pw-top (colonne ERR = xruns), wpctl status"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:Audio-Quantum-256",
+   "domain": "Desktop",
+   "subject": "Audio-Quantum-256",
+   "facts": [
+    "default.clock.quantum=256, min-quantum=64",
+    "but=latence minimale en jeu",
+    "fichier=~/.config/pipewire/pipewire.conf.d/10-quantum.conf"
+   ],
+   "tier": 3,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    },
+    {
+     "type": "depends",
+     "target_key": "Desktop:Audio-PipeWire-Setup"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:Audio-Crackling-Quantum-Fix",
+   "domain": "Desktop",
+   "subject": "Audio-Crackling-Quantum-Fix",
+   "facts": [
+    "symptome=craquements/pops sur DAC USB des que CPU charge (compilation, shader cache)",
+    "cause=quantum 256 trop bas, xruns qui montent dans pw-top",
+    "fix=default.clock.min-quantum=1024 dans ~/.config/pipewire/pipewire.conf.d/10-quantum.conf",
+    "apply=systemctl --user restart pipewire wireplumber",
+    "latence ~21ms a 48k, inaudible en jeu"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    },
+    {
+     "type": "supersedes",
+     "target_key": "Desktop:Audio-Quantum-256"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:Audio-Bluetooth-Codec",
+   "domain": "Desktop",
+   "subject": "Audio-Bluetooth-Codec",
+   "facts": [
+    "casque BT Tern H2 (fictif): codec force AAC",
+    "LDAC instable (coupures a >3m), SBC-XQ ok en secours",
+    "switch via wpctl / applet Plasma > profil"
+   ],
+   "tier": 3,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:Monitor-Layout-xrandr",
+   "domain": "Desktop",
+   "subject": "Monitor-Layout-xrandr",
+   "facts": [
+    "script=~/dotfiles/scripts/mon-layout.sh (session X11)",
+    "cmd=xrandr --output DP-1 --primary --mode 2560x1440 --rate 165 --output HDMI-A-1 --rotate left --left-of DP-1",
+    "lance au login via autostart KDE"
+   ],
+   "tier": 3,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:Monitor-Layout-kscreen-doctor",
+   "domain": "Desktop",
+   "subject": "Monitor-Layout-kscreen-doctor",
+   "facts": [
+    "sous Wayland xrandr n'a aucun effet -> kscreen-doctor",
+    "cmd=kscreen-doctor output.DP-1.mode.2560x1440@165 output.HDMI-A-1.rotation.left output.HDMI-A-1.position.0,0 output.DP-1.position.1080,240",
+    "principal=output.DP-1.priority.1",
+    "script=~/dotfiles/scripts/mon-layout-wayland.sh"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    },
+    {
+     "type": "supersedes",
+     "target_key": "Desktop:Monitor-Layout-xrandr"
+    },
+    {
+     "type": "uses",
+     "target_key": "Dotfiles:Scripts-Local-Bin"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:Monitor-Swap-After-Resume",
+   "domain": "Desktop",
+   "subject": "Monitor-Swap-After-Resume",
+   "facts": [
+    "symptome=sortie de veille: ecrans inverses, panneau Plasma passe sur l'ecran vertical",
+    "cause=DP-1 enumere apres HDMI-A-1 au resume, kscreen croit a une nouvelle config",
+    "fix=rm -r ~/.local/share/kscreen/ puis relancer mon-layout-wayland.sh",
+    "plus kscreen-doctor output.DP-1.priority.1 pour fixer le principal"
+   ],
+   "tier": 2,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    },
+    {
+     "type": "uses",
+     "target_key": "Desktop:Monitor-Layout-kscreen-doctor"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:Monitors-Models",
+   "domain": "Desktop",
+   "subject": "Monitors-Models",
+   "facts": [
+    "principal=Vantor 27Q (fictif), 2560x1440 165Hz, FreeSync, DP-1",
+    "secondaire=Vantor 24F (fictif), 1920x1080 60Hz, HDMI-A-1, pivote portrait",
+    "achat principal fin 2025"
+   ],
+   "tier": 3,
+   "category": "fact",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:VRR-Adaptive-Sync",
+   "domain": "Desktop",
+   "subject": "VRR-Adaptive-Sync",
+   "facts": [
+    "Parametres > Affichage > DP-1: Adaptive sync = Automatic (pas Always)",
+    "raison=en Always, scintillement de luminosite dans menus de jeux a bas fps",
+    "HDMI-A-1: VRR desactive (non supporte)"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:Suspend-Resume-BlackScreen",
+   "domain": "Desktop",
+   "subject": "Suspend-Resume-BlackScreen",
+   "facts": [
+    "symptome=apres suspend, ecran noir au reveil, clavier mort, ventilos tournent, reboot force",
+    "cause=s2idle mal gere par firmware ACPI de la carte mere",
+    "fix=mem_sleep_default=deep dans les options kernel systemd-boot",
+    "verif=cat /sys/power/mem_sleep affiche s2idle [deep]"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    },
+    {
+     "type": "uses",
+     "target_key": "Desktop:Bootloader-systemd-boot"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:Suspend-USB-Wakeup",
+   "domain": "Desktop",
+   "subject": "Suspend-USB-Wakeup",
+   "facts": [
+    "symptome=PC se reveille tout seul 2s apres suspend",
+    "cause=dongle 2.4GHz souris, wakeup actif sur controleur XHC0",
+    "fix=service disable-usb-wakeup.service: echo XHC0 > /proc/acpi/wakeup au boot",
+    "verif=grep XHC0 /proc/acpi/wakeup -> disabled"
+   ],
+   "tier": 2,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:GPU-Driver-Stack",
+   "domain": "Desktop",
+   "subject": "GPU-Driver-Stack",
+   "facts": [
+    "mesa 24.3 + vulkan-radeon (RADV) + lib32-vulkan-radeon pour Steam",
+    "amdvlk interdit (conflit ICD)",
+    "controle ventilo/undervolt=LACT (daemon lactd)"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:GPU-LACT-Config",
+   "domain": "Desktop",
+   "subject": "GPU-LACT-Config",
+   "facts": [
+    "config=/etc/lact/config.yaml",
+    "undervolt offset=-50mV, power limit=230W",
+    "courbe ventilo: 40%@60C, 70%@80C"
+   ],
+   "tier": 3,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    },
+    {
+     "type": "depends",
+     "target_key": "Desktop:GPU-Driver-Stack"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:Mirrorlist-Reflector",
+   "domain": "Desktop",
+   "subject": "Mirrorlist-Reflector",
+   "facts": [
+    "reflector --country France,Germany --protocol https --sort rate --latest 10 --save /etc/pacman.d/mirrorlist",
+    "reflector.timer hebdo active"
+   ],
+   "tier": 3,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:Pacman-Keyring-Error",
+   "domain": "Desktop",
+   "subject": "Pacman-Keyring-Error",
+   "facts": [
+    "symptome=pacman -Syu: 'invalid or corrupted package (PGP signature)' sur plusieurs paquets",
+    "cause=archlinux-keyring obsolete apres ~4 mois sans maj",
+    "fix=pacman -Sy archlinux-keyring puis pacman -Su",
+    "ne pas supprimer /etc/pacman.d/gnupg sauf en dernier recours"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:Distro-Choice-EndeavourOS",
+   "domain": "Desktop",
+   "subject": "Distro-Choice-EndeavourOS",
+   "facts": [
+    "choix=EndeavourOS plutot qu'Arch install manuelle",
+    "raison=installeur rapide, repos Arch purs, presque pas de couche maison",
+    "rejete=Manjaro (repos decales, casse avec AUR)"
+   ],
+   "tier": 3,
+   "category": "decision",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:Wayland-Over-X11",
+   "domain": "Desktop",
+   "subject": "Wayland-Over-X11",
+   "facts": [
+    "choix=Plasma Wayland en session par defaut",
+    "raison=VRR + refresh differents par ecran, fractional scaling propre",
+    "session X11 gardee en secours au login",
+    "revisiter si partage d'ecran casse dans les applis visio"
+   ],
+   "tier": 2,
+   "category": "decision",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:Insight-Kernel-Update-Timing",
+   "domain": "Desktop",
+   "subject": "Insight-Kernel-Update-Timing",
+   "facts": [
+    "ne jamais faire pacman -Syu avec un nouveau kernel juste avant une session jeu/stream",
+    "toujours garder linux-lts installe comme entree de secours",
+    "les regressions amdgpu arrivent surtout sur x.y.0 a x.y.4"
+   ],
+   "tier": 2,
+   "category": "insight",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Desktop:Ref-Wiki-Pages",
+   "domain": "Desktop",
+   "subject": "Ref-Wiki-Pages",
+   "facts": [
+    "wiki Arch utiles: PipeWire, Power management/Suspend and hibernate, AMDGPU, Snapper, systemd-boot",
+    "forum EndeavourOS pour regressions kernel recentes"
+   ],
+   "tier": 3,
+   "category": "reference",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Desktop:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Backup:Btrfs-Subvolume-Layout",
+   "domain": "Backup",
+   "subject": "Btrfs-Subvolume-Layout",
+   "facts": [
+    "subvols=@ @home @cache @log @snapshots",
+    "options montage=noatime,compress=zstd:3,space_cache=v2",
+    "@snapshots monte sur /.snapshots"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Backup:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Backup:Snapper-Config",
+   "domain": "Backup",
+   "subject": "Snapper-Config",
+   "facts": [
+    "config=/etc/snapper/configs/root",
+    "TIMELINE_LIMIT_HOURLY=5, DAILY=7, WEEKLY=2, MONTHLY=0",
+    "NUMBER_LIMIT=20 (snapshots snap-pac pre/post)",
+    "snap-pac installe: snapshot auto avant/apres chaque transaction pacman"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Backup:Hub"
+    },
+    {
+     "type": "depends",
+     "target_key": "Backup:Btrfs-Subvolume-Layout"
+    }
+   ]
+  },
+  {
+   "key": "Backup:Rollback-Procedure",
+   "domain": "Backup",
+   "subject": "Rollback-Procedure",
+   "facts": [
+    "pas de grub-btrfs (systemd-boot) -> rollback depuis live USB",
+    "mount -o subvolid=5 /dev/nvme0n1p2 /mnt",
+    "mv /mnt/@ /mnt/@broken puis btrfs subvolume snapshot /mnt/@snapshots/NUM/snapshot /mnt/@",
+    "reboot, verifier, puis btrfs subvolume delete /mnt/@broken"
+   ],
+   "tier": 1,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Backup:Hub"
+    },
+    {
+     "type": "uses",
+     "target_key": "Backup:Snapper-Config"
+    }
+   ]
+  },
+  {
+   "key": "Backup:Snapshots-Fill-Disk",
+   "domain": "Backup",
+   "subject": "Snapshots-Fill-Disk",
+   "facts": [
+    "symptome='No space left on device' alors que df affiche encore ~40Go libres",
+    "cause=metadata btrfs pleine + centaines de snapshots snap-pac (NUMBER_LIMIT absent)",
+    "fix=snapper -c root delete sur vieux numeros puis btrfs balance start -dusage=50 /",
+    "prevention=NUMBER_LIMIT=20 + btrfs filesystem usage / chaque mois"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Backup:Hub"
+    },
+    {
+     "type": "uses",
+     "target_key": "Backup:Snapper-Config"
+    }
+   ]
+  },
+  {
+   "key": "Backup:btrbk-External-Disk",
+   "domain": "Backup",
+   "subject": "btrbk-External-Disk",
+   "facts": [
+    "config=/etc/btrbk/btrbk.conf, cible=disque USB 'vault2' monte sur /mnt/vault2",
+    "retention: target_preserve 14d 8w, snapshot_preserve 7d",
+    "lancement manuel le dimanche: btrbk run"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Backup:Hub"
+    },
+    {
+     "type": "depends",
+     "target_key": "Backup:Btrfs-Subvolume-Layout"
+    }
+   ]
+  },
+  {
+   "key": "Backup:Snapper-Over-Timeshift",
+   "domain": "Backup",
+   "subject": "Snapper-Over-Timeshift",
+   "facts": [
+    "choix=snapper + snap-pac, pas Timeshift",
+    "raison=integration pacman native + config par subvolume",
+    "Timeshift exige layout @/@home strict et UI peu scriptable"
+   ],
+   "tier": 2,
+   "category": "decision",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Backup:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Gaming:Launch-Options-Default",
+   "domain": "Gaming",
+   "subject": "Launch-Options-Default",
+   "facts": [
+    "options lancement par defaut=gamemoderun mangohud %command%",
+    "jeux DX12 recents: ajouter PROTON_ENABLE_NVAPI=0",
+    "jamais DXVK_ASYNC (obsolete, ignore)"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Gaming:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Gaming:Vulkan-Init-Failed-AMDVLK",
+   "domain": "Gaming",
+   "subject": "Vulkan-Init-Failed-AMDVLK",
+   "facts": [
+    "symptome=Ashfall Tactics (fictif) crash au lancement: 'vkCreateDevice failed: VK_ERROR_INITIALIZATION_FAILED'",
+    "cause=amdvlk installe en dependance AUR, ICD choisi avant RADV",
+    "fix=pacman -Rns amdvlk lib32-amdvlk (ou AMD_VULKAN_ICD=RADV %command%)",
+    "verif=vulkaninfo --summary -> driverName radv"
+   ],
+   "tier": 2,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Gaming:Hub"
+    },
+    {
+     "type": "depends",
+     "target_key": "Desktop:GPU-Driver-Stack"
+    }
+   ]
+  },
+  {
+   "key": "Gaming:Shader-Cache-Settings",
+   "domain": "Gaming",
+   "subject": "Shader-Cache-Settings",
+   "facts": [
+    "Steam > Shader Pre-Caching active",
+    "MESA_SHADER_CACHE_MAX_SIZE=10G dans ~/.config/environment.d/gaming.conf",
+    "raison=saccades au premier lancement avec cache 1G par defaut"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Gaming:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Gaming:Proton-GE-Pin-9-20",
+   "domain": "Gaming",
+   "subject": "Proton-GE-Pin-9-20",
+   "facts": [
+    "choix=Ashfall Tactics fixe sur GE-Proton9-20",
+    "raison=GE-Proton9-22 casse les cinematiques (ecran noir, son ok)",
+    "revisiter a chaque nouvelle release GE"
+   ],
+   "tier": 2,
+   "category": "decision",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Gaming:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Gaming:Steam-Library-Path",
+   "domain": "Gaming",
+   "subject": "Steam-Library-Path",
+   "facts": [
+    "2e bibliotheque=/mnt/games/SteamLibrary sur NVMe secondaire",
+    "FS=ext4 (pas btrfs): pas besoin de snapshots, evite fragmentation CoW"
+   ],
+   "tier": 3,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Gaming:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Gaming:MangoHud-Config",
+   "domain": "Gaming",
+   "subject": "MangoHud-Config",
+   "facts": [
+    "config=~/.config/MangoHud/MangoHud.conf",
+    "fps_limit=162 (sous les 165Hz pour rester dans la plage VRR)",
+    "toggle_hud=Shift_R+F12, affiche gpu_temp cpu_temp frametime"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Gaming:Hub"
+    },
+    {
+     "type": "uses",
+     "target_key": "Desktop:VRR-Adaptive-Sync"
+    }
+   ]
+  },
+  {
+   "key": "Dotfiles:Stow-Layout",
+   "domain": "Dotfiles",
+   "subject": "Stow-Layout",
+   "facts": [
+    "deploiement=cd ~/dotfiles && stow -t ~ zsh nvim kitty kde scripts",
+    "fichier .stow-local-ignore pour README et .git",
+    "chaque paquet reproduit l'arbo depuis $HOME (ex: nvim/.config/nvim/)"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Dotfiles:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Dotfiles:Stow-Conflict-Adopt",
+   "domain": "Dotfiles",
+   "subject": "Stow-Conflict-Adopt",
+   "facts": [
+    "symptome='WARNING! stowing nvim would cause conflicts: existing target is neither a link nor a directory'",
+    "cause=fichier cree par l'appli avant le premier stow",
+    "fix=stow --adopt nvim puis git diff et git restore pour garder la version du repo"
+   ],
+   "tier": 2,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Dotfiles:Hub"
+    },
+    {
+     "type": "uses",
+     "target_key": "Dotfiles:Stow-Layout"
+    }
+   ]
+  },
+  {
+   "key": "Dotfiles:Zsh-Config",
+   "domain": "Dotfiles",
+   "subject": "Zsh-Config",
+   "facts": [
+    "shell=zsh + starship + zsh-autosuggestions + zsh-syntax-highlighting",
+    "~/.zshrc source ~/.config/zsh/aliases.zsh et ~/.config/zsh/functions.zsh",
+    "HISTSIZE=50000, setopt share_history"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Dotfiles:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Dotfiles:Zsh-Slow-Startup",
+   "domain": "Dotfiles",
+   "subject": "Zsh-Slow-Startup",
+   "facts": [
+    "symptome=nouveau terminal met ~1.8s avant le prompt",
+    "cause=init nvm synchrone dans .zshrc (mesure via zmodload zsh/zprof)",
+    "fix=lazy-load nvm (fonction wrapper sur node/npm/nvm)",
+    "resultat=time zsh -i -c exit -> 0.12s"
+   ],
+   "tier": 2,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Dotfiles:Hub"
+    },
+    {
+     "type": "uses",
+     "target_key": "Dotfiles:Zsh-Config"
+    }
+   ]
+  },
+  {
+   "key": "Dotfiles:Neovim-Config",
+   "domain": "Dotfiles",
+   "subject": "Neovim-Config",
+   "facts": [
+    "neovim + lazy.nvim, plugins dans ~/.config/nvim/lua/plugins/",
+    "LSP via mason: lua_ls, bashls, pyright",
+    "leader=espace, format on save via conform.nvim"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Dotfiles:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Dotfiles:Scripts-Local-Bin",
+   "domain": "Dotfiles",
+   "subject": "Scripts-Local-Bin",
+   "facts": [
+    "~/dotfiles/scripts/ stowe vers ~/.local/bin",
+    "scripts: mon-layout-wayland.sh, audio-reset.sh, fpv-blackbox-pull.sh",
+    "tous en bash avec set -euo pipefail"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Dotfiles:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Dotfiles:Kwinrc-Not-Tracked",
+   "domain": "Dotfiles",
+   "subject": "Kwinrc-Not-Tracked",
+   "facts": [
+    "choix=ne pas versionner ~/.config/kwinrc entier",
+    "raison=contient UUID d'ecrans et etat de session, conflits a chaque stow",
+    "seul kglobalshortcutsrc est versionne (paquet kde)"
+   ],
+   "tier": 2,
+   "category": "decision",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Dotfiles:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Dotfiles:KDE-Keybinds-Pref",
+   "domain": "Dotfiles",
+   "subject": "KDE-Keybinds-Pref",
+   "facts": [
+    "Meta+Enter=kitty, Meta+Q=fermer fenetre, Meta+Shift+S=capture zone Spectacle",
+    "KRunner sur Alt+Space, la touche Meta seule ne fait rien",
+    "bureaux virtuels: Meta+1..4"
+   ],
+   "tier": 2,
+   "category": "user_pref",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Dotfiles:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Dotfiles:Theme-Pref",
+   "domain": "Dotfiles",
+   "subject": "Theme-Pref",
+   "facts": [
+    "theme=Breeze Dark, couleur d'accent orange",
+    "icones=Papirus-Dark, police UI Inter 10, terminal JetBrains Mono 11",
+    "pas d'effets wobbly/cube, animations vitesse rapide"
+   ],
+   "tier": 3,
+   "category": "user_pref",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Dotfiles:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Dotfiles:Secrets-Out-Of-Repo",
+   "domain": "Dotfiles",
+   "subject": "Secrets-Out-Of-Repo",
+   "facts": [
+    "jamais de secret (binding phrase, token, cle) dans ~/dotfiles",
+    "secrets dans pass (password-store), references par nom d'entree seulement",
+    "hook pre-commit gitleaks dans le repo dotfiles"
+   ],
+   "tier": 1,
+   "category": "pattern",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Dotfiles:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Dotfiles:Ref-Cheatsheet-Commands",
+   "domain": "Dotfiles",
+   "subject": "Ref-Cheatsheet-Commands",
+   "facts": [
+    "pw-top / wpctl status = audio",
+    "kscreen-doctor -o = etat ecrans",
+    "snapper -c root list / btrfs filesystem usage / = snapshots",
+    "journalctl -b -1 -p 3 = erreurs du boot precedent"
+   ],
+   "tier": 2,
+   "category": "reference",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Dotfiles:Hub"
+    }
+   ]
+  },
+  {
+   "key": "FPV:Receiver-Choice-ELRS",
+   "domain": "FPV",
+   "subject": "Receiver-Choice-ELRS",
+   "facts": [
+    "choix=ExpressLRS 2.4GHz (RX nano) plutot que Crossfire",
+    "raison=open source, moins cher, packet rate eleve, petite antenne T",
+    "rejete=Crossfire (prix, antenne 868MHz encombrante)"
+   ],
+   "tier": 2,
+   "category": "decision",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "FPV:Hub"
+    }
+   ]
+  },
+  {
+   "key": "FPV:ELRS-Firmware-3.4.3",
+   "domain": "FPV",
+   "subject": "ELRS-Firmware-3.4.3",
+   "facts": [
+    "RX nano + module interne radio en ELRS 3.4.3",
+    "flash via ExpressLRS Configurator (AppImage) en mode WiFi pour le RX",
+    "regulatory domain=ISM 2.4GHz / LBT EU"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "FPV:Hub"
+    },
+    {
+     "type": "uses",
+     "target_key": "FPV:Receiver-Choice-ELRS"
+    }
+   ]
+  },
+  {
+   "key": "FPV:Binding-Phrase-Handling",
+   "domain": "FPV",
+   "subject": "Binding-Phrase-Handling",
+   "facts": [
+    "binding phrase jamais ecrite en clair (notes, dotfiles, captures)",
+    "stockee dans pass, entree fpv/elrs-bind",
+    "meme phrase saisie dans Configurator pour RX et module TX au flash",
+    "changement de phrase = reflasher les 2 cotes"
+   ],
+   "tier": 1,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "FPV:Hub"
+    },
+    {
+     "type": "depends",
+     "target_key": "Dotfiles:Secrets-Out-Of-Repo"
+    }
+   ]
+  },
+  {
+   "key": "FPV:ELRS-Bind-Fail-Major-Mismatch",
+   "domain": "FPV",
+   "subject": "ELRS-Bind-Fail-Major-Mismatch",
+   "facts": [
+    "symptome=RX LED double clignotement lent, jamais de bind malgre bonne phrase",
+    "cause=RX encore en ELRS 2.5.2, module TX en 3.4.3: versions majeures incompatibles",
+    "fix=flasher RX en 3.4.3 via WiFi (Configurator), meme binding phrase",
+    "verif=LED fixe + RSSI dans la telemetrie radio"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "FPV:Hub"
+    },
+    {
+     "type": "uses",
+     "target_key": "FPV:ELRS-Firmware-3.4.3"
+    }
+   ]
+  },
+  {
+   "key": "FPV:Radio-EdgeTX-Setup",
+   "domain": "FPV",
+   "subject": "Radio-EdgeTX-Setup",
+   "facts": [
+    "radio=Kite TX16 (fictif), EdgeTX 2.10",
+    "ELRS: packet rate 250Hz, telem ratio 1:16, puissance 250mW dynamique",
+    "inters: SA=arm, SB=mode angle/horizon/acro, SC=turtle, SD=beeper"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "FPV:Hub"
+    }
+   ]
+  },
+  {
+   "key": "FPV:Betaflight-Flash-Procedure",
+   "domain": "FPV",
+   "subject": "Betaflight-Flash-Procedure",
+   "facts": [
+    "1) CLI: diff all -> ~/fpv/backups/kestrel5-diff-YYYYMMDD.txt",
+    "2) Betaflight Configurator, target TALONF722, Full chip erase ON",
+    "3) bouton boot ou 'bl' en CLI pour passer en DFU",
+    "4) recoller le diff en CLI puis save, re-verifier sens moteurs et modes"
+   ],
+   "tier": 1,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "FPV:Kestrel5-Build"
+    },
+    {
+     "type": "requires",
+     "target_key": "FPV:DFU-Not-Detected-Udev"
+    }
+   ]
+  },
+  {
+   "key": "FPV:DFU-Not-Detected-Udev",
+   "domain": "FPV",
+   "subject": "DFU-Not-Detected-Udev",
+   "facts": [
+    "symptome=Configurator 'No DFU devices found', lsusb voit pourtant 0483:df11",
+    "cause=pas de regle udev, device en root only",
+    "fix=/etc/udev/rules.d/45-stdfu-permissions.rules: ATTRS{idVendor}==\"0483\", ATTRS{idProduct}==\"df11\", MODE=\"0664\", GROUP=\"uucp\"",
+    "puis user dans groupe uucp + udevadm control --reload-rules"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "FPV:Hub"
+    }
+   ]
+  },
+  {
+   "key": "FPV:Betaflight-Config-4.5.1",
+   "domain": "FPV",
+   "subject": "Betaflight-Config-4.5.1",
+   "facts": [
+    "Betaflight 4.5.1, build options: CRSF/ELRS, LED_STRIP, pas de GPS",
+    "DShot600 bidirectionnel + RPM filtering, motor poles 14",
+    "PID loop 8kHz, blackbox 2kHz sur flash onboard"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "FPV:Kestrel5-Build"
+    }
+   ]
+  },
+  {
+   "key": "FPV:PID-Tune-v1",
+   "domain": "FPV",
+   "subject": "PID-Tune-v1",
+   "facts": [
+    "tune stock+ : roll P45 I80 D30, pitch P47 I84 D34, yaw P45 I80",
+    "master multiplier 1.0, FF 120",
+    "ressenti=mou en sortie de flip, prop wash visible"
+   ],
+   "tier": 3,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "FPV:Kestrel5-Build"
+    }
+   ]
+  },
+  {
+   "key": "FPV:PID-Tune-v2-Freestyle",
+   "domain": "FPV",
+   "subject": "PID-Tune-v2-Freestyle",
+   "facts": [
+    "tune apres analyse blackbox: roll P50 I88 D36, pitch P53 I92 D40, yaw P45 I90 D0",
+    "sliders: master 1.1, D gain 1.15, FF 135",
+    "dterm lowpass dynamique, gyro filter slider 0.8",
+    "resultat=prop wash nettement reduit, moteurs tiedes"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "FPV:Kestrel5-Build"
+    },
+    {
+     "type": "supersedes",
+     "target_key": "FPV:PID-Tune-v1"
+    },
+    {
+     "type": "depends",
+     "target_key": "FPV:Blackbox-Workflow"
+    }
+   ]
+  },
+  {
+   "key": "FPV:Hot-Motors-Dterm",
+   "domain": "FPV",
+   "subject": "Hot-Motors-Dterm",
+   "facts": [
+    "symptome=moteurs brulants apres 2 min + oscillations aigues en descente",
+    "cause=1er essai tune v2 avec D gain 1.3 + gyro filter slider 1.2 (trop permissif)",
+    "fix=D gain 1.15 + gyro slider 0.8, test 30s puis toucher moteurs",
+    "regle=moteurs trop chauds pour garder le doigt = ne pas revoler"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "FPV:Kestrel5-Build"
+    },
+    {
+     "type": "uses",
+     "target_key": "FPV:PID-Tune-v2-Freestyle"
+    }
+   ]
+  },
+  {
+   "key": "FPV:Battery-Notes",
+   "domain": "FPV",
+   "subject": "Battery-Notes",
+   "facts": [
+    "packs=6S 1100mAh 120C x6 (numerotes 1-6)",
+    "charge 1C (1.1A), stockage 3.85V/cell si pas de vol sous 48h",
+    "alarme vol 3.5V/cell sous charge, atterrir a 3.6V au repos",
+    "jamais charger sans surveillance, sac ignifuge"
+   ],
+   "tier": 1,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "FPV:Hub"
+    }
+   ]
+  },
+  {
+   "key": "FPV:Battery-Pack4-Retired",
+   "domain": "FPV",
+   "subject": "Battery-Pack4-Retired",
+   "facts": [
+    "pack #4 gonfle apres crash dans l'eau, retire du service",
+    "decharge a 0 en saumure puis depose en point de recyclage",
+    "il reste 5 packs actifs"
+   ],
+   "tier": 3,
+   "category": "fact",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "FPV:Hub"
+    },
+    {
+     "type": "extends",
+     "target_key": "FPV:Battery-Notes"
+    }
+   ]
+  },
+  {
+   "key": "FPV:Blackbox-Workflow",
+   "domain": "FPV",
+   "subject": "Blackbox-Workflow",
+   "facts": [
+    "log 2kHz sur flash 16MB, effacer avant chaque session",
+    "recup via ~/.local/bin/fpv-blackbox-pull.sh vers ~/fpv/blackbox/",
+    "analyse=Blackbox Explorer + PIDtoolbox (step response, spectre gyro)"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "FPV:Kestrel5-Build"
+    },
+    {
+     "type": "uses",
+     "target_key": "Dotfiles:Scripts-Local-Bin"
+    }
+   ]
+  },
+  {
+   "key": "FPV:Analog-VTX-Over-Digital",
+   "domain": "FPV",
+   "subject": "Analog-VTX-Over-Digital",
+   "facts": [
+    "choix=VTX analogique sur Kestrel5, pas de systeme digital",
+    "raison=budget, latence, lunettes analogiques deja possedees",
+    "revisiter si achat de nouvelles lunettes"
+   ],
+   "tier": 3,
+   "category": "decision",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "FPV:Kestrel5-Build"
+    }
+   ]
+  },
+  {
+   "key": "FPV:Insight-One-Change-Per-Flight",
+   "domain": "FPV",
+   "subject": "Insight-One-Change-Per-Flight",
+   "facts": [
+    "un seul parametre PID/filtre modifie par pack, sinon impossible d'attribuer l'effet",
+    "toujours log blackbox + note du changement dans ~/fpv/tune-log.md"
+   ],
+   "tier": 2,
+   "category": "insight",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "FPV:Hub"
+    }
+   ]
+  },
+  {
+   "key": "FPV:Ref-ELRS-Betaflight-Docs",
+   "domain": "FPV",
+   "subject": "Ref-ELRS-Betaflight-Docs",
+   "facts": [
+    "docs ExpressLRS: pages Binding, Firmware Updating, Troubleshooting LEDs",
+    "Betaflight wiki: 4.5 tuning notes, Freestyle tuning principles",
+    "PIDtoolbox guide pour lecture step response"
+   ],
+   "tier": 3,
+   "category": "reference",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "FPV:Hub"
+    }
+   ]
+  },
+  {
+   "key": "FPV:Sim-Practice",
+   "domain": "FPV",
+   "subject": "Sim-Practice",
+   "facts": [
+    "simu=Skyrift Sim (fictif) via Steam/Proton",
+    "radio branchee en USB mode joystick (EdgeTX: USB Joystick)",
+    "rates simu = rates du quad pour transfert direct"
+   ],
+   "tier": 3,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "FPV:Hub"
+    },
+    {
+     "type": "runs_on",
+     "target_key": "Gaming:Hub"
+    }
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "id": "desktop-q01",
+   "language": "fr",
+   "category": "project_name",
+   "query": "C'est quoi le projet Kestrel5, il est monte avec quoi ?",
+   "expected_keys": [
+    "FPV:Kestrel5-Build"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q02",
+   "language": "en",
+   "category": "project_name",
+   "query": "dotfiles repo overview stow packages",
+   "expected_keys": [
+    "Dotfiles:Hub"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q03",
+   "language": "fr",
+   "category": "project_name",
+   "query": "hub FPV hobby radio quad",
+   "expected_keys": [
+    "FPV:Hub"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q04",
+   "language": "en",
+   "category": "project_name",
+   "query": "What is the overall setup of the desktop machine orme?",
+   "expected_keys": [
+    "Desktop:Hub"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q05",
+   "language": "fr",
+   "category": "exact_identifier",
+   "query": "freeze apres login 6.13.4-arch1-1",
+   "expected_keys": [
+    "Desktop:Kernel-Freeze-6.13.4"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q06",
+   "language": "fr",
+   "category": "exact_identifier",
+   "query": "VK_ERROR_INITIALIZATION_FAILED vkCreateDevice crash",
+   "expected_keys": [
+    "Gaming:Vulkan-Init-Failed-AMDVLK"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q07",
+   "language": "en",
+   "category": "exact_identifier",
+   "query": "Why won't my receiver still on 2.5.2 bind to the radio module?",
+   "expected_keys": [
+    "FPV:ELRS-Bind-Fail-Major-Mismatch"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q08",
+   "language": "fr",
+   "category": "exact_identifier",
+   "query": "0483:df11 visible dans lsusb mais configurator ne trouve rien",
+   "expected_keys": [
+    "FPV:DFU-Not-Detected-Udev"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q09",
+   "language": "fr",
+   "category": "exact_path",
+   "query": "Qu'est-ce qu'on a mis dans \"~/.config/pipewire/pipewire.conf.d/10-quantum.conf\" en dernier ?",
+   "expected_keys": [
+    "Desktop:Audio-Crackling-Quantum-Fix"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q10",
+   "language": "en",
+   "category": "exact_path",
+   "query": "/etc/snapper/configs/root limits",
+   "expected_keys": [
+    "Backup:Snapper-Config"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q11",
+   "language": "fr",
+   "category": "exact_path",
+   "query": "/etc/btrbk/btrbk.conf retention",
+   "expected_keys": [
+    "Backup:btrbk-External-Disk"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q12",
+   "language": "fr",
+   "category": "config_value",
+   "query": "A quelle tension par cellule je stocke les lipos quand je ne vole pas ?",
+   "expected_keys": [
+    "FPV:Battery-Notes"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q13",
+   "language": "fr",
+   "category": "config_value",
+   "query": "limite fps overlay mangohud",
+   "expected_keys": [
+    "Gaming:MangoHud-Config"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q14",
+   "language": "en",
+   "category": "config_value",
+   "query": "What packet rate is the ELRS link running at on the radio?",
+   "expected_keys": [
+    "FPV:Radio-EdgeTX-Setup"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q15",
+   "language": "fr",
+   "category": "config_value",
+   "query": "niveau de compression btrfs options de montage",
+   "expected_keys": [
+    "Backup:Btrfs-Subvolume-Layout"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q16",
+   "language": "fr",
+   "category": "paraphrase",
+   "query": "le son grésille et claque dès que je compile un gros truc",
+   "expected_keys": [
+    "Desktop:Audio-Crackling-Quantum-Fix"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q17",
+   "language": "en",
+   "category": "paraphrase",
+   "query": "the computer turns itself back on a couple of seconds after I put it to sleep",
+   "expected_keys": [
+    "Desktop:Suspend-USB-Wakeup"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q18",
+   "language": "fr",
+   "category": "paraphrase",
+   "query": "quand je rallume le pc apres l'avoir endormi rien ne s'affiche et il faut le couper au bouton",
+   "expected_keys": [
+    "Desktop:Suspend-Resume-BlackScreen"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q19",
+   "language": "en",
+   "category": "paraphrase",
+   "query": "after waking the PC my displays are in the wrong order and the taskbar moved onto the portrait screen",
+   "expected_keys": [
+    "Desktop:Monitor-Swap-After-Resume"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q20",
+   "language": "fr",
+   "category": "paraphrase",
+   "query": "ouvrir un terminal prend presque deux secondes avant de pouvoir taper",
+   "expected_keys": [
+    "Dotfiles:Zsh-Slow-Startup"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q21",
+   "language": "en",
+   "category": "paraphrase",
+   "query": "system claims the drive is full but there are still tons of gigabytes free",
+   "expected_keys": [
+    "Backup:Snapshots-Fill-Disk"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q22",
+   "language": "fr",
+   "category": "relation",
+   "query": "Sur quel decoupage de sous-volumes repose la config snapper du root ?",
+   "expected_keys": [
+    "Backup:Btrfs-Subvolume-Layout"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q23",
+   "language": "en",
+   "category": "relation",
+   "query": "PID tune v2 depends on which analysis workflow",
+   "expected_keys": [
+    "FPV:Blackbox-Workflow"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q24",
+   "language": "fr",
+   "category": "correction",
+   "query": "Quel noyau est lance par defaut au boot maintenant ?",
+   "expected_keys": [
+    "Desktop:Kernel-Mainline-6.14"
+   ],
+   "avoid_keys": [
+    "Desktop:Kernel-Pin-LTS-6.6"
+   ],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q25",
+   "language": "en",
+   "category": "correction",
+   "query": "How do I apply the dual monitor arrangement these days?",
+   "expected_keys": [
+    "Desktop:Monitor-Layout-kscreen-doctor"
+   ],
+   "avoid_keys": [
+    "Desktop:Monitor-Layout-xrandr"
+   ],
+   "expect_abstain": false
+  },
+  {
+   "id": "desktop-q26",
+   "language": "fr",
+   "category": "no_answer_near",
+   "query": "Quel canal et quelle puissance d'emission pour le VTX du Kestrel5 ?",
+   "expected_keys": [],
+   "avoid_keys": [],
+   "expect_abstain": true
+  },
+  {
+   "id": "desktop-q27",
+   "language": "fr",
+   "category": "no_answer_near",
+   "query": "Quel pilote d'imprimante est configure dans CUPS sur orme ?",
+   "expected_keys": [],
+   "avoid_keys": [],
+   "expect_abstain": true
+  },
+  {
+   "id": "desktop-q28",
+   "language": "fr",
+   "category": "no_answer_near",
+   "query": "Quels rates j'utilise sur le quad (RC rate, super rate, expo) ?",
+   "expected_keys": [],
+   "avoid_keys": [],
+   "expect_abstain": true
+  },
+  {
+   "id": "desktop-q29",
+   "language": "en",
+   "category": "no_answer_near",
+   "query": "Which NetworkManager wifi connection profile does the desktop use?",
+   "expected_keys": [],
+   "avoid_keys": [],
+   "expect_abstain": true
+  },
+  {
+   "id": "desktop-q30",
+   "language": "en",
+   "category": "no_answer_far",
+   "query": "What's a good recipe for sourdough bread?",
+   "expected_keys": [],
+   "avoid_keys": [],
+   "expect_abstain": true
+  }
+ ]
+}

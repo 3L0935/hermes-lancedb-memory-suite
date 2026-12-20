@@ -29,4 +29,6 @@ Thumbs.db
 graphify-out/
 
 # Audits et artefacts locaux
-audit/
+audit/*
+!audit/public-bench/
+audit/public-bench/__pycache__/

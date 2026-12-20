@@ -1,0 +1,1821 @@
+{
+ "world": "homelab",
+ "memories": [
+  {
+   "key": "Homelab:Hub",
+   "domain": "Homelab",
+   "subject": "Hub",
+   "facts": [
+    "homelab perso = hub parapluie: NAS (tank), Reseau (DNS/proxy/VPN), services (media, domotique, monitoring)",
+    "hyperviseur unique pve01 (Proxmox), LAN principal 10.42.0.0/24",
+    "sous-projets: NAS:Tank-Hub, Reseau:Hub, Homelab:Media-Stack, Homelab:Domotique, Homelab:Monitoring"
+   ],
+   "tier": 2,
+   "category": "project",
+   "relations": []
+  },
+  {
+   "key": "NAS:Tank-Hub",
+   "domain": "NAS",
+   "subject": "Tank-Hub",
+   "facts": [
+    "NAS 'tank' = box type TrueNAS SCALE, IP 10.42.0.40, pool ZFS unique 'tank'",
+    "role: stockage media/photos/appdata + cible des backups locaux + source restic offsite",
+    "exports NFS vers docker01, SMB pour les postes Windows"
+   ],
+   "tier": 2,
+   "category": "project",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Reseau:Hub",
+   "domain": "Reseau",
+   "subject": "Hub",
+   "facts": [
+    "Reseau = DNS (AdGuard Home + Unbound), reverse proxy Caddy, VPN WireGuard",
+    "tout tourne sur edge01 (LXC, 10.42.0.10) sauf DNS sur dns01 (LXC 110, 10.42.0.53)",
+    "domaine interne *.maison.example, aucun service expose hors WireGuard"
+   ],
+   "tier": 2,
+   "category": "project",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Media-Stack",
+   "domain": "Homelab",
+   "subject": "Media-Stack",
+   "facts": [
+    "media stack = Jellyfin + Immich (photos), tout en docker compose sur docker01 (VM 101)",
+    "medias lus depuis tank via NFS (/mnt/tank/media en ro)",
+    "acces externe uniquement via WireGuard + Caddy"
+   ],
+   "tier": 2,
+   "category": "project",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Hub"
+    },
+    {
+     "type": "runs_on",
+     "target_key": "Homelab:Docker-Host-VM"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Domotique",
+   "domain": "Homelab",
+   "subject": "Domotique",
+   "facts": [
+    "domotique = Home Assistant OS (VM 102) + Zigbee2MQTT + Mosquitto",
+    "~45 appareils Zigbee (capteurs temp, prises, volets), VLAN IoT 10.42.10.0/24",
+    "objectif: zero dependance cloud constructeur"
+   ],
+   "tier": 2,
+   "category": "project",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Hub"
+    },
+    {
+     "type": "runs_on",
+     "target_key": "Homelab:Home-Assistant-VM"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Monitoring",
+   "domain": "Homelab",
+   "subject": "Monitoring",
+   "facts": [
+    "monitoring = Uptime Kuma (dispo HTTP/ping) + Prometheus/node_exporter (metriques) + ntfy (alertes push)",
+    "stack /opt/stacks/monitoring sur docker01",
+    "pas de Grafana pour l'instant, dashboards Prometheus natifs suffisent"
+   ],
+   "tier": 2,
+   "category": "project",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Jellyfin_Transcode",
+   "domain": "Homelab",
+   "subject": "Jellyfin_Transcode",
+   "facts": [
+    "transcodage HW Jellyfin via VAAPI sur iGPU AMD Radeon Vega 7 (Ryzen 5 5600G)",
+    "device=/dev/dri/renderD128 passe au conteneur (devices: /dev/dri:/dev/dri)",
+    "Dashboard > Lecture > Transcodage: accel=VAAPI, device=/dev/dri/renderD128, decode H264/HEVC/HEVC 10bit/VP9 coches",
+    "encodage HEVC desactive (qualite bof sur Vega), sortie H.264 seulement; tone mapping OpenCL active",
+    "verif: vainfo --display drm --device /dev/dri/renderD128 doit lister VAEntrypointEncSlice pour H264",
+    "perf mesuree: ~6 flux 1080p HEVC->H264 en parallele, CPU < 25%"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Media-Stack"
+    },
+    {
+     "type": "runs_on",
+     "target_key": "Homelab:Docker-Host-VM"
+    },
+    {
+     "type": "uses",
+     "target_key": "Homelab:Proxmox-Host"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Jellyfin-Config-Srv",
+   "domain": "Homelab",
+   "subject": "Jellyfin-Config-Srv",
+   "facts": [
+    "install initiale Jellyfin: compose dans /srv/jellyfin/docker-compose.yml",
+    "config=/srv/jellyfin/config, cache=/srv/jellyfin/cache",
+    "image jellyfin/jellyfin:10.8.13"
+   ],
+   "tier": 3,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Media-Stack"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Jellyfin-Compose",
+   "domain": "Homelab",
+   "subject": "Jellyfin-Compose",
+   "facts": [
+    "compose=/opt/stacks/media/compose.yml (service jellyfin), migre depuis /srv/jellyfin",
+    "config=/opt/stacks/media/jellyfin/config, cache=/opt/stacks/media/jellyfin/cache",
+    "image=jellyfin/jellyfin:10.9.11 (tag fige), port 8096",
+    "volume media=/mnt/tank/media:/media:ro, group_add render gid 105"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Media-Stack"
+    },
+    {
+     "type": "supersedes",
+     "target_key": "Homelab:Jellyfin-Config-Srv"
+    },
+    {
+     "type": "depends",
+     "target_key": "NAS:NFS-Exports"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Docker-Host-VM",
+   "domain": "Homelab",
+   "subject": "Docker-Host-VM",
+   "facts": [
+    "docker01 = VM 101 sur pve01, Debian 12, 8 vCPU, 16 Go RAM, IP 10.42.0.21",
+    "iGPU AMD passe en PCI passthrough: hostpci0=0000:07:00.0 (pcie=1, rombar=1)",
+    "Docker Engine 27.x + plugin compose v2, data-root=/var/lib/docker sur disque 120G",
+    "NFS tank monte sur /mnt/tank/media et /mnt/tank/photos"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Hub"
+    },
+    {
+     "type": "runs_on",
+     "target_key": "Homelab:Proxmox-Host"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Docker-Compose-Layout",
+   "domain": "Homelab",
+   "subject": "Docker-Compose-Layout",
+   "facts": [
+    "convention: une stack par dossier /opt/stacks/<stack>/compose.yml + .env a cote",
+    "stacks actuelles: media, photos (immich), monitoring",
+    "update: cd /opt/stacks/<stack> && docker compose pull && docker compose up -d",
+    "jamais docker compose down -v sur photos (supprime le volume postgres)"
+   ],
+   "tier": 1,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Hub"
+    },
+    {
+     "type": "runs_on",
+     "target_key": "Homelab:Docker-Host-VM"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:LAN-Subnets",
+   "domain": "Homelab",
+   "subject": "LAN-Subnets",
+   "facts": [
+    "LAN principal=10.42.0.0/24 (VLAN 1), gateway 10.42.0.1",
+    "IoT=10.42.10.0/24 (VLAN 10), pas d'acces internet sauf NTP",
+    "invites=10.42.20.0/24 (VLAN 20), isole du LAN",
+    "mgmt=10.42.99.0/24 (VLAN 99): IPMI/iDRAC-like + interfaces admin",
+    "WireGuard road-warrior=10.99.10.0/24, tunnel offsite=10.99.0.0/30"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Reseau:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Home-Assistant-VM",
+   "domain": "Homelab",
+   "subject": "Home-Assistant-VM",
+   "facts": [
+    "HAOS en VM 102 sur pve01, 2 vCPU, 4 Go RAM, disque 32G",
+    "IP 10.42.0.30, UI port 8123 (ha.maison.example via Caddy)",
+    "patte supplementaire dans VLAN IoT 10.42.10.30 pour la decouverte mDNS",
+    "dongle Zigbee Sonoff ZBDongle-E passe en USB passthrough (usb0 par vendor/product id)"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Domotique"
+    },
+    {
+     "type": "runs_on",
+     "target_key": "Homelab:Proxmox-Host"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Zigbee2MQTT",
+   "domain": "Homelab",
+   "subject": "Zigbee2MQTT",
+   "facts": [
+    "Zigbee2MQTT en add-on HAOS, frontend port 8099 (ingress)",
+    "channel Zigbee=25 (evite le chevauchement WiFi 2.4 canal 1/6)",
+    "adapter=ember, serial port=/dev/serial/by-id/usb-ITead_Sonoff_Zigbee_3.0_USB_Dongle_Plus_V2-if00",
+    "config=/config/zigbee2mqtt/configuration.yaml, network_key genere, ne pas regenerer (repairing complet)"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Domotique"
+    },
+    {
+     "type": "depends",
+     "target_key": "Homelab:Mosquitto"
+    },
+    {
+     "type": "runs_on",
+     "target_key": "Homelab:Home-Assistant-VM"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Mosquitto",
+   "domain": "Homelab",
+   "subject": "Mosquitto",
+   "facts": [
+    "broker MQTT = add-on Mosquitto dans HAOS, port 1883 (pas de TLS, LAN only)",
+    "user mqtt dedie 'z2m' pour Zigbee2MQTT, anonymous=false"
+   ],
+   "tier": 3,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Domotique"
+    },
+    {
+     "type": "runs_on",
+     "target_key": "Homelab:Home-Assistant-VM"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Uptime-Kuma",
+   "domain": "Homelab",
+   "subject": "Uptime-Kuma",
+   "facts": [
+    "Uptime Kuma image louislam/uptime-kuma:1.23.15, port 3001, kuma.maison.example",
+    "data=/opt/stacks/monitoring/kuma-data (sqlite)",
+    "notifications -> ntfy topic homelab-alerts"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Monitoring"
+    },
+    {
+     "type": "runs_on",
+     "target_key": "Homelab:Docker-Host-VM"
+    },
+    {
+     "type": "uses",
+     "target_key": "Homelab:Ntfy"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Uptime-Kuma-Monitors",
+   "domain": "Homelab",
+   "subject": "Uptime-Kuma-Monitors",
+   "facts": [
+    "monitors HTTP: jellyfin, ha, immich, kuma lui-meme via Caddy; ping: tank, pve01, edge01, dns01",
+    "monitor DNS: resolution jellyfin.maison.example sur 10.42.0.53",
+    "interval=60s, retries=3 avant alerte, resend toutes les 30 min"
+   ],
+   "tier": 3,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Monitoring"
+    },
+    {
+     "type": "extends",
+     "target_key": "Homelab:Uptime-Kuma"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Ntfy",
+   "domain": "Homelab",
+   "subject": "Ntfy",
+   "facts": [
+    "ntfy self-hosted binwiederhier/ntfy, port 8090 (ntfy.maison.example)",
+    "topic principal=homelab-alerts, auth deny-all + token par emetteur",
+    "app Android abonnee via WireGuard (pas d'instant delivery hors VPN)"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Monitoring"
+    },
+    {
+     "type": "runs_on",
+     "target_key": "Homelab:Docker-Host-VM"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Prometheus",
+   "domain": "Homelab",
+   "subject": "Prometheus",
+   "facts": [
+    "Prometheus v2.54 port 9090, config /opt/stacks/monitoring/prometheus.yml",
+    "scrape_interval=30s, retention=30d (--storage.tsdb.retention.time=30d)",
+    "targets node_exporter:9100 sur pve01, tank, docker01, edge01"
+   ],
+   "tier": 3,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Monitoring"
+    },
+    {
+     "type": "runs_on",
+     "target_key": "Homelab:Docker-Host-VM"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Proxmox-Host",
+   "domain": "Homelab",
+   "subject": "Proxmox-Host",
+   "facts": [
+    "pve01: Ryzen 5 5600G, 64 Go DDR4, NVMe 1To (local-zfs), PVE 8.2",
+    "UI https://10.42.0.5:8006, mgmt aussi sur 10.42.99.5",
+    "iGPU reserve a docker01: amd_iommu=on iommu=pt dans /etc/kernel/cmdline, proxmox-boot-tool refresh",
+    "repo pve-no-subscription active, enterprise desactive"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Proxmox-Vzdump",
+   "domain": "Homelab",
+   "subject": "Proxmox-Vzdump",
+   "facts": [
+    "job vzdump nocturne 02:30 VMs 101,102,110 vers storage 'tank-pve' (NFS tank/backups/pve)",
+    "mode=snapshot, compress=zstd, prune keep-last=7 keep-weekly=4",
+    "notification mail desactivee, echec remonte via ntfy (hook script /usr/local/bin/vzdump-ntfy.sh)"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Hub"
+    },
+    {
+     "type": "depends",
+     "target_key": "NAS:Datasets"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Immich-Stack",
+   "domain": "Homelab",
+   "subject": "Immich-Stack",
+   "facts": [
+    "Immich stack /opt/stacks/photos/compose.yml, version v1.120.2 (tag fige dans .env IMMICH_VERSION)",
+    "server port 2283, UPLOAD_LOCATION=/mnt/tank/photos/upload",
+    "postgres = image tensorchord/pgvecto-rs:pg14-v0.2.0, DB_DATA_LOCATION=/opt/stacks/photos/pgdata (disque local, PAS sur NFS)",
+    "machine-learning sans GPU (CPU only), modele CLIP ViT-B-32"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Media-Stack"
+    },
+    {
+     "type": "runs_on",
+     "target_key": "Homelab:Docker-Host-VM"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Immich-Postgres-Dump",
+   "domain": "Homelab",
+   "subject": "Immich-Postgres-Dump",
+   "facts": [
+    "dump quotidien 03:15 via cron docker01: docker exec immich_postgres pg_dumpall -U postgres | gzip",
+    "cible=/mnt/tank/backups/db/immich-$(date +%Y%m%d).sql.gz, garde 14 jours (find -mtime +14 -delete)",
+    "restauration testee 2025-11: gunzip | docker exec -i immich_postgres psql -U postgres"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Media-Stack"
+    },
+    {
+     "type": "extends",
+     "target_key": "Homelab:Immich-Stack"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:HA-Backups",
+   "domain": "Homelab",
+   "subject": "HA-Backups",
+   "facts": [
+    "backups HA natifs quotidiens 04:00, garde 10 localement (/backup)",
+    "copie vers SMB tank share 'haos-backup' via add-on Samba Backup",
+    "backup chiffre: cle d'urgence stockee dans le gestionnaire de mots de passe, pas sur tank"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Domotique"
+    },
+    {
+     "type": "depends",
+     "target_key": "NAS:SMB-Shares"
+    }
+   ]
+  },
+  {
+   "key": "NAS:Pool-Layout",
+   "domain": "NAS",
+   "subject": "Pool-Layout",
+   "facts": [
+    "pool tank = RAIDZ2 de 6x WD Red Plus 8To (WD80EFZZ), ~29 To utiles",
+    "ashift=12, autotrim=off, compression=lz4 par defaut",
+    "special vdev: aucun; SLOG: aucun (pas d'ecritures sync lourdes)",
+    "boot sur 2x SSD 120G en mirror (boot-pool)"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "NAS:Tank-Hub"
+    }
+   ]
+  },
+  {
+   "key": "NAS:Datasets",
+   "domain": "NAS",
+   "subject": "Datasets",
+   "facts": [
+    "tank/media recordsize=1M compression=lz4, tank/photos recordsize=1M",
+    "tank/appdata recordsize=128K compression=zstd",
+    "tank/backups (sous-datasets pve, db, haos) compression=zstd, quota 4T",
+    "atime=off partout"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "NAS:Tank-Hub"
+    },
+    {
+     "type": "extends",
+     "target_key": "NAS:Pool-Layout"
+    }
+   ]
+  },
+  {
+   "key": "NAS:Scrub-Weekly",
+   "domain": "NAS",
+   "subject": "Scrub-Weekly",
+   "facts": [
+    "scrub tank planifie chaque dimanche 03:00",
+    "duree ~9h sur pool a 60%"
+   ],
+   "tier": 3,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "NAS:Tank-Hub"
+    }
+   ]
+  },
+  {
+   "key": "NAS:Scrub-Monthly",
+   "domain": "NAS",
+   "subject": "Scrub-Monthly",
+   "facts": [
+    "scrub tank = 1er dimanche du mois 02:00 (seuil 35 jours), remplace le scrub hebdo",
+    "raison: scrub hebdo + vzdump/restic la meme nuit saturait les disques",
+    "duree actuelle ~6h, resultat verifie via zpool status -v tank"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "NAS:Tank-Hub"
+    },
+    {
+     "type": "supersedes",
+     "target_key": "NAS:Scrub-Weekly"
+    }
+   ]
+  },
+  {
+   "key": "NAS:NFS-Exports",
+   "domain": "NAS",
+   "subject": "NFS-Exports",
+   "facts": [
+    "export /mnt/tank/media -> 10.42.0.21 en ro, NFSv4, maproot desactive",
+    "export /mnt/tank/photos -> 10.42.0.21 en rw, mapall user apps (uid 568)",
+    "export /mnt/tank/backups/pve -> 10.42.0.5 rw (storage Proxmox tank-pve)"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "NAS:Tank-Hub"
+    }
+   ]
+  },
+  {
+   "key": "NAS:SMB-Shares",
+   "domain": "NAS",
+   "subject": "SMB-Shares",
+   "facts": [
+    "share 'famille' -> /mnt/tank/famille, SMB3 only, users locaux",
+    "share 'haos-backup' -> /mnt/tank/backups/haos, user dedie haos",
+    "shadow copies activees (snapshots ZFS visibles dans 'Versions precedentes' Windows)"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "NAS:Tank-Hub"
+    }
+   ]
+  },
+  {
+   "key": "NAS:Snapshots",
+   "domain": "NAS",
+   "subject": "Snapshots",
+   "facts": [
+    "snapshots periodiques tank/appdata: horaires garde 24h, quotidiens garde 30j",
+    "tank/famille: quotidiens garde 60j, naming auto-%Y-%m-%d_%H-%M",
+    "pas de snapshots sur tank/media (donnees re-telechargeables)"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "NAS:Tank-Hub"
+    }
+   ]
+  },
+  {
+   "key": "NAS:Restic-Offsite",
+   "domain": "NAS",
+   "subject": "Restic-Offsite",
+   "facts": [
+    "restic 0.17.3 sur tank vers box offsite 'vault-off' (chez les parents) via SFTP",
+    "repo=sftp:restic@10.99.0.2:/srv/restic/tank",
+    "sauvegarde tank/appdata, tank/photos, tank/famille, tank/backups/db (PAS tank/media)",
+    "lance par cron 01:30 via /root/bin/restic-offsite.sh, log /var/log/restic-offsite.log"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "NAS:Tank-Hub"
+    },
+    {
+     "type": "depends",
+     "target_key": "Reseau:WireGuard-Offsite-Tunnel"
+    },
+    {
+     "type": "requires",
+     "target_key": "NAS:Restic-Password-File"
+    }
+   ]
+  },
+  {
+   "key": "NAS:Restic-Retention-v1",
+   "domain": "NAS",
+   "subject": "Restic-Retention-v1",
+   "facts": [
+    "rotation restic initiale: forget --keep-daily 14 --prune",
+    "pas de snapshots hebdo/mensuels gardes"
+   ],
+   "tier": 3,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "NAS:Tank-Hub"
+    }
+   ]
+  },
+  {
+   "key": "NAS:Restic-Retention",
+   "domain": "NAS",
+   "subject": "Restic-Retention",
+   "facts": [
+    "rotation restic: forget --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune",
+    "lance le dimanche apres le backup (pas chaque nuit, prune lent en SFTP)",
+    "remplace l'ancienne rotation 14 daily seulement: besoin d'historique sur 1 an"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "NAS:Tank-Hub"
+    },
+    {
+     "type": "supersedes",
+     "target_key": "NAS:Restic-Retention-v1"
+    },
+    {
+     "type": "extends",
+     "target_key": "NAS:Restic-Offsite"
+    }
+   ]
+  },
+  {
+   "key": "NAS:Restic-Password-File",
+   "domain": "NAS",
+   "subject": "Restic-Password-File",
+   "facts": [
+    "mot de passe repo restic dans /root/.config/restic/pass (chmod 600, owner root)",
+    "exporte via RESTIC_PASSWORD_FILE dans /root/bin/restic-offsite.sh",
+    "copie papier + gestionnaire de mots de passe: sans elle le repo offsite est irrecuperable"
+   ],
+   "tier": 1,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "NAS:Tank-Hub"
+    }
+   ]
+  },
+  {
+   "key": "NAS:Restic-Check",
+   "domain": "NAS",
+   "subject": "Restic-Check",
+   "facts": [
+    "verif integrite hebdo: restic check --read-data-subset=5% (samedi 05:00)",
+    "check complet --read-data trimestriel, ~10h via WireGuard",
+    "test de restore mensuel d'un dossier au hasard vers /mnt/tank/scratch/restore-test"
+   ],
+   "tier": 1,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "NAS:Tank-Hub"
+    },
+    {
+     "type": "extends",
+     "target_key": "NAS:Restic-Offsite"
+    }
+   ]
+  },
+  {
+   "key": "NAS:SMART-Tests",
+   "domain": "NAS",
+   "subject": "SMART-Tests",
+   "facts": [
+    "smartctl short test quotidien 01:00, long test le 15 du mois",
+    "alerte si Reallocated_Sector_Ct > 0 ou Current_Pending_Sector > 0",
+    "temperature disques cible < 45C (ventilos chassis en 'full' l'ete)"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "NAS:Tank-Hub"
+    }
+   ]
+  },
+  {
+   "key": "Reseau:Caddy-Config",
+   "domain": "Reseau",
+   "subject": "Caddy-Config",
+   "facts": [
+    "Caddy 2.8 sur edge01, Caddyfile=/etc/caddy/Caddyfile, binaire custom xcaddy avec module dns OVH-like",
+    "TOUJOURS valider avant reload: caddy validate --config /etc/caddy/Caddyfile puis systemctl reload caddy",
+    "certs wildcard *.maison.example via challenge DNS-01, token API dans /etc/caddy/caddy.env (EnvironmentFile)",
+    "logs JSON /var/log/caddy/access.log, rotation 10 fichiers"
+   ],
+   "tier": 1,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Reseau:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Reseau:Caddy-Sites",
+   "domain": "Reseau",
+   "subject": "Caddy-Sites",
+   "facts": [
+    "jellyfin.maison.example -> 10.42.0.21:8096",
+    "ha.maison.example -> 10.42.0.30:8123 (header X-Forwarded-For + trusted_proxies cote HA)",
+    "photos.maison.example -> immich sur docker01, request_body max_size 50GB",
+    "kuma.maison.example -> 10.42.0.21:3001, ntfy.maison.example -> 10.42.0.21:8090",
+    "pve.maison.example -> https://10.42.0.5:8006 avec tls_insecure_skip_verify"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Reseau:Hub"
+    },
+    {
+     "type": "extends",
+     "target_key": "Reseau:Caddy-Config"
+    }
+   ]
+  },
+  {
+   "key": "Reseau:AdGuard-Admin-3000",
+   "domain": "Reseau",
+   "subject": "AdGuard-Admin-3000",
+   "facts": [
+    "AdGuard Home sur dns01: UI d'admin sur port 3000 (defaut de l'assistant d'install)",
+    "DNS ecoute 0.0.0.0:53"
+   ],
+   "tier": 3,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Reseau:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Reseau:AdGuard-Admin-Port",
+   "domain": "Reseau",
+   "subject": "AdGuard-Admin-Port",
+   "facts": [
+    "AdGuard Home dns01 (LXC 110, 10.42.0.53): UI admin deplacee sur port 8081, bind 10.42.99.53 (VLAN mgmt) uniquement",
+    "DNS ecoute 10.42.0.53:53 et 10.99.10.1:53 (cote WireGuard via relais edge01)",
+    "AdGuardHome.yaml=/opt/AdGuardHome/AdGuardHome.yaml, http.address modifie a la main service stoppe",
+    "upstream unique=127.0.0.1:5335 (Unbound), fallback aucun"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Reseau:Hub"
+    },
+    {
+     "type": "supersedes",
+     "target_key": "Reseau:AdGuard-Admin-3000"
+    },
+    {
+     "type": "depends",
+     "target_key": "Reseau:Unbound"
+    }
+   ]
+  },
+  {
+   "key": "Reseau:Unbound",
+   "domain": "Reseau",
+   "subject": "Unbound",
+   "facts": [
+    "Unbound sur dns01 en resolveur recursif, ecoute 127.0.0.1:5335",
+    "config=/etc/unbound/unbound.conf.d/recursive.conf, DNSSEC active (auto-trust-anchor-file /var/lib/unbound/root.key)",
+    "prefetch=yes, cache-min-ttl=300, num-threads=2"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Reseau:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Reseau:DNS-Rewrites",
+   "domain": "Reseau",
+   "subject": "DNS-Rewrites",
+   "facts": [
+    "AdGuard DNS rewrite: *.maison.example -> 10.42.0.10 (edge01/Caddy)",
+    "tank.maison.example -> 10.42.0.40 direct (pas via Caddy, UI TrueNAS en https natif)",
+    "clients IoT 10.42.10.0/24: blocklists renforcees via tag client 'iot'"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Reseau:Hub"
+    },
+    {
+     "type": "extends",
+     "target_key": "Reseau:AdGuard-Admin-Port"
+    }
+   ]
+  },
+  {
+   "key": "Reseau:WireGuard-RoadWarrior",
+   "domain": "Reseau",
+   "subject": "WireGuard-RoadWarrior",
+   "facts": [
+    "wg0 sur edge01, ecoute UDP 51820, reseau 10.99.10.0/24, serveur=10.99.10.1",
+    "split tunnel: AllowedIPs client = 10.42.0.0/24, 10.99.10.0/24",
+    "DNS client = 10.99.10.1 (relais vers AdGuard), PersistentKeepalive=25 sur mobiles",
+    "endpoint public vpn.maison.example (A dynamique mis a jour par ddclient)"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Reseau:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Reseau:WireGuard-Peers",
+   "domain": "Reseau",
+   "subject": "WireGuard-Peers",
+   "facts": [
+    "config serveur=/etc/wireguard/wg0.conf (chmod 600), cles dans /etc/wireguard/keys/",
+    "peers: 10.99.10.2 tel-perso, 10.99.10.3 laptop-perso, 10.99.10.4 tablette",
+    "ajout peer: wg set wg0 peer <pubkey> allowed-ips 10.99.10.X/32 puis wg-quick save wg0",
+    "QR code client: qrencode -t ansiutf8 < client.conf"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Reseau:Hub"
+    },
+    {
+     "type": "extends",
+     "target_key": "Reseau:WireGuard-RoadWarrior"
+    }
+   ]
+  },
+  {
+   "key": "Reseau:WireGuard-Offsite-Tunnel",
+   "domain": "Reseau",
+   "subject": "WireGuard-Offsite-Tunnel",
+   "facts": [
+    "wg1 site-to-site edge01 <-> vault-off, port UDP 51821, reseau 10.99.0.0/30",
+    "edge01=10.99.0.1, vault-off=10.99.0.2; vault-off initie la connexion (CGNAT chez les parents)",
+    "route 10.99.0.2/32 poussee vers tank via gateway 10.42.0.10",
+    "debit mesure ~80 Mbit/s montant cote offsite"
+   ],
+   "tier": 2,
+   "category": "tech",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Reseau:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Jellyfin-VAAPI-Permission",
+   "domain": "Homelab",
+   "subject": "Jellyfin-VAAPI-Permission",
+   "facts": [
+    "symptome=lecture echoue des qu'un transcodage demarre, log ffmpeg: 'Failed to initialise VAAPI connection: -1 (unknown libva error)'",
+    "cause=user du conteneur pas dans le groupe render de l'hote (gid 105 sur docker01, 109 dans l'image)",
+    "fix=group_add: ['105'] dans compose (gid numerique de l'hote, pas le nom)",
+    "verif=docker exec jellyfin ls -ln /dev/dri puis id"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Media-Stack"
+    },
+    {
+     "type": "extends",
+     "target_key": "Homelab:Jellyfin_Transcode"
+    }
+   ]
+  },
+  {
+   "key": "NAS:ZFS-Scrub-Checksum-Errors",
+   "domain": "NAS",
+   "subject": "ZFS-Scrub-Checksum-Errors",
+   "facts": [
+    "symptome=scrub termine avec 14 erreurs CKSUM sur sdd, aucun fichier corrompu (RAIDZ2 a repare)",
+    "cause=cable SATA abime (UDMA_CRC_Error_Count qui montait), disque sain",
+    "fix=remplacement cable, zpool clear tank, nouveau scrub manuel: 0 erreur",
+    "regle=CKSUM + CRC count qui monte -> cable d'abord, pas le disque"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "NAS:Tank-Hub"
+    },
+    {
+     "type": "extends",
+     "target_key": "NAS:Scrub-Monthly"
+    }
+   ]
+  },
+  {
+   "key": "NAS:Restic-Lock-Stale",
+   "domain": "NAS",
+   "subject": "Restic-Lock-Stale",
+   "facts": [
+    "symptome=restic-offsite.sh echoue: 'unable to create lock in backend: repository is already locked exclusively by PID 2211'",
+    "cause=prune du dimanche tue par un reboot de maintenance, lock jamais libere",
+    "fix=verifier qu'aucun restic ne tourne (pgrep restic) puis restic unlock",
+    "prevention=pas de reboot de tank le dimanche matin avant 07:00"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "NAS:Tank-Hub"
+    },
+    {
+     "type": "extends",
+     "target_key": "NAS:Restic-Offsite"
+    }
+   ]
+  },
+  {
+   "key": "Reseau:Caddy-DNS01-Fail",
+   "domain": "Reseau",
+   "subject": "Caddy-DNS01-Fail",
+   "facts": [
+    "symptome=renouvellement wildcard echoue, log caddy: 'acme: error presenting token: 403 This call has not been granted'",
+    "cause=token API DNS expire (validite 1 an) / scope insuffisant",
+    "fix=nouveau token avec droits zone DNS edit, maj /etc/caddy/caddy.env, systemctl restart caddy (reload ne relit pas l'env)",
+    "prevention=rappel calendrier 30j avant expiration du token"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Reseau:Hub"
+    },
+    {
+     "type": "extends",
+     "target_key": "Reseau:Caddy-Config"
+    }
+   ]
+  },
+  {
+   "key": "Reseau:WireGuard-Handshake-NoDNS",
+   "domain": "Reseau",
+   "subject": "WireGuard-Handshake-NoDNS",
+   "facts": [
+    "symptome=road warrior: handshake OK, ping 10.42.0.21 OK, mais aucun nom *.maison.example ne resout",
+    "cause=AdGuard refusait les requetes de 10.99.10.0/24 (allowed_clients limite au LAN)",
+    "fix=ajouter 10.99.10.0/24 dans allowed_clients AdGuard + DNS=10.99.10.1 dans chaque peer",
+    "test=dig @10.99.10.1 jellyfin.maison.example depuis le laptop"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Reseau:Hub"
+    },
+    {
+     "type": "extends",
+     "target_key": "Reseau:WireGuard-RoadWarrior"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Docker-NFS-Mount-Race",
+   "domain": "Homelab",
+   "subject": "Docker-NFS-Mount-Race",
+   "facts": [
+    "symptome=apres reboot docker01, Jellyfin affiche une bibliotheque vide et marque les films comme supprimes",
+    "cause=docker demarre avant le montage NFS, conteneur bind-monte un /mnt/tank/media vide",
+    "fix=override systemd docker.service: After=remote-fs.target + RequiresMountsFor=/mnt/tank/media /mnt/tank/photos",
+    "fstab: options _netdev,x-systemd.automount,nofail"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Hub"
+    },
+    {
+     "type": "extends",
+     "target_key": "Homelab:Docker-Host-VM"
+    }
+   ]
+  },
+  {
+   "key": "Reseau:Unbound-Startup-Fail",
+   "domain": "Reseau",
+   "subject": "Unbound-Startup-Fail",
+   "facts": [
+    "symptome=apres reboot dns01, AdGuard timeout sur toutes les requetes upstream",
+    "cause=Unbound KO: 'could not open autotrust file for writing, /var/lib/unbound/root.key: Permission denied'",
+    "fix=unbound-anchor -a /var/lib/unbound/root.key && chown unbound: /var/lib/unbound/root.key && systemctl restart unbound"
+   ],
+   "tier": 2,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Reseau:Hub"
+    },
+    {
+     "type": "extends",
+     "target_key": "Reseau:Unbound"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:HA-Zigbee-Dongle-Path",
+   "domain": "Homelab",
+   "subject": "HA-Zigbee-Dongle-Path",
+   "facts": [
+    "symptome=Zigbee2MQTT ne demarre plus apres maj Proxmox: 'Error: No such file or directory, cannot open /dev/ttyUSB0'",
+    "cause=ordre d'enumeration USB change, le dongle est devenu ttyUSB1",
+    "fix=toujours utiliser le chemin /dev/serial/by-id/... dans la config Z2M, jamais /dev/ttyUSBx"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Domotique"
+    },
+    {
+     "type": "extends",
+     "target_key": "Homelab:Zigbee2MQTT"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Proxmox-Backup-Lock",
+   "domain": "Homelab",
+   "subject": "Proxmox-Backup-Lock",
+   "facts": [
+    "symptome=job vzdump en erreur: \"can't lock file '/var/lock/qemu-server/lock-102.conf' - got timeout\"",
+    "cause=backup precedent de la VM 102 (HAOS) bloque apres coupure NFS",
+    "fix=verifier qu'aucun vzdump ne tourne, puis qm unlock 102",
+    "si snapshot vzdump reste: qm delsnapshot 102 vzdump"
+   ],
+   "tier": 1,
+   "category": "correction",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Hub"
+    },
+    {
+     "type": "extends",
+     "target_key": "Homelab:Proxmox-Vzdump"
+    }
+   ]
+  },
+  {
+   "key": "Reseau:No-Port-Exposure-Decision",
+   "domain": "Reseau",
+   "subject": "No-Port-Exposure-Decision",
+   "facts": [
+    "choix=un seul port ouvert sur le routeur: 51820/udp (WireGuard road warrior)",
+    "raison=surface d'attaque minimale, aucun service web expose sur internet",
+    "consequence=certs via DNS-01 (pas de HTTP-01), acces famille via profil WireGuard",
+    "regle=ne jamais ajouter de port forward 443 sans revoir cette decision"
+   ],
+   "tier": 1,
+   "category": "decision",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Reseau:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Docker-Updates-Manual-Decision",
+   "domain": "Homelab",
+   "subject": "Docker-Updates-Manual-Decision",
+   "facts": [
+    "choix=pas de Watchtower, updates manuelles des images 1x/mois",
+    "raison=breaking changes Immich entre versions (migrations DB), besoin de lire les release notes",
+    "tags figes dans .env/compose, jamais :latest"
+   ],
+   "tier": 2,
+   "category": "decision",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Hub"
+    }
+   ]
+  },
+  {
+   "key": "NAS:Restic-vs-ZFS-Send-Decision",
+   "domain": "NAS",
+   "subject": "Restic-vs-ZFS-Send-Decision",
+   "facts": [
+    "choix=restic (niveau fichier) vers vault-off plutot que zfs send/recv",
+    "raison=vault-off est un mini-PC ext4 sans ZFS + chiffrement cote client obligatoire (machine hors de chez moi)",
+    "dedup restic suffit, revisite si vault-off passe sous ZFS"
+   ],
+   "tier": 2,
+   "category": "decision",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "NAS:Tank-Hub"
+    }
+   ]
+  },
+  {
+   "key": "Reseau:Caddy-vs-Traefik-Decision",
+   "domain": "Reseau",
+   "subject": "Caddy-vs-Traefik-Decision",
+   "facts": [
+    "choix=Caddy plutot que Traefik ou Nginx Proxy Manager",
+    "raison=Caddyfile lisible, pas besoin de labels docker (services sur plusieurs hotes/VM)",
+    "inconvenient=build custom xcaddy pour le module DNS"
+   ],
+   "tier": 3,
+   "category": "decision",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Reseau:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Jellyfin-vs-Plex-Decision",
+   "domain": "Homelab",
+   "subject": "Jellyfin-vs-Plex-Decision",
+   "facts": [
+    "choix=Jellyfin plutot que Plex",
+    "raison=pas de compte cloud obligatoire, transcodage materiel sans abonnement",
+    "contrepartie=clients TV moins polis"
+   ],
+   "tier": 3,
+   "category": "decision",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Media-Stack"
+    }
+   ]
+  },
+  {
+   "key": "Reseau:AdGuard-Unbound-Decision",
+   "domain": "Reseau",
+   "subject": "AdGuard-Unbound-Decision",
+   "facts": [
+    "choix=AdGuard Home en filtrage + Unbound recursif local, pas d'upstream DoH public",
+    "raison=aucun resolveur tiers ne voit l'historique DNS complet",
+    "cout=premiere resolution plus lente (~150ms), compense par prefetch/cache"
+   ],
+   "tier": 2,
+   "category": "decision",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Reseau:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:HAOS-VM-Decision",
+   "domain": "Homelab",
+   "subject": "HAOS-VM-Decision",
+   "facts": [
+    "choix=Home Assistant OS en VM plutot que conteneur docker",
+    "raison=add-ons (Z2M, Mosquitto, Samba Backup) + backups/restores integres",
+    "contrepartie=une VM de plus a maintenir"
+   ],
+   "tier": 3,
+   "category": "decision",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Domotique"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Proxmox-VM-IDs",
+   "domain": "Homelab",
+   "subject": "Proxmox-VM-IDs",
+   "facts": [
+    "VM 101=docker01 (Debian 12, docker), VM 102=haos (Home Assistant OS)",
+    "LXC 110=dns01 (AdGuard+Unbound), LXC 111=edge01 (Caddy+WireGuard)",
+    "VM 190=sandbox (template Debian 12, cloud-init), ids 9000+ = templates"
+   ],
+   "tier": 2,
+   "category": "reference",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Reseau:IP-Plan-Static",
+   "domain": "Reseau",
+   "subject": "IP-Plan-Static",
+   "facts": [
+    "statiques LAN: .1 routeur, .5 pve01, .10 edge01, .21 docker01, .30 haos, .40 tank, .53 dns01",
+    "DHCP routeur sur 10.42.0.100-10.42.0.199, statiques toujours < .100"
+   ],
+   "tier": 2,
+   "category": "reference",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Reseau:Hub"
+    }
+   ]
+  },
+  {
+   "key": "NAS:Disk-Bays",
+   "domain": "NAS",
+   "subject": "Disk-Bays",
+   "facts": [
+    "baie1=sda ..K3D, baie2=sdb ..L9F, baie3=sdc ..M2A, baie4=sdd ..P7Q, baie5=sde ..R1C, baie6=sdf ..T8H (suffixes serie)",
+    "baies numerotees de haut en bas, etiquette collee sur chaque tiroir",
+    "identifier un disque: ls -l /dev/disk/by-id | grep <suffixe>"
+   ],
+   "tier": 3,
+   "category": "reference",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "NAS:Tank-Hub"
+    }
+   ]
+  },
+  {
+   "key": "NAS:Tank-Hardware",
+   "domain": "NAS",
+   "subject": "Tank-Hardware",
+   "facts": [
+    "tank: chassis 8 baies, carte mere micro-ATX, Xeon-like 4c, 32 Go ECC",
+    "HBA en mode IT (firmware P20), 2.5GbE onboard",
+    "achete d'occasion en 2023"
+   ],
+   "tier": 3,
+   "category": "fact",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "NAS:Tank-Hub"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:ISP-Line",
+   "domain": "Homelab",
+   "subject": "ISP-Line",
+   "facts": [
+    "fibre 1 Gbit/s down / 700 Mbit/s up, box FAI en mode bridge",
+    "IPv4 publique dynamique (change ~1x/mois), IPv6 /56 delegue mais non utilise"
+   ],
+   "tier": 3,
+   "category": "fact",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Transcode-Subtitles-Insight",
+   "domain": "Homelab",
+   "subject": "Transcode-Subtitles-Insight",
+   "facts": [
+    "constat: la majorite des transcodages Jellyfin viennent des sous-titres PGS incrustes (burn-in), pas du codec",
+    "preferer pistes SRT ou activer extraction des sous-titres; clients Android TV lisent HEVC direct",
+    "apres passage en SRT: transcodages divises par ~3"
+   ],
+   "tier": 2,
+   "category": "insight",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Media-Stack"
+    },
+    {
+     "type": "extends",
+     "target_key": "Homelab:Jellyfin_Transcode"
+    }
+   ]
+  },
+  {
+   "key": "NAS:Recordsize-Insight",
+   "domain": "NAS",
+   "subject": "Recordsize-Insight",
+   "facts": [
+    "passer tank/media de 128K a 1M a reduit la duree du scrub de ~9h a ~6h (moins de blocs/metadata)",
+    "aucun gain pour appdata (petites ecritures aleatoires), rester a 128K"
+   ],
+   "tier": 3,
+   "category": "insight",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "NAS:Tank-Hub"
+    },
+    {
+     "type": "extends",
+     "target_key": "NAS:Datasets"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Notif-Prefs",
+   "domain": "Homelab",
+   "subject": "Notif-Prefs",
+   "facts": [
+    "alertes homelab uniquement via ntfy, pas d'email",
+    "pas de notif la nuit (23h-7h) sauf priorite urgent (disque, backup KO)",
+    "messages d'alerte courts en francais"
+   ],
+   "tier": 2,
+   "category": "user_pref",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Monitoring"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Compose-Style-Pref",
+   "domain": "Homelab",
+   "subject": "Compose-Style-Pref",
+   "facts": [
+    "compose files commentes en francais, noms de conteneurs en minuscules sans prefixe",
+    "toujours restart: unless-stopped et TZ=Europe/Paris",
+    "secrets dans .env (gitignore), jamais en clair dans compose.yml"
+   ],
+   "tier": 2,
+   "category": "user_pref",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Hub"
+    }
+   ]
+  },
+  {
+   "key": "Homelab:Maintenance-Window-Pattern",
+   "domain": "Homelab",
+   "subject": "Maintenance-Window-Pattern",
+   "facts": [
+    "maintenance mensuelle le 1er samedi: apt/pve updates, docker compose pull des stacks, reboot pve01",
+    "ordre de redemarrage: tank d'abord, puis dns01/edge01, puis docker01 (montages NFS) et haos",
+    "apres: verifier Uptime Kuma tout vert + dernier snapshot restic < 24h"
+   ],
+   "tier": 2,
+   "category": "pattern",
+   "relations": [
+    {
+     "type": "part_of",
+     "target_key": "Homelab:Hub"
+    }
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "id": "homelab-q01",
+   "language": "fr",
+   "category": "project_name",
+   "query": "C'est quoi le projet NAS tank et qu'est-ce qu'il couvre ?",
+   "expected_keys": [
+    "NAS:Tank-Hub"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q02",
+   "language": "en",
+   "category": "project_name",
+   "query": "Reseau hub overview DNS reverse proxy VPN",
+   "expected_keys": [
+    "Reseau:Hub"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q03",
+   "language": "fr",
+   "category": "project_name",
+   "query": "Homelab media stack vue d'ensemble",
+   "expected_keys": [
+    "Homelab:Media-Stack"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q04",
+   "language": "en",
+   "category": "project_name",
+   "query": "What does the Domotique project include?",
+   "expected_keys": [
+    "Homelab:Domotique"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q05",
+   "language": "en",
+   "category": "exact_identifier",
+   "query": "vzdump lock-102.conf got timeout",
+   "expected_keys": [
+    "Homelab:Proxmox-Backup-Lock"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q06",
+   "language": "fr",
+   "category": "exact_identifier",
+   "query": "Qu'est-ce qui tourne sur le port 2283 ?",
+   "expected_keys": [
+    "Homelab:Immich-Stack"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q07",
+   "language": "en",
+   "category": "exact_identifier",
+   "query": "wg1 51821 site-to-site",
+   "expected_keys": [
+    "Reseau:WireGuard-Offsite-Tunnel"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q08",
+   "language": "fr",
+   "category": "exact_identifier",
+   "query": "Combien de disques WD80EFZZ dans le pool et quel layout ?",
+   "expected_keys": [
+    "NAS:Pool-Layout"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q09",
+   "language": "en",
+   "category": "exact_path",
+   "query": "What is stored in \"/root/.config/restic/pass\"?",
+   "expected_keys": [
+    "NAS:Restic-Password-File"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q10",
+   "language": "fr",
+   "category": "exact_path",
+   "query": "/opt/stacks/media/compose.yml jellyfin image version",
+   "expected_keys": [
+    "Homelab:Jellyfin-Compose"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q11",
+   "language": "fr",
+   "category": "exact_path",
+   "query": "Qu'est-ce qu'il y a dans /etc/wireguard/wg0.conf ?",
+   "expected_keys": [
+    "Reseau:WireGuard-Peers"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q12",
+   "language": "fr",
+   "category": "config_value",
+   "query": "Quel port pour le broker MQTT de la domotique ?",
+   "expected_keys": [
+    "Homelab:Mosquitto"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q13",
+   "language": "en",
+   "category": "config_value",
+   "query": "Which Zigbee channel is the coordinator using?",
+   "expected_keys": [
+    "Homelab:Zigbee2MQTT"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q14",
+   "language": "fr",
+   "category": "config_value",
+   "query": "intervalle check uptime kuma retries",
+   "expected_keys": [
+    "Homelab:Uptime-Kuma-Monitors"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q15",
+   "language": "en",
+   "category": "config_value",
+   "query": "prometheus retention scrape interval",
+   "expected_keys": [
+    "Homelab:Prometheus"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q16",
+   "language": "en",
+   "category": "paraphrase",
+   "query": "How is the movie server set up to use the processor's built-in graphics for converting video streams on the fly?",
+   "expected_keys": [
+    "Homelab:Jellyfin_Transcode"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q17",
+   "language": "fr",
+   "category": "paraphrase",
+   "query": "Après un redémarrage de la machine des conteneurs, les films avaient disparu de la médiathèque parce que le partage du serveur de fichiers n'était pas encore prêt, on avait corrigé comment ?",
+   "expected_keys": [
+    "Homelab:Docker-NFS-Mount-Race"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q18",
+   "language": "fr",
+   "category": "paraphrase",
+   "query": "Depuis le téléphone hors de la maison, le tunnel se connecte mais aucun nom ne se résout, c'était quoi déjà ?",
+   "expected_keys": [
+    "Reseau:WireGuard-Handshake-NoDNS"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q19",
+   "language": "en",
+   "category": "paraphrase",
+   "query": "Renewing the certificates for my internal sites broke because the provider credential was no longer accepted, what did we do?",
+   "expected_keys": [
+    "Reseau:Caddy-DNS01-Fail"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q20",
+   "language": "fr",
+   "category": "paraphrase",
+   "query": "La sauvegarde chiffrée vers la machine chez les parents refuse de démarrer en disant qu'un autre processus la tient déjà",
+   "expected_keys": [
+    "NAS:Restic-Lock-Stale"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q21",
+   "language": "en",
+   "category": "paraphrase",
+   "query": "Why do we copy files to the remote box instead of replicating filesystem snapshots there?",
+   "expected_keys": [
+    "NAS:Restic-vs-ZFS-Send-Decision"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q22",
+   "language": "fr",
+   "category": "relation",
+   "query": "De quoi dépend AdGuard pour la résolution en amont ?",
+   "expected_keys": [
+    "Reseau:Unbound"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q23",
+   "language": "en",
+   "category": "relation",
+   "query": "restic offsite backup depends on which network tunnel",
+   "expected_keys": [
+    "Reseau:WireGuard-Offsite-Tunnel"
+   ],
+   "avoid_keys": [],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q24",
+   "language": "fr",
+   "category": "correction",
+   "query": "AdGuard interface admin port",
+   "expected_keys": [
+    "Reseau:AdGuard-Admin-Port"
+   ],
+   "avoid_keys": [
+    "Reseau:AdGuard-Admin-3000"
+   ],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q25",
+   "language": "en",
+   "category": "correction",
+   "query": "How often does the ZFS scrub run on tank?",
+   "expected_keys": [
+    "NAS:Scrub-Monthly"
+   ],
+   "avoid_keys": [
+    "NAS:Scrub-Weekly"
+   ],
+   "expect_abstain": false
+  },
+  {
+   "id": "homelab-q26",
+   "language": "fr",
+   "category": "no_answer_near",
+   "query": "Quelle est l'autonomie de l'onduleur du NAS en cas de coupure de courant ?",
+   "expected_keys": [],
+   "avoid_keys": [],
+   "expect_abstain": true
+  },
+  {
+   "id": "homelab-q27",
+   "language": "en",
+   "category": "no_answer_near",
+   "query": "Nextcloud occ maintenance mode command",
+   "expected_keys": [],
+   "avoid_keys": [],
+   "expect_abstain": true
+  },
+  {
+   "id": "homelab-q28",
+   "language": "fr",
+   "category": "no_answer_near",
+   "query": "Quel modèle de switch manageable est dans la baie et quel firmware tourne dessus ?",
+   "expected_keys": [],
+   "avoid_keys": [],
+   "expect_abstain": true
+  },
+  {
+   "id": "homelab-q29",
+   "language": "fr",
+   "category": "no_answer_near",
+   "query": "configuration Frigate NVR flux caméras",
+   "expected_keys": [],
+   "avoid_keys": [],
+   "expect_abstain": true
+  },
+  {
+   "id": "homelab-q30",
+   "language": "fr",
+   "category": "no_answer_far",
+   "query": "Recette de la pâte à crêpes sans gluten ?",
+   "expected_keys": [],
+   "avoid_keys": [],
+   "expect_abstain": true
+  }
+ ]
+}
