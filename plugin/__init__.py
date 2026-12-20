@@ -769,9 +769,10 @@ class LanceDBMemoryProvider(MemoryProvider):
         setup_line = _setup_offer_line(self._config.get("setup_done"))
         return (
             "# LanceDB Memory\n"
-            f"Active. {stored} LanceDB holds the technical record across sessions: "
-            "projects, setup and config, decisions, corrections, preferences. "
-            "MEMORY.md/USER.md keep identity only.\n"
+            f"Active. {stored} LanceDB is the extended memory, searched on demand: the "
+            "technical record across sessions (projects, setup and config, decisions, "
+            "corrections, task-specific preferences). MEMORY.md/USER.md stay the core "
+            "memory: who the user is, day-to-day context, conventions that apply everywhere.\n"
             + _USAGE_RULES[_usage_level(self._config)]
             + "- Before your first write of a session, load skill lancedb-suite:memory-writing, "
             "then the user's own memory-writing skill if listed (their rules win; record new "

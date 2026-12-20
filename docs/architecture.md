@@ -22,7 +22,7 @@ task. Nothing from it enters the conversation unless the agent asks.
 |---|---|---|
 | Loaded | every session, in the system prompt | on demand, through `lancedb_search` |
 | Size | a few kB (Hermes budgets it) | hundreds to thousands of memories |
-| Holds | identity, day-to-day context, standing conventions | technical record, corrections, decisions, situational preferences |
+| Holds | who the user is, day-to-day context, standing conventions | technical record, corrections, decisions, situational preferences |
 | Written by | the `memory` tool | `lancedb_add` / `lancedb_update` |
 | Cost per turn | its full size, always | zero until searched, then a compact result |
 

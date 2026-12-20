@@ -152,6 +152,17 @@ class WriteReminderTests(unittest.TestCase):
         # The user's own companion skill is read after the shipped one and receives their rules.
         self.assertIn("user's own memory-writing skill", block)
 
+    def test_prompt_block_splits_core_and_extended_memory(self):
+        # MEMORY.md / USER.md carry the day-to-day context, not "identity only":
+        # the block must not push everyday facts into LanceDB.
+        provider = LanceDBMemoryProvider()
+        provider._store = SearchStore([stored()])
+        block = provider.system_prompt_block()
+        self.assertIn("extended memory", block)
+        self.assertIn("MEMORY.md/USER.md stay the core memory", block)
+        self.assertIn("day-to-day context", block)
+        self.assertNotIn("identity only", block)
+
     def test_prompt_block_offers_the_guided_setup_until_it_is_settled(self):
         for value, offered in ((None, True), ("", True), (2, False), ("declined", False)):
             config = {} if value is None else {"setup_done": value}
