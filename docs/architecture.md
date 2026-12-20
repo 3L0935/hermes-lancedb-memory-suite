@@ -31,7 +31,7 @@ The two are independent. Nothing synchronizes them, and the plugin never reads o
 (see [maintenance.md](maintenance.md#daily-memory-review)), an agent run that can propose
 moving a technical line out of `MEMORY.md` into LanceDB, or a personal fact the other way.
 
-On the author's machine the split looks like this: 801 memories in LanceDB (452 tech,
+On the author's machine in December 2026 the split looked like this: 801 memories in LanceDB (452 tech,
 99 corrections, 74 decisions, 63 project notes, 20 preferences, the rest references,
 facts, insights and patterns), against about 3.6 kB of core memory.
 

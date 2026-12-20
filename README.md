@@ -93,7 +93,7 @@ anyone can rebuild (`audit/public-bench/`), one search call per question:
 | Questions with no stored answer that still got a result | 24% (30% for same-topic near misses, 0% off-topic) |
 | Search latency, warm | median 15 ms, of which 8 ms is the embedding; +0.5 s on the first search after the model unloads |
 | Memory used | the embedding model, about 340 MB of VRAM or RAM while loaded (unloaded after 30 s idle by default) |
-| Disk | 1.6 MB for 357 memories after maintenance (30 MB before compaction); the author's 801-memory store is 13 MB |
+| Disk | about 5 kB per memory once compacted (most of it the 768-float vector): 1.6 MB for the 357 fictional memories, 4.4 MB for the author's 803. Before compaction the same stores took 30 MB and 13 MB |
 | Context cost | about 1,000 characters per search |
 
 In short: it finds what you can name, and is weak on vague questions, so the agent's

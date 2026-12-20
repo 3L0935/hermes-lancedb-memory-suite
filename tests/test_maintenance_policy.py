@@ -30,6 +30,7 @@ def create_database(path: Path, *, fragmented: bool = False):
 
 
 class MaintenancePolicyTests(unittest.TestCase):
+    @unittest.skipUnless(hasattr(time, "tzset"), "changing the process time zone needs time.tzset (POSIX only)")
     def test_local_version_timestamps_do_not_expire_history_early(self):
         original_tz = os.environ.get("TZ")
         try:

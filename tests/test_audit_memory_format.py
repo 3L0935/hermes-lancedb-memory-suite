@@ -34,7 +34,9 @@ class MemoryFormatAuditTests(unittest.TestCase):
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
 
-            self.assertEqual(deployed / "memory_contract.py", module.CONTRACT_PATH)
+            # resolve(): macOS temp dirs are symlinks (/var -> /private/var), Windows ones
+            # may come back as 8.3 short names.
+            self.assertEqual((deployed / "memory_contract.py").resolve(), Path(module.CONTRACT_PATH).resolve())
             self.assertTrue(callable(module.audit_rows))
 
     def test_contract_resolution_fails_loudly_instead_of_using_a_missing_path(self):
@@ -51,8 +53,8 @@ class MemoryFormatAuditTests(unittest.TestCase):
                 audit._find_contract_path()
         message = str(ctx.exception)
         self.assertIn("memory_contract.py", message)
-        self.assertIn("/nonexistent/one.py", message)
-        self.assertIn("/nonexistent/two.py", message)
+        self.assertIn(str(Path("/nonexistent/one.py")), message)
+        self.assertIn(str(Path("/nonexistent/two.py")), message)
 
     def test_report_classifies_canonical_drift_invalid_and_warning_rows(self):
         report = audit.audit_rows([

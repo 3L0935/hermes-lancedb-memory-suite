@@ -321,8 +321,8 @@ class MaintenanceTests(unittest.TestCase):
             backups_path = root / "backups"
             store = LanceDBStore(db_path)
 
-            self.assertEqual(db_path / ".write.lock", store.mutation_lock_path)
-            self.assertEqual(store.mutation_lock_path, maintenance_lock_path(db_path))
+            self.assertEqual((db_path / ".write.lock").resolve(), Path(store.mutation_lock_path).resolve())
+            self.assertEqual(Path(store.mutation_lock_path).resolve(), Path(maintenance_lock_path(db_path)).resolve())
             with store.write_batch():
                 result = compact_lancedb(db_path, backups_path, mode="reclaim")
 

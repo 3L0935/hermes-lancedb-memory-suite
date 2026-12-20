@@ -74,8 +74,9 @@ curl -fsS -X POST -H 'Content-Type: application/json' --data '{"confirmed":true,
 
 The health response separates database bytes, backup bytes and an "overhead" estimate
 (history plus indexes). Overhead is not what a reclaim frees: reclaimable bytes are
-reported as unknown on purpose. One measured reclaim on the author's store went from
-157.8 MB to 2.9 MB; a store maintained hourly stays far below that.
+reported as unknown on purpose. Measured on the author's store: an early reclaim went
+from 157.8 MB to 2.9 MB; in December 2026 a reclaim took 803 memories from 13 MB to
+4.4 MB, about 5 kB per memory.
 
 Scripts that write the tables directly must do it inside `with store.write_batch():`,
 which takes the same advisory lock as maintenance. Pause any writer that does not.
