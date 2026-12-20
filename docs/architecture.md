@@ -77,8 +77,8 @@ sequenceDiagram
     P->>L: count rows
     P-->>H: short usage policy (when to search, when to write)
     U->>H: message
-    H->>P: prefetch()  (default: no store read; every N turns a one-line write reminder)
-    H->>H: model decides; may call lancedb_search
+    H->>P: prefetch()  (default: no store read, every N turns a one-line write reminder)
+    H->>H: model decides, may call lancedb_search
     H->>P: lancedb_search(query)
     P->>O: embed query (hybrid route only)
     P->>L: BM25 + vector, evidence gate, relation expansion
