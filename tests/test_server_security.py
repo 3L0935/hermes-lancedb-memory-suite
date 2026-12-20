@@ -55,9 +55,12 @@ class ServerSecurityTests(unittest.TestCase):
         self.assertNotIn(b"audit-sentinel", body)
 
     def test_static_symlink_cannot_escape_static_directory(self):
-        (self.static_dir / "sentinel-link.txt").symlink_to(
-            self.root / "sentinel.txt"
-        )
+        try:
+            (self.static_dir / "sentinel-link.txt").symlink_to(
+                self.root / "sentinel.txt"
+            )
+        except OSError as error:  # Windows without Developer Mode or admin rights
+            self.skipTest(f"cannot create a symlink here: {error}")
 
         status, _headers, body = self.request(
             "GET", "/static/sentinel-link.txt"

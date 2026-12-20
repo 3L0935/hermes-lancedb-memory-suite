@@ -62,9 +62,19 @@ def load_question_set(path: Path) -> dict[str, Any]:
     return data
 
 
+def _temp_roots() -> list[Path]:
+    """Directories a disposable fixture may live under: /tmp and the OS temp dir."""
+    import tempfile
+
+    roots = [Path(tempfile.gettempdir()).resolve()]
+    if Path("/tmp").is_dir():
+        roots.append(Path("/tmp").resolve())
+    return roots
+
+
 def _is_tmp_path(path: Path) -> bool:
     resolved = path.expanduser().resolve()
-    return resolved != Path("/tmp") and Path("/tmp") in resolved.parents
+    return any(resolved != root and root in resolved.parents for root in _temp_roots())
 
 
 def copy_read_only_fixture(
@@ -79,7 +89,7 @@ def copy_read_only_fixture(
     source_path = source_path.expanduser().resolve()
     fixture_path = fixture_path.expanduser().resolve()
     if not _is_tmp_path(fixture_path):
-        raise ValueError("fixture path must be a dedicated directory below /tmp")
+        raise ValueError("fixture path must be a dedicated directory below /tmp or the OS temp dir")
     if fixture_path == source_path:
         raise ValueError("fixture path must differ from source path")
     if fixture_path.exists():
@@ -496,7 +506,7 @@ def promotion_decision(results: dict[str, Any], final_dataset: dict[str, Any]) -
 
 def run_benchmark(fixture_path: Path, datasets: list[dict[str, Any]]) -> dict[str, Any]:
     if not _is_tmp_path(fixture_path):
-        raise ValueError("benchmark fixture must be below /tmp")
+        raise ValueError("benchmark fixture must be below /tmp or the OS temp dir")
     from plugin.store import EMBED_MODEL, LanceDBStore
     import lancedb
 
@@ -534,7 +544,7 @@ def main(argv: list[str] | None = None) -> int:
     root = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-db", type=Path, default=Path("~/.hermes/lancedb"))
-    parser.add_argument("--fixture", type=Path, default=Path("/tmp/hermes-retrieval-fixture"))
+    parser.add_argument("--fixture", type=Path, default=Path(__import__("tempfile").gettempdir()) / "hermes-retrieval-fixture")
     parser.add_argument("--prepare-fixture", action="store_true")
     parser.add_argument("--replace-fixture", action="store_true")
     parser.add_argument("--output", type=Path, default=root / "audit/repro/retrieval-benchmark-results.json")

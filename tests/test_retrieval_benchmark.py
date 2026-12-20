@@ -133,7 +133,6 @@ class RetrievalBenchmarkTests(unittest.TestCase):
             pa.field("content", pa.string()),
         ])
         with tempfile.TemporaryDirectory() as source_dir, tempfile.TemporaryDirectory(
-            dir="/tmp"
         ) as fixture_parent:
             source_path = Path(source_dir)
             fixture_path = Path(fixture_parent) / "fixture"
