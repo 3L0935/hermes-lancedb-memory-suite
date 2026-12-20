@@ -1,4 +1,4 @@
-// README screenshots of the fictional vault (scripts/demo/build-fictional-vault.py).
+// README screenshots of the fictional public-bench store (see docs/visualizer.md).
 // Usage: node readme-screenshots.cjs <outdir> [base_url]
 // Needs playwright-core (PLAYWRIGHT_CORE=<path> to point at a copy) and a Chromium
 // (CHROMIUM=<path>, default /usr/bin/chromium).

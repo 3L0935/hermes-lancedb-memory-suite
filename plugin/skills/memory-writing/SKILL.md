@@ -1,7 +1,7 @@
 ---
 name: memory-writing
 description: How to write LanceDB memories that come back when needed - when to write, the shape (small, linked), updates, relations, and the contract's traps. Load before the first lancedb_add or lancedb_update of a session.
-version: 10.2.0
+version: 10.3.0
 triggers:
   - lancedb_add
   - lancedb_update
@@ -12,10 +12,12 @@ triggers:
 
 # Memory writing
 
-LanceDB holds the technical record across sessions: projects, setup and
-configuration, decisions and their reasons, corrections, patterns, references,
-and lasting preferences. The built-in `MEMORY.md` / `USER.md` hold identity and
-working conventions only (see [Built-in memory or LanceDB](#built-in-memory-or-lancedb)).
+LanceDB is the extended memory: the detailed record you look up when a task
+needs it. Projects, setup and configuration, decisions and their reasons,
+corrections, patterns, references, and preferences that only matter for one kind
+of task. The built-in `MEMORY.md` / `USER.md` are the core memory, injected in
+every session: the user's day-to-day context (see
+[Built-in memory or LanceDB](#built-in-memory-or-lancedb)).
 
 Never store secrets, credentials, task progress, or unverified speculation.
 
@@ -246,14 +248,17 @@ both values; nothing is written, not even the unrelated facts.
 
 ## Built-in memory or LanceDB
 
-Test: "is this about who the user is or how they like to work?" -> built-in
-`memory` tool. "How does X work / how do I fix X?" -> LanceDB.
+Test: "should I have this in mind in any conversation, this week?" -> built-in
+`memory` tool. "Do I need it only when a task touches X?" -> LanceDB.
 
 - The built-in files are injected in every session and are small (a few
-  thousand characters). Keep there: working style, durable conventions,
-  meta-rules, and short pointers that prevent a mistake. Move there nothing that
-  is a path, version, config or procedure - those go to LanceDB, with at most a
-  one-line pointer left behind.
+  thousand characters). Keep there: who the user is, their working style and
+  day-to-day context, conventions that apply everywhere, and short pointers that
+  prevent a mistake. Move there nothing that is a path, version, config or
+  procedure: those go to LanceDB, with at most a one-line pointer left behind.
+- A preference can go either way. One that applies everywhere (language, tone,
+  "short answers") is core. One that applies to a single kind of task (a client's
+  report format, a project's naming rule) goes to LanceDB as `user_pref`.
 - When moving technical entries out of the built-in files, write them to
   LanceDB first and confirm they are stored. **Never delete built-in entries
   without the user's confirmation**: report them as candidates instead.

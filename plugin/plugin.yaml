@@ -1,6 +1,6 @@
 name: lancedb-suite
-version: 1.11.3
-description: "LanceDB vector memory — zero-footprint local memory with entity extraction, linking, Ollama embeddings, and interactive graph visualization."
+version: 1.11.4
+description: "Extended memory for Hermes: a local LanceDB store the agent searches on demand, with Ollama embeddings, typed relations, an evidence-gated hybrid search and an optional web visualizer."
 python_dependencies:
   # The retrieval gate (BM25 threshold / abstention) is calibrated against the score
   # produced by THIS lancedb version: identical rows and identical code score

@@ -1210,7 +1210,7 @@ def register(ctx) -> None:
         skills_dir = Path(__file__).resolve().parent / "skills"
         for name, description in (
             ("memory-writing", "How to write LanceDB memories: when, shape, typed relations. Load before the first lancedb_add/lancedb_update of a session."),
-            ("lancedb-memory-system", "How the LanceDB memory plugin works: retrieval, contract, maintenance, deployment."),
+            ("lancedb-memory-system", "Operating manual for the LanceDB memory: who does what, safe edits and reorganizations, health, maintenance, repairs."),
             ("lancedb-setup", "Guided, consented setup of lancedb-suite: checks, one proposal in the user's language, then only what they agreed to."),
         ):
             skill_file = skills_dir / name / "SKILL.md"

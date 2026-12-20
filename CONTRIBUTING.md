@@ -26,25 +26,39 @@ live LanceDB database are not required; tests create temporary synthetic data.
 ## Project structure
 
 ```
-plugin/          LanceDB memory provider (store.py, __init__.py, plugin.yaml)
-server/          Viz backend (Python HTTP server)
-static/          Viz frontend (vanilla JS SPA: app.js, graph.js, index.html, style.css)
-scripts/         Utils (reembed, auto-merge duplicates, verify setup, compose shortcut)
-docs/            Setup guide + skill references
+plugin/          the memory provider (store.py, __init__.py, memory_contract.py, hubs.py) and its shipped skills
+server/          visualizer backend (standard-library HTTP server, maintenance)
+static/          visualizer frontend (vanilla JS: app.js, graph.js, index.html, style.css, tokens.css)
+scripts/         deploy, verify, migrations, hub proposals, re-embedding; demo/ for logo and screenshots
+systemd/         maintenance timer, Ollama relay for the container, fallback visualizer unit
+audit/           retrieval benchmarks: public-bench/ (fictional, reproducible), repro/ (private calibration set)
+docs/            user documentation; docs/dev/ for design history
 ```
+
+Design history (plans, specs, measured investigations, known architecture boundaries)
+lives in [docs/dev/](docs/dev/README.md). It records why things are the way they are; the
+user documentation in `docs/` describes how they are now.
 
 ## Making changes
 
 ### Plugin (store.py, __init__.py)
 
-The plugin runs inside Hermes' venv. Test imports after any change — the provider
-directory is `lancedb-suite`, and a literal dotted import cannot carry a hyphen
-(SyntaxError), so resolve it by name:
+The plugin runs inside Hermes' Python environment. On package-manager installs that is
+`~/.hermes/installs/<id>/environments/<id>/venv/bin/python3` (older installs:
+`~/.hermes/hermes-agent/venv/bin/python`), written `$HERMES_PY` below. Test imports after
+any change. The provider directory is `lancedb-suite`, and a literal dotted import cannot
+carry a hyphen (SyntaxError), so resolve it by name:
 
 ```bash
 cd ~/.hermes/hermes-agent
-venv/bin/python -c "import importlib; print(importlib.import_module('plugins.memory.lancedb-suite').LanceDBMemoryProvider().name)"
+"$HERMES_PY" -c "import importlib; print(importlib.import_module('plugins.memory.lancedb-suite').LanceDBMemoryProvider().name)"
 ```
+
+A change to retrieval (router, gate, expansion, embeddings) or to the write contract is a
+behavior change: run the public benchmark before and after
+(`audit/public-bench/run_public_bench.py`) and say what moved in the PR. Behavior an agent
+relies on (a shipped skill, a system-prompt line) is also tested with a real agent, not
+only by unit tests.
 
 ### Visualizer (server/ + static/)
 
@@ -77,7 +91,7 @@ The SPA is split across 4 files. Two rules to avoid silent JS deaths:
 Test scripts against your local DB before committing:
 
 ```bash
-~/.hermes/hermes-agent/venv/bin/python3 scripts/reembed-entries.py --dry-run
+"$HERMES_PY" scripts/reembed-entries.py --dry-run
 python3 scripts/auto-merge-duplicates.py --threshold 0.92
 ```
 
