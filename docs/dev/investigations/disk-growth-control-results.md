@@ -38,7 +38,7 @@ only when an index is materialized (max 0.7442), so deferring the refresh is the
 more conservative state for the calibrated 12.80 admission gate. The writer now
 reuses any compatible FTS index and rebuilds partial coverage only on an explicit
 `refresh_fts_index()` or through maintenance `optimize()`. See
-`docs/fts-index-rotation-investigation.md` for the dated measurements.
+[fts-index-rotation-investigation.md](fts-index-rotation-investigation.md) for the dated measurements.
 
 ## Batching and cleanup
 

@@ -139,7 +139,7 @@ Start with **Task 1**, because its root-cause fix already exists but is not sync
 
 ## References
 
-- [Stable entity-link migration and earlier measurements](../../entity-link-migration.md).
+- [Stable entity-link migration and earlier measurements](../../investigations/entity-link-migration.md).
 - [Earlier write-amplification plan](2026-09-12-write-amplification.md).
 - [LanceDB: index maintenance and compaction](https://docs.lancedb.com/indexing/reindexing).
 - [LanceDB: versioning and retained snapshots](https://docs.lancedb.com/tables/versioning).

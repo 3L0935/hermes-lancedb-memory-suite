@@ -72,7 +72,7 @@ repeated on this new fixture.
 
 The complete local manifest contains ID, before, after, candidate count and a
 changed flag for every row, without memory text or vectors:
-[`audit/repro/stable-links-migration-manifest.json`](../audit/repro/stable-links-migration-manifest.json).
+`audit/repro/stable-links-migration-manifest.json` (not kept in the repository).
 It and the local measurement results are intentionally ignored by Git.
 
 This older run predates complete-row batching and is retained as causal evidence.
