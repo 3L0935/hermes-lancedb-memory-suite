@@ -28,7 +28,7 @@ Collect, quietly, what is already there. Skip a check whose answer you know.
 | Visualizer running | `curl -fsS http://127.0.0.1:7777/api/stats` (Docker) or `:7778` (systemd) |
 | Docker / systemd user units | `docker compose version`; `systemctl --user --version` |
 | Daily review job | your cronjob tool, `action=list`: the "LanceDB daily memory review" job, or any job whose prompt already curates memory from recent sessions (then propose adapting that one, not a second job) |
-| Connected platforms | `hermes status` (line `Platforms:`, e.g. `Discord, Telegram`); where you are talking now (CLI, desktop, a platform) |
+| Connected platforms | `hermes status` (line `Platforms:`, e.g. `Discord, Telegram`); the surface of the current conversation (CLI, desktop, a platform) |
 | Built-in memory | sizes of `$HERMES_HOME/memories/MEMORY.md` and `USER.md` against `memory.memory_char_limit` / `memory.user_char_limit` |
 | Interpreter (package-manager installs) | `ls -d $HERMES_HOME/installs/*/environments/*/venv/bin/python3`; older installs use `$HERMES_HOME/hermes-agent/venv/bin/python` |
 

@@ -6,7 +6,9 @@ the daily review are optional.
 
 ## Requirements
 
-- **Hermes Agent**, running.
+- **Hermes Agent**, running, on Linux, macOS or Windows. The plugin and its tests run on
+  all three; the hourly maintenance timer is a systemd unit, so on macOS and Windows
+  schedule `scripts/compact-if-needed.py` yourself (see the visualizer section).
 - **Ollama** with `nomic-embed-text` (`ollama pull nomic-embed-text`). Every write and
   every hybrid search embeds text through it. There is no hosted fallback: if Ollama is
   down, searches abstain and writes fail with a retryable error.

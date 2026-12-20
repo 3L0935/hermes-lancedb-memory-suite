@@ -14,6 +14,7 @@
   <img src="https://img.shields.io/badge/storage-LanceDB%200.34-5BD69B" alt="LanceDB 0.34">
   <img src="https://img.shields.io/badge/embeddings-Ollama%20%C2%B7%20nomic--embed--text-6CB6FF" alt="Ollama nomic-embed-text">
   <img src="https://img.shields.io/badge/runs-100%25%20local-FFB547" alt="Local">
+  <a href="https://github.com/3L0935/hermes-lancedb-memory-suite/actions/workflows/tests.yml"><img src="https://github.com/3L0935/hermes-lancedb-memory-suite/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
 </p>
 
@@ -102,7 +103,7 @@ not show: [docs/retrieval.md](docs/retrieval.md#benchmarks).
 
 ## Requirements
 
-- Hermes Agent
+- Hermes Agent, on Linux, macOS or Windows (the test suite runs on all three)
 - [Ollama](https://ollama.com) with `nomic-embed-text` (`ollama pull nomic-embed-text`)
 - Optional, for the visualizer: Docker, or Python and systemd user units
 
