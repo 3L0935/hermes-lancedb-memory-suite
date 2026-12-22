@@ -14,9 +14,9 @@ the daily review are optional.
   down, searches abstain and writes fail with a retryable error that names the cause and
   the fix. The plugin first tries to start a local Ollama itself: on Windows with
   `ollama list`, which launches the app, then `ollama serve` if the app does not bring the
-  server up; on Linux with `systemctl start` when a service is
-  installed (never asking for a password, so a system service may be refused), otherwise
-  with `ollama serve`; on WSL also through `ollama.exe`. Not on macOS.
+  server up; on Linux with `systemctl start` when a service is installed (never asking for
+  a password, so a system service may be refused), otherwise with `ollama serve`; on WSL
+  also through `ollama.exe`. Not on macOS, and never for a remote `OLLAMA_HOST`.
 - Python dependencies are declared in the plugin manifest and installed by
   `hermes plugins enable`. `lancedb==0.34.0` is pinned on purpose: the search threshold is
   calibrated on that engine.
