@@ -280,22 +280,47 @@ def _run_quiet(command: list[str]) -> bool:
 
 
 def _find_ollama_windows() -> str | None:
-    """ollama.exe from PATH, else the installer's default (PATH may predate the install)."""
-    found = shutil.which("ollama")
-    if found:
-        return found
+    """ollama.exe from the installer's default directory, else from PATH.
+
+    Not shutil.which: on Windows it looks in the current directory first, so an
+    ollama.exe planted in a cloned project would be executed.
+    """
+    directories = [Path(entry) for entry in os.environ.get("PATH", "").split(os.pathsep) if entry]
     local_app_data = os.environ.get("LOCALAPPDATA")
     if local_app_data:
-        default = Path(local_app_data) / "Programs" / "Ollama" / "ollama.exe"
-        if default.is_file():
-            return str(default)
+        directories.insert(0, Path(local_app_data) / "Programs" / "Ollama")
+    for directory in directories:
+        executable = directory / "ollama.exe"
+        if directory.is_absolute() and executable.is_file():
+            return str(executable)
     return None
 
 
-def _launch_ollama_app(executable: str) -> bool:
-    """`ollama list` is read-only, and the Windows CLI launches the app when it is down."""
-    _run_quiet([executable, "list"])
+def _spawn_ollama_serve(executable: str) -> bool:
+    """Start the server in the background, detached from this process's console."""
+    subprocess.Popen(
+        [executable, "serve"],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        creationflags=(
+            getattr(subprocess, "CREATE_NO_WINDOW", 0)
+            | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+        ),
+        start_new_session=True,
+    )
     return True
+
+
+def _launch_ollama_windows(executable: str) -> bool:
+    """Start the Windows app, or the bare server when the app does not bring it up.
+
+    `ollama list` is read-only; on Windows the CLI launches the app when the server is
+    down, waits 5 s and exits non-zero if it is still down. The app comes first because it
+    applies its own settings (models directory). After an unclean stop, though, it can
+    keep running without ever starting its server (seen with 0.40.25).
+    """
+    return _run_quiet([executable, "list"]) or _spawn_ollama_serve(executable)
 
 
 def _launch_ollama_linux() -> bool:
@@ -311,23 +336,16 @@ def _launch_ollama_linux() -> bool:
                 )
     executable = shutil.which("ollama")
     if executable:
-        subprocess.Popen(
-            [executable, "serve"],
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            start_new_session=True,
-        )
-        return True
+        return _spawn_ollama_serve(executable)
     windows_executable = shutil.which("ollama.exe")  # WSL, Ollama installed on Windows
-    return bool(windows_executable) and _launch_ollama_app(windows_executable)
+    return bool(windows_executable) and _launch_ollama_windows(windows_executable)
 
 
 def _launch_ollama() -> bool:
     try:
         if sys.platform == "win32":
             executable = _find_ollama_windows()
-            return bool(executable) and _launch_ollama_app(executable)
+            return bool(executable) and _launch_ollama_windows(executable)
         if sys.platform == "linux":
             return _launch_ollama_linux()
     except (OSError, subprocess.SubprocessError) as error:

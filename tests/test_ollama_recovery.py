@@ -88,16 +88,21 @@ def set_platform(monkeypatch, platform):
     monkeypatch.setattr(store_module, "sys", SimpleNamespace(platform=platform))
 
 
-def fake_launcher(monkeypatch, on_run=lambda: None):
+def fake_launcher(monkeypatch, on_app=None, on_serve=None):
+    """Fake the Windows launches: `ollama list` exits 0 only when the app brings Ollama up."""
     calls = []
 
-    def run(command, **kwargs):
-        calls.append((command, kwargs))
-        on_run()
-        return SimpleNamespace(returncode=0)
+    def launch(action):
+        def record(command, **kwargs):
+            calls.append((command, kwargs))
+            if action:
+                action()
+            return SimpleNamespace(returncode=0 if action else 1)
+        return record
 
     monkeypatch.setattr(store_module, "_find_ollama_windows", lambda: "ollama.exe")
-    monkeypatch.setattr(store_module.subprocess, "run", run)
+    monkeypatch.setattr(store_module.subprocess, "run", launch(on_app))
+    monkeypatch.setattr(store_module.subprocess, "Popen", launch(on_serve))
     return calls
 
 
@@ -115,6 +120,18 @@ def test_windows_write_starts_ollama_and_succeeds(monkeypatch, ollama, provider)
         assert calls[0][1][stream] == store_module.subprocess.DEVNULL
 
 
+def test_windows_app_that_never_starts_its_server_falls_back_to_serve(
+    monkeypatch, ollama, provider
+):
+    set_platform(monkeypatch, "win32")
+    calls = fake_launcher(monkeypatch, on_serve=ollama.start)
+
+    payload = json.loads(provider.handle_tool_call("lancedb_add", WRITE))
+
+    assert payload["success"], payload
+    assert [command for command, _ in calls] == [["ollama.exe", "list"], ["ollama.exe", "serve"]]
+
+
 def test_windows_failed_start_explains_and_does_not_retry_at_once(monkeypatch, ollama, provider):
     set_platform(monkeypatch, "win32")
     calls = fake_launcher(monkeypatch)
@@ -126,7 +143,7 @@ def test_windows_failed_start_explains_and_does_not_retry_at_once(monkeypatch, o
         assert "Ollama is not reachable" in payload["error"]["message"]
         assert "Start menu" in payload["error"]["message"]
 
-    assert len(calls) == 1
+    assert len(calls) == 2  # one attempt: the app, then the bare server
     assert provider._store.count() == 0
 
 
@@ -244,7 +261,21 @@ def test_ollama_exe_is_found_when_path_predates_the_install(monkeypatch, tmp_pat
     executable = tmp_path / "Programs" / "Ollama" / "ollama.exe"
     executable.parent.mkdir(parents=True)
     executable.touch()
-    monkeypatch.setattr(store_module.shutil, "which", lambda _name: None)
+    monkeypatch.setenv("PATH", "")
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
 
     assert store_module._find_ollama_windows() == str(executable)
+
+
+def test_ollama_exe_in_the_current_directory_is_never_used(monkeypatch, tmp_path):
+    (tmp_path / "ollama.exe").touch()
+    installed = tmp_path / "custom" / "ollama.exe"
+    installed.parent.mkdir()
+    installed.touch()
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("LOCALAPPDATA", raising=False)
+    monkeypatch.setenv("PATH", ".")
+    assert store_module._find_ollama_windows() is None
+
+    monkeypatch.setenv("PATH", store_module.os.pathsep.join([".", str(installed.parent)]))
+    assert store_module._find_ollama_windows() == str(installed)

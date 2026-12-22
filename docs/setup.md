@@ -13,7 +13,8 @@ the daily review are optional.
   every hybrid search embeds text through it. There is no hosted fallback: if Ollama is
   down, searches abstain and writes fail with a retryable error that names the cause and
   the fix. The plugin first tries to start a local Ollama itself: on Windows with
-  `ollama list`, which launches the app; on Linux with `systemctl start` when a service is
+  `ollama list`, which launches the app, then `ollama serve` if the app does not bring the
+  server up; on Linux with `systemctl start` when a service is
   installed (never asking for a password, so a system service may be refused), otherwise
   with `ollama serve`; on WSL also through `ollama.exe`. Not on macOS.
 - Python dependencies are declared in the plugin manifest and installed by
