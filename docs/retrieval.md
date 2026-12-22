@@ -75,7 +75,7 @@ They are not universal:
 When embedding fails (Ollama down), hybrid search abstains with
 `degraded: true, degraded_reason: embedding_unavailable` instead of falling back to
 ungated BM25: a weak lexical match presented as memory is the failure the gate exists
-to prevent.
+to prevent. `message` then names the cause and the fix (Ollama stopped, model missing).
 
 ## Compact results
 

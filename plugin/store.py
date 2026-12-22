@@ -15,6 +15,9 @@ from functools import wraps
 import logging
 import os
 import re
+import shutil
+import subprocess
+import sys
 import threading
 import time
 from pathlib import Path
@@ -163,12 +166,18 @@ class MemoryEmbeddingError(RuntimeError):
         detail: str = "embedding service returned no usable vector",
         *,
         field: str = "content",
+        fix: str = "",
     ):
+        self.detail = detail
+        self.fix = fix
         message = (
             "search was not run because embedding failed"
             if field == "query"
             else "memory was not written because embedding failed"
         )
+        if fix:
+            # Agents relay `message` to the user: it has to name the cause and the fix.
+            message = f"{message}: {detail}. {fix}"
         self.issue = ContractIssue(
             code="embedding_failed",
             field=field,
@@ -230,6 +239,124 @@ def _embed_client():
             if _EMBED_CLIENT is None:
                 _EMBED_CLIENT = httpx.Client(timeout=30)
     return _EMBED_CLIENT
+
+
+# Windows only: Ollama is a per-user app there, not a supervised service, so after a
+# reboot or a crash nothing brings it back and every write fails until someone opens it.
+OLLAMA_START_TIMEOUT = 15.0
+# After a failed start, calls fail fast for this long instead of each waiting again.
+OLLAMA_START_COOLDOWN = 60.0
+_OLLAMA_START_LOCK = threading.Lock()
+_ollama_start_failed_at: float | None = None
+
+
+def _ollama_is_local() -> bool:
+    return urlsplit(EMBED_URL).hostname in {"localhost", "127.0.0.1", "::1"}
+
+
+def _ollama_responds() -> bool:
+    try:
+        url = EMBED_URL.removesuffix("/api/embed") + "/api/version"
+        return _embed_client().get(url, timeout=2).status_code == 200
+    except Exception:
+        return False
+
+
+def _find_ollama_windows() -> str | None:
+    """ollama.exe from PATH, else the installer's default (PATH may predate the install)."""
+    found = shutil.which("ollama")
+    if found:
+        return found
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    if local_app_data:
+        default = Path(local_app_data) / "Programs" / "Ollama" / "ollama.exe"
+        if default.is_file():
+            return str(default)
+    return None
+
+
+def _start_ollama_windows() -> bool:
+    """Start a stopped local Ollama on Windows; True once it answers.
+
+    `ollama list` is a read-only command, and on Windows the Ollama CLI itself
+    launches the background app when the server is down.
+    """
+    global _ollama_start_failed_at
+    if sys.platform != "win32" or not _ollama_is_local():
+        return False
+    with _OLLAMA_START_LOCK:
+        if _ollama_responds():  # another thread or the login startup got there first
+            return True
+        if (
+            _ollama_start_failed_at is not None
+            and time.monotonic() - _ollama_start_failed_at < OLLAMA_START_COOLDOWN
+        ):
+            return False
+        deadline = time.monotonic() + OLLAMA_START_TIMEOUT
+        executable = _find_ollama_windows()
+        if executable:
+            logger.warning("Ollama is not running; starting it with %s", executable)
+            try:
+                # No pipes: the app inherits these handles and would keep them open.
+                subprocess.run(
+                    [executable, "list"],
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                    timeout=OLLAMA_START_TIMEOUT,
+                    check=False,
+                )
+            except (OSError, subprocess.SubprocessError) as error:
+                logger.warning("Starting Ollama failed: %s", error)
+            while True:
+                if _ollama_responds():
+                    _ollama_start_failed_at = None
+                    return True
+                if time.monotonic() >= deadline:
+                    break
+                time.sleep(0.5)
+        _ollama_start_failed_at = time.monotonic()
+        return False
+
+
+def _embedding_failure(error: Exception, model: str) -> MemoryEmbeddingError:
+    """Turn a failed Ollama call into an error that names the cause and the fix."""
+    import httpx
+
+    base_url = EMBED_URL.removesuffix("/api/embed")
+    if isinstance(error, (httpx.ConnectError, httpx.ConnectTimeout)):
+        if not _ollama_is_local():
+            fix = "Start Ollama on that host or correct OLLAMA_HOST, then retry"
+        elif sys.platform == "win32":
+            fix = (
+                "Automatic start did not work: launch Ollama from the Start menu "
+                "(install it from https://ollama.com if it is missing), then retry"
+            )
+        elif sys.platform == "darwin":
+            fix = "Launch the Ollama app, then retry"
+        else:
+            fix = "Start it with `sudo systemctl start ollama` or `ollama serve`, then retry"
+        return MemoryEmbeddingError(f"Ollama is not reachable at {base_url}", fix=fix)
+    if isinstance(error, httpx.TimeoutException):
+        return MemoryEmbeddingError(
+            f"Ollama at {base_url} did not answer in time",
+            fix="It may still be loading the model: retry, and restart Ollama if it happens again",
+        )
+    if isinstance(error, httpx.HTTPStatusError):
+        status = error.response.status_code
+        if status == 404:
+            return MemoryEmbeddingError(
+                f"Ollama has no model named {model}",
+                fix=f"Run `ollama pull {model}`, then retry",
+            )
+        return MemoryEmbeddingError(
+            f"Ollama answered HTTP {status}: {error.response.text[:200]}",
+            fix="Check the Ollama logs, then retry",
+        )
+    return MemoryEmbeddingError(f"{type(error).__name__}: {error}")
+
+
 EMBED_MODEL = os.environ.get("LANCE_EMBED_MODEL", "nomic-embed-text")
 # Embedding dimension of the default model; recorded as pipeline metadata so a
 # vector written by a different model can be detected instead of silently mixed.
@@ -1445,11 +1572,15 @@ class LanceDBStore:
     # -----------------------------------------------------------------------
 
     def _embed(self, text: str) -> np.ndarray:
-        """Embed text via Ollama. Returns normalized 768-dim vector."""
+        """Embed text via Ollama. Returns a normalized 768-dim vector or raises
+        MemoryEmbeddingError naming what is wrong with Ollama."""
+        import httpx
+
         if len(text) > 4096:
             text = text[:4096]
-        try:
-            resp = _embed_client().post(
+
+        def request():
+            return _embed_client().post(
                 EMBED_URL,
                 json={
                     "model": self.embed_model,
@@ -1458,6 +1589,14 @@ class LanceDBStore:
                 },
                 timeout=30,
             )
+
+        try:
+            try:
+                resp = request()
+            except (httpx.ConnectError, httpx.ConnectTimeout):
+                if not _start_ollama_windows():
+                    raise
+                resp = request()
             resp.raise_for_status()
             data = resp.json()
             embedding = data.get("embeddings", [])
@@ -1469,12 +1608,16 @@ class LanceDBStore:
                 vec = vec / norm
             return vec
         except Exception as e:
-            logger.warning("Embedding failed: %s — returning zero vector", e)
-            return np.zeros(768, dtype=np.float32)
+            failure = _embedding_failure(e, self.embed_model)
+            logger.warning("Embedding failed: %s (%s)", failure.detail, e)
+            raise failure from e
 
     def _require_embedding(self, text: str, *, field: str = "content") -> np.ndarray:
         """Return a normalized embedding or fail before vector use."""
-        vector = np.asarray(self._embed(text), dtype=np.float32)
+        try:
+            vector = np.asarray(self._embed(text), dtype=np.float32)
+        except MemoryEmbeddingError as error:
+            raise MemoryEmbeddingError(error.detail, field=field, fix=error.fix) from error
         if vector.shape != (768,) or not np.isfinite(vector).all():
             raise MemoryEmbeddingError(
                 f"invalid vector shape or values: {vector.shape}",
@@ -2785,6 +2928,7 @@ class LanceDBStore:
         degraded = False
         degraded_reason = ""
         abstention_reason = ""
+        embedding_error = ""
 
         if is_canonical_memory_id(exact_id):
             memory = self._get_by_id_raw(exact_id)
@@ -2813,7 +2957,8 @@ class LanceDBStore:
                     try:
                         results = self._search_hybrid(query, seed_limit, category)
                         embedding_ms = max((float(row.get("embedding_ms", 0.0)) for row in results), default=0.0)
-                    except MemoryEmbeddingError:
+                    except MemoryEmbeddingError as error:
+                        embedding_error = error.issue.message
                         results = []
                         degraded = True
                         degraded_reason = "embedding_unavailable"
@@ -2854,7 +2999,9 @@ class LanceDBStore:
             "degraded_reason": degraded_reason,
             "abstained": not results,
             "abstention_reason": abstention_reason,
-            "message": "no reliable result passed calibrated evidence" if not results else "results found",
+            "message": embedding_error or (
+                "results found" if results else "no reliable result passed calibrated evidence"
+            ),
             "timings": {
                 "embedding_ms": round(embedding_ms, 3),
                 "search_ms": round(elapsed_ms, 3),

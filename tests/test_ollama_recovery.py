@@ -1,0 +1,197 @@
+"""Ollama down: restart it on Windows, and name the cause and the fix everywhere.
+
+Connections are real (a closed port, then a local HTTP server); only the platform
+and the `ollama list` process are faked.
+"""
+
+import json
+import socket
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+import plugin.store as store_module
+from plugin import LanceDBMemoryProvider
+from plugin.store import LanceDBStore, MemoryEmbeddingError
+
+WRITE = {
+    "domain": "Project",
+    "subject": "Alpha",
+    "facts": ["port=7777"],
+    "tier": 2,
+    "category": "project",
+}
+
+
+class FakeOllama:
+    """An Ollama that is stopped until start() is called."""
+
+    def __init__(self):
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            self.port = probe.getsockname()[1]
+        self.embed_status = 200
+        self.server = None
+
+    def start(self):
+        fake = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def _reply(self, status, payload):
+                body = json.dumps(payload).encode()
+                self.send_response(status)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def do_GET(self):
+                self._reply(200, {"version": "test"})
+
+            def do_POST(self):
+                self.rfile.read(int(self.headers["Content-Length"]))
+                self._reply(fake.embed_status, {"embeddings": [np.ones(768).tolist()]})
+
+            def log_message(self, *args):
+                pass
+
+        self.server = HTTPServer(("127.0.0.1", self.port), Handler)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def stop(self):
+        if self.server:
+            self.server.shutdown()
+            self.server.server_close()
+
+
+@pytest.fixture
+def ollama(monkeypatch):
+    fake = FakeOllama()
+    monkeypatch.setattr(store_module, "EMBED_URL", f"http://127.0.0.1:{fake.port}/api/embed")
+    monkeypatch.setattr(store_module, "_EMBED_CLIENT", None)
+    monkeypatch.setattr(store_module, "_ollama_start_failed_at", None)
+    monkeypatch.setattr(store_module, "OLLAMA_START_TIMEOUT", 0.5)
+    yield fake
+    fake.stop()
+
+
+@pytest.fixture
+def provider(tmp_path):
+    instance = LanceDBMemoryProvider(config={"db_path": str(tmp_path / "db")})
+    instance.initialize("session")
+    return instance
+
+
+def set_platform(monkeypatch, platform):
+    monkeypatch.setattr(store_module, "sys", SimpleNamespace(platform=platform))
+
+
+def fake_launcher(monkeypatch, on_run=lambda: None):
+    calls = []
+
+    def run(command, **kwargs):
+        calls.append((command, kwargs))
+        on_run()
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(store_module, "_find_ollama_windows", lambda: "ollama.exe")
+    monkeypatch.setattr(store_module.subprocess, "run", run)
+    return calls
+
+
+def test_windows_write_starts_ollama_and_succeeds(monkeypatch, ollama, provider):
+    set_platform(monkeypatch, "win32")
+    calls = fake_launcher(monkeypatch, ollama.start)
+
+    payload = json.loads(provider.handle_tool_call("lancedb_add", WRITE))
+
+    assert payload["success"], payload
+    assert provider._store.count() == 1
+    assert [command for command, _ in calls] == [["ollama.exe", "list"]]
+    # A pipe would be inherited by the background app and block until it exits.
+    for stream in ("stdin", "stdout", "stderr"):
+        assert calls[0][1][stream] == store_module.subprocess.DEVNULL
+
+
+def test_windows_failed_start_explains_and_does_not_retry_at_once(monkeypatch, ollama, provider):
+    set_platform(monkeypatch, "win32")
+    calls = fake_launcher(monkeypatch)
+
+    for _ in range(2):
+        payload = json.loads(provider.handle_tool_call("lancedb_add", WRITE))
+        assert payload["retryable"] is True
+        assert payload["error"]["code"] == "embedding_failed"
+        assert "Ollama is not reachable" in payload["error"]["message"]
+        assert "Start menu" in payload["error"]["message"]
+
+    assert len(calls) == 1
+    assert provider._store.count() == 0
+
+
+def test_windows_recovers_during_cooldown_when_the_user_opens_ollama(monkeypatch, ollama, provider):
+    set_platform(monkeypatch, "win32")
+    fake_launcher(monkeypatch)
+    json.loads(provider.handle_tool_call("lancedb_add", WRITE))
+
+    ollama.start()
+
+    assert json.loads(provider.handle_tool_call("lancedb_add", WRITE))["success"]
+
+
+@pytest.mark.parametrize("platform, fix", [
+    ("linux", "systemctl start ollama"),
+    ("darwin", "Launch the Ollama app"),
+])
+def test_other_platforms_never_launch_a_process(monkeypatch, ollama, provider, platform, fix):
+    set_platform(monkeypatch, platform)
+    calls = fake_launcher(monkeypatch)
+
+    payload = json.loads(provider.handle_tool_call("lancedb_add", WRITE))
+
+    assert calls == []
+    assert fix in payload["error"]["message"]
+
+
+def test_remote_ollama_is_never_started(monkeypatch, ollama):
+    set_platform(monkeypatch, "win32")
+    calls = fake_launcher(monkeypatch)
+    monkeypatch.setattr(store_module, "EMBED_URL", "http://gpu-box:11434/api/embed")
+
+    assert store_module._start_ollama_windows() is False
+    assert calls == []
+
+
+def test_search_reports_the_outage_instead_of_suggesting_other_words(monkeypatch, ollama, provider):
+    set_platform(monkeypatch, "linux")
+
+    payload = json.loads(provider.handle_tool_call(
+        "lancedb_search", {"query": "how does the gateway behave", "mode": "hybrid"}
+    ))
+
+    assert payload["degraded"] is True
+    assert "Ollama is not reachable" in payload["message"]
+    assert "did not run" in payload["hint"]
+    assert "Try other words" not in payload["hint"]
+
+
+def test_missing_model_names_the_pull_command(ollama, tmp_path):
+    ollama.embed_status = 404
+    ollama.start()
+    store = LanceDBStore(tmp_path / "db", embed_model="missing-model")
+
+    with pytest.raises(MemoryEmbeddingError) as caught:
+        store._require_embedding("hello")
+
+    assert "ollama pull missing-model" in caught.value.issue.message
+
+
+def test_ollama_exe_is_found_when_path_predates_the_install(monkeypatch, tmp_path):
+    executable = tmp_path / "Programs" / "Ollama" / "ollama.exe"
+    executable.parent.mkdir(parents=True)
+    executable.touch()
+    monkeypatch.setattr(store_module.shutil, "which", lambda _name: None)
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+
+    assert store_module._find_ollama_windows() == str(executable)

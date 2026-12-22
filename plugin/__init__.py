@@ -928,7 +928,14 @@ class LanceDBMemoryProvider(MemoryProvider):
             if args.get("view", "compact") != "full":
                 outcome["results"] = [compact_memory(row) for row in outcome.get("results", [])]
                 outcome.pop("timings", None)
-                if not outcome["results"]:
+                if outcome.get("degraded"):
+                    # The search did not run: other words would fail the same way.
+                    outcome["hint"] = (
+                        "The search did not run, so this says nothing about what is stored. "
+                        "Tell the user the cause and fix given in message. mode=lexical works "
+                        "without embeddings."
+                    )
+                elif not outcome["results"]:
                     outcome["hint"] = (
                         "Nothing passed the evidence gate. Try other words (names, paths, "
                         "error text), a category filter, or mode=lexical for exact text."
