@@ -187,8 +187,8 @@ migration with its cost; do it only with a backup and the user's yes.
   before using them.
 - If Ollama is down, hybrid search abstains with `degraded: true` and writes fail with a
   retryable error. Both carry a `message` with the cause and the fix: relay it to the user,
-  then retry the same call. On Windows the plugin first tries to start a local Ollama
-  itself, so that first call can take about 15 s. No row is ever written without a vector.
+  then retry the same call. On Windows, Linux and WSL the plugin first tries to start a
+  local Ollama itself, so that first call can take about 15 s. No row is ever written without a vector.
   A store that looks empty may be a dead embedder: count rows before concluding anything
   was lost.
 - The BM25 threshold is tied to the pinned engine `lancedb==0.34.0`; diagnostics report

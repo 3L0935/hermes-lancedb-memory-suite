@@ -1,7 +1,7 @@
-"""Ollama down: restart it on Windows, and name the cause and the fix everywhere.
+"""Ollama down: restart it when local, and name the cause and the fix everywhere.
 
 Connections are real (a closed port, then a local HTTP server); only the platform
-and the `ollama list` process are faked.
+and the launched processes are faked.
 """
 
 import json
@@ -140,18 +140,71 @@ def test_windows_recovers_during_cooldown_when_the_user_opens_ollama(monkeypatch
     assert json.loads(provider.handle_tool_call("lancedb_add", WRITE))["success"]
 
 
-@pytest.mark.parametrize("platform, fix", [
-    ("linux", "systemctl start ollama"),
-    ("darwin", "Launch the Ollama app"),
-])
-def test_other_platforms_never_launch_a_process(monkeypatch, ollama, provider, platform, fix):
-    set_platform(monkeypatch, platform)
+def linux_commands(monkeypatch, installed, results=None, on_start=lambda: None):
+    """Fake PATH and processes; `results` maps a joined command to its exit code."""
+    commands = []
+
+    def record(command, **_kwargs):
+        line = " ".join(command)
+        commands.append(line)
+        code = (results or {}).get(line, 0)
+        if code == 0 and ("start" in command or command[-1] in {"serve", "list"}):
+            on_start()
+        return SimpleNamespace(returncode=code)
+
+    set_platform(monkeypatch, "linux")
+    monkeypatch.setattr(
+        store_module.shutil, "which", lambda name: name if name in installed else None
+    )
+    monkeypatch.setattr(store_module.subprocess, "run", record)
+    monkeypatch.setattr(store_module.subprocess, "Popen", record)
+    return commands
+
+
+NO_USER_UNIT = {"systemctl --user cat ollama.service": 1}
+NO_UNIT = {**NO_USER_UNIT, "systemctl cat ollama.service": 1}
+
+
+@pytest.mark.parametrize("installed, results, last_command", [
+    ({"systemctl", "ollama"}, {},
+     "systemctl --user --no-ask-password start ollama.service"),
+    ({"systemctl", "ollama"}, NO_USER_UNIT,
+     "systemctl --no-ask-password start ollama.service"),
+    ({"systemctl", "ollama"}, NO_UNIT, "ollama serve"),
+    ({"ollama", "ollama.exe"}, {}, "ollama serve"),
+    ({"ollama.exe"}, {}, "ollama.exe list"),
+], ids=["user-service", "system-service", "no-service", "no-systemd", "wsl-windows-app"])
+def test_linux_write_starts_ollama_and_succeeds(
+    monkeypatch, ollama, provider, installed, results, last_command
+):
+    commands = linux_commands(monkeypatch, installed, results, ollama.start)
+
+    payload = json.loads(provider.handle_tool_call("lancedb_add", WRITE))
+
+    assert payload["success"], payload
+    assert commands[-1] == last_command
+
+
+def test_linux_refused_service_start_never_falls_back_to_serve(monkeypatch, ollama, provider):
+    start = "systemctl --no-ask-password start ollama.service"
+    commands = linux_commands(
+        monkeypatch, {"systemctl", "ollama"}, {**NO_USER_UNIT, start: 1}
+    )
+
+    payload = json.loads(provider.handle_tool_call("lancedb_add", WRITE))
+
+    assert commands[-1] == start
+    assert "sudo systemctl enable --now ollama" in payload["error"]["message"]
+
+
+def test_macos_launches_nothing_and_says_what_to_open(monkeypatch, ollama, provider):
+    set_platform(monkeypatch, "darwin")
     calls = fake_launcher(monkeypatch)
 
     payload = json.loads(provider.handle_tool_call("lancedb_add", WRITE))
 
     assert calls == []
-    assert fix in payload["error"]["message"]
+    assert "Launch the Ollama app" in payload["error"]["message"]
 
 
 def test_remote_ollama_is_never_started(monkeypatch, ollama):
@@ -159,12 +212,12 @@ def test_remote_ollama_is_never_started(monkeypatch, ollama):
     calls = fake_launcher(monkeypatch)
     monkeypatch.setattr(store_module, "EMBED_URL", "http://gpu-box:11434/api/embed")
 
-    assert store_module._start_ollama_windows() is False
+    assert store_module._start_ollama() is False
     assert calls == []
 
 
 def test_search_reports_the_outage_instead_of_suggesting_other_words(monkeypatch, ollama, provider):
-    set_platform(monkeypatch, "linux")
+    linux_commands(monkeypatch, set())
 
     payload = json.loads(provider.handle_tool_call(
         "lancedb_search", {"query": "how does the gateway behave", "mode": "hybrid"}

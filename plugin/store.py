@@ -241,8 +241,8 @@ def _embed_client():
     return _EMBED_CLIENT
 
 
-# Windows only: Ollama is a per-user app there, not a supervised service, so after a
-# reboot or a crash nothing brings it back and every write fails until someone opens it.
+# A stopped local Ollama makes every write fail until someone starts it again. That is
+# routine on Windows, where it is a per-user app and not a supervised service.
 OLLAMA_START_TIMEOUT = 15.0
 # After a failed start, calls fail fast for this long instead of each waiting again.
 OLLAMA_START_COOLDOWN = 60.0
@@ -262,6 +262,23 @@ def _ollama_responds() -> bool:
         return False
 
 
+def _run_quiet(command: list[str]) -> bool:
+    """Run a short command; True when it exits 0.
+
+    No pipes: a background app started by the command inherits these handles and
+    would keep them open.
+    """
+    return subprocess.run(
+        command,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        timeout=OLLAMA_START_TIMEOUT,
+        check=False,
+    ).returncode == 0
+
+
 def _find_ollama_windows() -> str | None:
     """ollama.exe from PATH, else the installer's default (PATH may predate the install)."""
     found = shutil.which("ollama")
@@ -275,14 +292,53 @@ def _find_ollama_windows() -> str | None:
     return None
 
 
-def _start_ollama_windows() -> bool:
-    """Start a stopped local Ollama on Windows; True once it answers.
+def _launch_ollama_app(executable: str) -> bool:
+    """`ollama list` is read-only, and the Windows CLI launches the app when it is down."""
+    _run_quiet([executable, "list"])
+    return True
 
-    `ollama list` is a read-only command, and on Windows the Ollama CLI itself
-    launches the background app when the server is down.
-    """
+
+def _launch_ollama_linux() -> bool:
+    """Start Ollama without ever asking for a password. False when nothing was started."""
+    systemctl = shutil.which("systemctl")
+    if systemctl:
+        for scope in (["--user"], []):
+            if _run_quiet([systemctl, *scope, "cat", "ollama.service"]):
+                # Never `ollama serve` beside an installed service: it would take the
+                # port and look for models in another directory.
+                return _run_quiet(
+                    [systemctl, *scope, "--no-ask-password", "start", "ollama.service"]
+                )
+    executable = shutil.which("ollama")
+    if executable:
+        subprocess.Popen(
+            [executable, "serve"],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        return True
+    windows_executable = shutil.which("ollama.exe")  # WSL, Ollama installed on Windows
+    return bool(windows_executable) and _launch_ollama_app(windows_executable)
+
+
+def _launch_ollama() -> bool:
+    try:
+        if sys.platform == "win32":
+            executable = _find_ollama_windows()
+            return bool(executable) and _launch_ollama_app(executable)
+        if sys.platform == "linux":
+            return _launch_ollama_linux()
+    except (OSError, subprocess.SubprocessError) as error:
+        logger.warning("Starting Ollama failed: %s", error)
+    return False
+
+
+def _start_ollama() -> bool:
+    """Start a stopped local Ollama (Windows, Linux, WSL); True once it answers."""
     global _ollama_start_failed_at
-    if sys.platform != "win32" or not _ollama_is_local():
+    if not _ollama_is_local():
         return False
     with _OLLAMA_START_LOCK:
         if _ollama_responds():  # another thread or the login startup got there first
@@ -292,30 +348,16 @@ def _start_ollama_windows() -> bool:
             and time.monotonic() - _ollama_start_failed_at < OLLAMA_START_COOLDOWN
         ):
             return False
+        logger.warning("Ollama is not running; trying to start it")
         deadline = time.monotonic() + OLLAMA_START_TIMEOUT
-        executable = _find_ollama_windows()
-        if executable:
-            logger.warning("Ollama is not running; starting it with %s", executable)
-            try:
-                # No pipes: the app inherits these handles and would keep them open.
-                subprocess.run(
-                    [executable, "list"],
-                    stdin=subprocess.DEVNULL,
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-                    timeout=OLLAMA_START_TIMEOUT,
-                    check=False,
-                )
-            except (OSError, subprocess.SubprocessError) as error:
-                logger.warning("Starting Ollama failed: %s", error)
-            while True:
-                if _ollama_responds():
-                    _ollama_start_failed_at = None
-                    return True
-                if time.monotonic() >= deadline:
-                    break
-                time.sleep(0.5)
+        launched = _launch_ollama()
+        while launched:
+            if _ollama_responds():
+                _ollama_start_failed_at = None
+                return True
+            if time.monotonic() >= deadline:
+                break
+            time.sleep(0.5)
         _ollama_start_failed_at = time.monotonic()
         return False
 
@@ -336,7 +378,11 @@ def _embedding_failure(error: Exception, model: str) -> MemoryEmbeddingError:
         elif sys.platform == "darwin":
             fix = "Launch the Ollama app, then retry"
         else:
-            fix = "Start it with `sudo systemctl start ollama` or `ollama serve`, then retry"
+            fix = (
+                "Automatic start did not work: run `sudo systemctl enable --now ollama` "
+                "(`ollama serve` without systemd; on WSL with Ollama on Windows, launch it "
+                "from the Start menu), then retry"
+            )
         return MemoryEmbeddingError(f"Ollama is not reachable at {base_url}", fix=fix)
     if isinstance(error, httpx.TimeoutException):
         return MemoryEmbeddingError(
@@ -1594,7 +1640,7 @@ class LanceDBStore:
             try:
                 resp = request()
             except (httpx.ConnectError, httpx.ConnectTimeout):
-                if not _start_ollama_windows():
+                if not _start_ollama():
                     raise
                 resp = request()
             resp.raise_for_status()

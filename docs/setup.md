@@ -12,8 +12,10 @@ the daily review are optional.
 - **Ollama** with `nomic-embed-text` (`ollama pull nomic-embed-text`). Every write and
   every hybrid search embeds text through it. There is no hosted fallback: if Ollama is
   down, searches abstain and writes fail with a retryable error that names the cause and
-  the fix. On Windows, where Ollama is an app and not a supervised service, the plugin
-  first tries to start a local Ollama itself (it runs `ollama list`, which launches it).
+  the fix. The plugin first tries to start a local Ollama itself: on Windows with
+  `ollama list`, which launches the app; on Linux with `systemctl start` when a service is
+  installed (never asking for a password, so a system service may be refused), otherwise
+  with `ollama serve`; on WSL also through `ollama.exe`. Not on macOS.
 - Python dependencies are declared in the plugin manifest and installed by
   `hermes plugins enable`. `lancedb==0.34.0` is pinned on purpose: the search threshold is
   calibrated on that engine.
