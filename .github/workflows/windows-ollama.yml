@@ -30,13 +30,22 @@ jobs:
         run: python -m pip install -r requirements.txt ruamel.yaml
 
       - name: Install Ollama and the model
+        timeout-minutes: 15
         shell: pwsh
         run: |
           Invoke-WebRequest https://ollama.com/download/OllamaSetup.exe -OutFile "$env:RUNNER_TEMP\OllamaSetup.exe"
-          Start-Process "$env:RUNNER_TEMP\OllamaSetup.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES" -Wait
-          & "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe" pull nomic-embed-text
+          # Not Start-Process -Wait: it also waits for the app the installer launches.
+          $setup = Start-Process "$env:RUNNER_TEMP\OllamaSetup.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES" -PassThru
+          if (-not $setup.WaitForExit(600000)) { throw "installer timed out" }
+          $up = $false
+          foreach ($i in 1..30) {
+            try { Invoke-RestMethod http://127.0.0.1:11434/api/version -TimeoutSec 2; $up = $true; break } catch { Start-Sleep 2 }
+          }
+          if (-not $up) { throw "Ollama did not start after the install" }
+          Invoke-RestMethod http://127.0.0.1:11434/api/pull -Method Post -Body '{"model":"nomic-embed-text","stream":false}' -TimeoutSec 600
 
       - name: Write a memory with Ollama stopped
+        timeout-minutes: 5
         shell: pwsh
         env:
           PYTHONUTF8: "1"
