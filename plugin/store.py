@@ -262,7 +262,7 @@ def _ollama_responds() -> bool:
         return False
 
 
-def _run_quiet(command: list[str]) -> bool:
+def _run_quiet(command: list[str], env: dict[str, str] | None = None) -> bool:
     """Run a short command; True when it exits 0.
 
     No pipes: a background app started by the command inherits these handles and
@@ -273,6 +273,7 @@ def _run_quiet(command: list[str]) -> bool:
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
+        env=env,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         timeout=OLLAMA_START_TIMEOUT,
         check=False,
@@ -296,6 +297,20 @@ def _find_ollama_windows() -> str | None:
     return None
 
 
+def _ollama_env() -> dict[str, str]:
+    """Only what Ollama needs: never Hermes' provider keys or tokens.
+
+    The server outlives this process, so anything passed here stays readable in its
+    environment. PATH and HOME locate the executable and the default models directory;
+    OLLAMA_* carries the user's own server settings.
+    """
+    keep = {"PATH", "HOME", "TMPDIR", "TEMP", "TMP"}
+    if sys.platform == "win32":
+        keep |= {"USERPROFILE", "LOCALAPPDATA", "APPDATA", "SYSTEMROOT", "HOMEDRIVE", "HOMEPATH"}
+    env = {key: value for key, value in os.environ.items() if key in keep or key.startswith("OLLAMA_")}
+    return env
+
+
 def _spawn_ollama_serve(executable: str) -> bool:
     """Start the server in the background, detached from this process's console."""
     subprocess.Popen(
@@ -303,6 +318,7 @@ def _spawn_ollama_serve(executable: str) -> bool:
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
+        env=_ollama_env(),
         creationflags=(
             getattr(subprocess, "CREATE_NO_WINDOW", 0)
             | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
@@ -320,7 +336,7 @@ def _launch_ollama_windows(executable: str) -> bool:
     applies its own settings (models directory). After an unclean stop, though, it can
     keep running without ever starting its server (seen with 0.40.25).
     """
-    return _run_quiet([executable, "list"]) or _spawn_ollama_serve(executable)
+    return _run_quiet([executable, "list"], env=_ollama_env()) or _spawn_ollama_serve(executable)
 
 
 def _launch_ollama_linux() -> bool:

@@ -257,6 +257,42 @@ def test_missing_model_names_the_pull_command(ollama, tmp_path):
     assert "ollama pull missing-model" in caught.value.issue.message
 
 
+def test_ollama_serve_starts_with_a_minimal_environment(monkeypatch):
+    for key in ("PATH", "HOME", "OLLAMA_HOST", "OLLAMA_MODELS", "OPENROUTER_API_KEY",
+                "ANTHROPIC_API_KEY", "HERMES_API_TOKEN"):
+        monkeypatch.setenv(key, f"value-{key}")
+    calls = []
+
+    def record(command, **kwargs):
+        calls.append((command, kwargs))
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(store_module.subprocess, "Popen", record)
+
+    assert store_module._spawn_ollama_serve("ollama") is True
+
+    env = calls[0][1]["env"]
+    assert env["PATH"] == "value-PATH"
+    assert env["HOME"] == "value-HOME"
+    assert env["OLLAMA_HOST"] == "value-OLLAMA_HOST"
+    assert env["OLLAMA_MODELS"] == "value-OLLAMA_MODELS"
+    assert "OPENROUTER_API_KEY" not in env
+    assert "ANTHROPIC_API_KEY" not in env
+    assert "HERMES_API_TOKEN" not in env
+
+
+def test_windows_ollama_app_launch_gets_the_minimal_environment(monkeypatch):
+    set_platform(monkeypatch, "win32")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "secret")
+    calls = fake_launcher(monkeypatch)
+
+    store_module._launch_ollama_windows("ollama.exe")
+
+    env = calls[0][1]["env"]
+    assert "OPENROUTER_API_KEY" not in env
+    assert "PATH" in env
+
+
 def test_ollama_exe_is_found_when_path_predates_the_install(monkeypatch, tmp_path):
     executable = tmp_path / "Programs" / "Ollama" / "ollama.exe"
     executable.parent.mkdir(parents=True)
