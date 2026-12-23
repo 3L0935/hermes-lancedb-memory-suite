@@ -276,9 +276,8 @@ grows, and offer to install it (setup skill).
 provider: `hermes plugins enable lancedb-suite`, `hermes config set memory.provider
 lancedb-suite`); the session's toolset includes `memory` (a cron job or profile with a
 restricted allowlist hides provider tools: add `memory`); the gateway restarted since the
-install or update. You cannot restart the gateway you run in: ask the user, or schedule
-it outside your process (`systemd-run --user --collect bash -lc 'sleep 3 && hermes
-gateway restart'`).
+install or update. You cannot restart the gateway you run in: ask the user to run
+`hermes gateway restart` from a terminal.
 
 **Every call fails with `'NoneType' object has no attribute`.** The store did not
 open: usually `lancedb` missing from Hermes' environment (`hermes plugins enable

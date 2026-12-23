@@ -49,9 +49,9 @@ The [`lancedb-setup`](../plugin/skills/lancedb-setup/SKILL.md) skill works in th
 What it cannot do for you:
 
 - **Install Ollama.** It asks you to, and does not install system packages itself.
-- **Restart the gateway it runs in.** A restart kills the agent's own turn. It asks you
-  to run `hermes gateway restart` from a terminal, or schedules it outside its own process
-  on systemd hosts. The `lancedb_*` tools appear in the next session.
+- **Restart the gateway it runs in.** A restart kills the agent's own turn, and one
+  gateway serves every profile. It asks you to run `hermes gateway restart` from a
+  terminal. The `lancedb_*` tools appear in the next session.
 
 Until setup has been offered, the plugin's system-prompt block reminds the agent to
 mention it once, at a pause, never in the middle of a task. Answering no sets

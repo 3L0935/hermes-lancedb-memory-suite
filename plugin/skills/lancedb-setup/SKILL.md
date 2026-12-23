@@ -48,7 +48,7 @@ Write one message with three parts, then stop and wait for the answer.
       - **normal**: I look before answering about past work, and store corrections, decisions and fixes.
       - **light**: I look when you ask, and store when you ask.
    1. **Visualizer** (a local web UI: graph, search, edits, health, maintenance) [Docker if `docker compose` works, otherwise none]: none / Docker (recommended) / systemd (no Docker, runs with a Python venv).
-   2. **Reach it from other devices** (phone, laptop) [this machine only]: this machine only / LAN / Tailscale; and may those devices edit, or only read?
+   2. **Reach it from other devices** (phone, laptop) [this machine only]: this machine only / LAN / Tailscale; and may those devices edit, or only read? Say plainly that the visualizer has no login: any device that can reach it reads every stored memory.
    3. **Daily memory review** (one agent run a day: stores what conversations taught, merges duplicates, repairs links, keeps MEMORY.md / USER.md lean) [yes, 13:00, conservative]. Offer the policies as a choice, one plain sentence each:
       - **conservative** (recommended): cleans LanceDB by itself (merges duplicates, repairs links, at most 8 deletions a run); in MEMORY.md / USER.md it only rephrases or compacts without losing anything, and asks before deleting or moving an entry;
       - **full auto**: also deletes and moves MEMORY.md / USER.md entries by itself (technical detail to LanceDB, personal facts to USER.md);
@@ -74,7 +74,7 @@ Do each step, check it, and report one line per step. Stop at the first failure 
 
 **Required**
 
-- Plugin, model, provider as proposed. Then the gateway restart: you cannot restart the gateway you run in (it kills this turn). Ask the user to run `hermes gateway restart` from a terminal, or on systemd hosts schedule it outside your process: `systemd-run --user --collect bash -lc 'sleep 3 && hermes gateway restart'`. The `lancedb_*` tools appear in the next session.
+- Plugin, model, provider as proposed. Then the gateway restart: you cannot restart the gateway you run in (it kills this turn, and one gateway serves every profile). Ask the user to run `hermes gateway restart` from a terminal. The `lancedb_*` tools appear in the next session.
 
 **Visualizer (option 1)** needs the repository, since a catalog install ships only the plugin. Check out the exact commit the plugin was installed from, which a catalog install records in `.hermes-catalog.json`; never a tag, a tag can move:
 
@@ -91,7 +91,7 @@ git checkout "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))[
 - Docker on Windows or macOS (Docker Desktop): skip the relay and the systemd units; set `LANCEDB_VIZ_OLLAMA_HOST=http://host.docker.internal:11434` in `.env` (Docker Desktop forwards it to the host), then step 2 and `docker compose up -d --build`. The hourly maintenance timer is systemd-only: offer a scheduled task that runs `python scripts/compact-if-needed.py --base-url http://127.0.0.1:7777` hourly, or skip it.
 - Docker on Linux:
   1. Ollama relay (the container cannot reach `127.0.0.1:11434`), needs `socat`: `install -m 0644 systemd/ollama-container-relay.service ~/.config/systemd/user/ && systemctl --user daemon-reload && systemctl --user enable --now ollama-container-relay.service`. Skip it if Ollama already listens on the docker bridge; then set `LANCEDB_VIZ_OLLAMA_HOST=http://host.docker.internal:11434` in `.env`.
-  2. `cp .env.example .env`; for option 2 set `LANCEDB_VIZ_BIND` (`0.0.0.0` for LAN + Tailscale, or the Tailscale IP only) and, if they may edit from there, `LANCEDB_VIZ_TRUSTED_HOSTS` with the exact addresses or names they will open it with.
+  2. `cp .env.example .env`; for option 2 set `LANCEDB_VIZ_BIND` (`0.0.0.0` for LAN + Tailscale, or the Tailscale IP only) and, if they may edit from there, `LANCEDB_VIZ_TRUSTED_HOSTS` with the exact addresses or names they will open it with. The visualizer has no login: every device on that network can read all memories.
   3. `docker compose up -d --build`, then `./scripts/deploy-local.sh --viz-only` (viz files and the hourly maintenance timer; the plugin is not touched), then `./scripts/verify-setup.sh`.
 - systemd (no Docker):
   1. A venv for the visualizer: `python3 -m venv "$HERMES_HOME/lancedb-viz/venv" && "$HERMES_HOME/lancedb-viz/venv/bin/pip" install -r requirements.txt`.
